@@ -27,8 +27,10 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 [Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](app/LEEME.md#compilar)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.svg">
-  <img src="docs/img/hero-light.svg" alt="Un portátil manda su imagen, cifrada, a dos monitores de otro equipo, y recibe el teclado y el ratón de ese equipo" width="100%">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/img/hero-dark-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero-light-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.webp">
+  <img src="docs/img/hero-light.webp" alt="Un portátil unido por un puente a los dos monitores de otro equipo. Una ventana se mueve a la vez en el portátil y en el primer monitor, y luego pasa al segundo" width="100%">
 </picture>
 
 </div>
