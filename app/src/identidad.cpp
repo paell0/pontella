@@ -100,7 +100,11 @@ bool Identidad::preparar(QString *error)
     m_huella = m_cert.digest(QCryptographicHash::Sha256);
 
     QFile a(m_carpeta + "/ajustes.json");
-    if (a.open(QIODevice::ReadOnly)) m_camara = QJsonDocument::fromJson(a.readAll()).object()["camara"].toString();
+    if (a.open(QIODevice::ReadOnly)) {
+        const auto o = QJsonDocument::fromJson(a.readAll()).object();
+        m_camara = o["camara"].toString();
+        m_actualizar = o["actualizar"].toBool(true);
+    }
     QFile l(m_carpeta + "/equipos.json");
     if (l.open(QIODevice::ReadOnly)) {
         for (const auto &v : QJsonDocument::fromJson(l.readAll()).array()) {
@@ -114,10 +118,9 @@ bool Identidad::preparar(QString *error)
     return true;
 }
 
-void Identidad::elegirCamara(const QString &id)
+void Identidad::guardarAjustes() const
 {
-    m_camara = id;
-    if (!escribir("ajustes.json", QJsonDocument(QJsonObject{{"camara", id}}).toJson())) qWarning("no se ha podido guardar la cámara");
+    if (!escribir("ajustes.json", QJsonDocument(QJsonObject{{"camara", m_camara}, {"actualizar", m_actualizar}}).toJson())) qWarning("no se han podido guardar los ajustes");
 }
 
 const Equipo *Identidad::equipo(const QByteArray &huella) const

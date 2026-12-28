@@ -32,7 +32,9 @@ public:
     QByteArray huella() const { return m_huella; }
     QString carpeta() const { return m_carpeta; }
     QString camara() const { return m_camara; } // la elegida para prestar; vacío, la primera
-    void elegirCamara(const QString &id);
+    void elegirCamara(const QString &id) { m_camara = id; guardarAjustes(); }
+    bool actualizar() const { return m_actualizar; } // buscar versiones nuevas
+    void actualizar(bool si) { m_actualizar = si; guardarAjustes(); }
     QString nombre() const { return m_nombre; }
     bool automatico(const QByteArray &huella, Papel p) const { const auto *e = equipo(huella); return e && e->automatico[int(p)]; }
     static QString sistema(); // windows, linux
@@ -49,7 +51,9 @@ private:
     bool crear(QString *error);
     bool escribir(const QString &nombre, const QByteArray &datos) const;
     void guardarLista();
+    void guardarAjustes() const;
     QString m_carpeta, m_nombre, m_camara;
+    bool m_actualizar = true;
     QSslCertificate m_cert;
     QSslKey m_clave;
     QByteArray m_huella;

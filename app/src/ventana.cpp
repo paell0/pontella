@@ -432,7 +432,24 @@ Ventana::Ficha Ventana::ficha(const QString &etiqueta, const QString &nombre, co
     return f;
 }
 
-Ventana::Ventana(Identidad *yo, Red *red, const Sesion::Piezas &piezas) : m_yo(yo), m_red(red), m_piezas(piezas)
+static QWidget *ponerFila(Ventana::Fila &q, Boton *b)
+{
+    auto *f = caja(q.caja = new QWidget, QBoxLayout::LeftToRight, 12);
+    auto *t = new QVBoxLayout;
+    t->setSpacing(5);
+    t->addWidget(q.texto = new Letrero({}, 14, false));
+    t->addWidget(q.barra = new QProgressBar);
+    t->addWidget(q.detalle = new Letrero({}, 13, false, &Colores::suave));
+    q.barra->setObjectName("archivos");
+    q.barra->setTextVisible(false);
+    q.barra->setFixedHeight(8);
+    q.barra->setRange(0, 1000);
+    f->addLayout(t, 1);
+    f->addWidget(q.boton = b, 0, Qt::AlignVCenter);
+    return q.caja;
+}
+
+Ventana::Ventana(Identidad *yo, Red *red, const Sesion::Piezas &piezas, Actualizador *nueva) : m_yo(yo), m_red(red), m_piezas(piezas), m_nueva(nueva)
 {
     setWindowTitle("Pontella");
     m_hojas = new QStackedWidget;
@@ -515,6 +532,20 @@ void Ventana::hacerInicio()
     va->addWidget(m_avisoTexto = new Letrero({}, 13, false));
     m_aviso->hide();
     h->c->addWidget(m_aviso);
+    // Versión nueva
+    if (m_nueva && m_nueva->vale()) {
+        auto *t = new Tarjeta(&Colores::acentoSuave, &Colores::acentoBorde);
+        caja(t, QBoxLayout::TopToBottom, 0, {12, 12, 12, 12})->addWidget(ponerFila(m_version, new Boton({}, Boton::Fuerte)));
+        h->c->addWidget(t);
+        m_busca = new Opcion<QCheckBox>(tr("Buscar versiones nuevas"));
+        m_busca->setChecked(m_yo->actualizar());
+        connect(m_busca, &QCheckBox::toggled, this, [this](bool si) { m_yo->actualizar(si); m_nueva->buscar(si); });
+        h->b->addWidget(m_busca);
+        connect(m_version.boton, &QPushButton::clicked, this, [this] { if (m_nueva->estado() == Actualizador::Estado::Bajando) m_nueva->parar(); else if (!m_red->enlace()) m_nueva->poner(); });
+        connect(m_nueva, &Actualizador::cambia, this, &Ventana::verNueva);
+        connect(m_red, &Red::abierta, m_nueva, &Actualizador::parar); // nunca durante una sesión
+        verNueva();
+    }
     const auto seccion = [h](QWidget *&en, const QString &t, QLabel *&cuantos, QVBoxLayout *&lista) {
         auto *v = caja(en = new QWidget, QBoxLayout::TopToBottom, 8);
         auto *f = new QHBoxLayout;
@@ -735,21 +766,7 @@ void Ventana::hacerConectado()
     f->addWidget(m_marcha = new Pildora({}, &Colores::enRedTexto, &Colores::enRedSuave, true));
     h->c->addLayout(f);
     v = caja(m_cajaArchivos = new Tarjeta(&Colores::tarjeta, &Colores::acentoBorde), QBoxLayout::TopToBottom, 12, {12, 12, 12, 12});
-    const auto hacer = [v](Fila &q, Boton *b) {
-        auto *f = caja(q.caja = new QWidget, QBoxLayout::LeftToRight, 12);
-        auto *t = new QVBoxLayout;
-        t->setSpacing(5);
-        t->addWidget(q.texto = new Letrero({}, 14, false));
-        t->addWidget(q.barra = new QProgressBar);
-        t->addWidget(q.detalle = new Letrero({}, 13, false, &Colores::suave));
-        q.barra->setObjectName("archivos");
-        q.barra->setTextVisible(false);
-        q.barra->setFixedHeight(8);
-        q.barra->setRange(0, 1000);
-        f->addLayout(t, 1);
-        f->addWidget(q.boton = b, 0, Qt::AlignVCenter);
-        v->addWidget(q.caja);
-    };
+    const auto hacer = [v](Fila &q, Boton *b) { v->addWidget(ponerFila(q, b)); };
     hacer(m_llega, new Boton(tr("Cancelar")));
     hacer(m_sale, new Boton(tr("Cancelar")));
     hacer(m_espera, new Boton(tr("Enviar"), Boton::Fuerte));
@@ -798,9 +815,34 @@ void Ventana::ordenar()
     // Como se ve: con dos paneles, primero el izquierdo entero; con uno, la dirección va al final
     QList<QWidget *> l{m_camara}, b;
     for (auto *v : {m_mios, m_otros}) for (int i = 0; i < v->count(); ++i) if (auto *w = v->itemAt(i)->widget()) for (auto *q : w->findChildren<QPushButton *>()) b << q;
-    if (m_hoja[Inicio]->estrecha()) l << b << m_direccion << m_ir;
-    else l << m_direccion << m_ir << b;
+    if (m_busca) b.prepend(m_version.boton);
+    QList<QWidget *> abajo{m_direccion, m_ir};
+    if (m_busca) abajo.prepend(m_busca);
+    if (m_hoja[Inicio]->estrecha()) l << b << abajo;
+    else l << abajo << b;
     for (int i = 1; i < l.size(); ++i) setTabOrder(l[i - 1], l[i]);
+}
+
+void Ventana::verNueva()
+{
+    using E = Actualizador::Estado;
+    using F = Actualizador::Fallo;
+    const auto e = m_nueva->estado();
+    const auto f = m_nueva->fallo();
+    m_version.caja->parentWidget()->setVisible(e != E::Nada);
+    if (e == E::Nada) return;
+    m_version.texto->setText(e == E::Hay ? tr("Hay una versión nueva: Pontella %1").arg(m_nueva->version()) : e == E::Bajando ? tr("Descargando Pontella %1…").arg(m_nueva->version()) : tr("Instalando Pontella %1…").arg(m_nueva->version()));
+    m_version.barra->setVisible(e == E::Bajando);
+    m_version.barra->setValue(int(m_nueva->hecho() * 1000 / qMax<qint64>(1, m_nueva->bytes())));
+    m_version.detalle->setText(e == E::Bajando ? tr("Puedes seguir usando Pontella.") : e == E::Poniendo ? tr("El sistema te pedirá permiso. Al terminar, Pontella se abrirá sola.")
+        : f == F::Red ? tr("No se ha podido descargar. Comprueba la conexión a internet.") : f == F::Firma ? tr("Lo descargado no es de Pontella o está dañado: no se ha instalado.") : f == F::Instalar ? tr("No se ha instalado. Vuelve a intentarlo y acepta cuando el sistema pida permiso.")
+        : tr("Pontella se cerrará un momento. Actualiza también el otro equipo."));
+    static_cast<Letrero *>(m_version.detalle)->tinta(e == E::Hay && f != F::Ninguno ? &Colores::avisoTexto : &Colores::suave);
+    m_version.boton->setText(e == E::Bajando ? tr("Cancelar") : f != F::Ninguno ? tr("Reintentar") : tr("Actualizar"));
+    m_version.boton->setVisible(e != E::Poniendo);
+    // Mientras se instala, ni se llama ni entra nadie
+    m_red->ocupar(e == E::Poniendo);
+    for (auto *w : std::initializer_list<QWidget *>{m_cajaMios, m_cajaOtros, m_direccion, m_ir}) w->setEnabled(e != E::Poniendo);
 }
 
 void Ventana::rehacerListas()

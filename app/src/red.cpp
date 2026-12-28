@@ -79,8 +79,8 @@ void Red::llega()
         connect(e, &Enlace::presentado, this, [this, e, cuenta] {
             delete cuenta;
             // Quien ya está emparejado pasa delante de un desconocido que solo ha pedido emparejarse
-            if (m_enlace && e->sesion() && m_enlace->entrante() && !m_enlace->sesion() && !m_enlace->confirmado()) m_enlace->terminar(Enlace::Fin::Ocupado);
-            if (m_enlace || (!e->sesion() && !m_sinEmparejar.hasExpired())) { e->terminar(Enlace::Fin::Ocupado); return; }
+            if (m_enlace && !m_ocupada && e->sesion() && m_enlace->entrante() && !m_enlace->sesion() && !m_enlace->confirmado()) m_enlace->terminar(Enlace::Fin::Ocupado);
+            if (m_enlace || m_ocupada || (!e->sesion() && !m_sinEmparejar.hasExpired())) { e->terminar(Enlace::Fin::Ocupado); return; }
             if (e->sesion() && !puede(e->papel())) { e->terminar(Enlace::Fin::NoPuede); return; }
             if (e->sesion() && e->otro().huella == m_cortada && e->papel() == m_papelCortado && m_desdeCorte.elapsed() < 60000) e->sinPreguntar();
             adoptar(e);

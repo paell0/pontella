@@ -137,3 +137,20 @@ Pontella uses the first language in your system's list that it knows, or English
 The version lives in `app/CMakeLists.txt`, and the packages take it from there. `main` always works; each change is made on its own branch (`feature/…`, `fix/…`) and noted under *Unreleased* in the [changelog](../CHANGELOG.md).
 
 To release: move those notes to the new version, update `app/CMakeLists.txt` and `pkgver` in the `PKGBUILD`, commit, and tag that commit with `git tag -a v0.2.0`. A change that breaks the protocol also raises `Enlace::Version`.
+
+Then put the four packages in one folder and sign them with `app/instaladores/firmar.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. Without it, nobody is told about the new version.
+
+### Update signatures
+
+Pontella looks for `releases/latest/download/actualizar.json`, and for each system it finds the name, size and SHA-256 of the package, and an Ed25519 signature of this text:
+
+```
+pontella-actualizacion
+<version>
+<system: windows, ubuntu24.04, ubuntu26.04 or arch>
+<sha256>
+```
+
+The public key is in `app/src/firma.h`. The private one is not in the project: it belongs to the maintainer and needs a backup, because losing it means everyone has to install the next version by hand. Pontella only announces a version that is newer than itself and correctly signed for its system. On Linux the package is installed by `pontella-actualizar`, which runs as root through `pkexec` and checks everything again on its own copy.
+
+To try it without the real key, change `PONTELLA_CLAVE` and the CMake variable `PONTELLA_NOVEDADES`, and sign with `PONTELLA_CLAVE_PRIVADA=<key> PONTELLA_VERSION=<version>`. Copies that were not installed from a package never look for updates.

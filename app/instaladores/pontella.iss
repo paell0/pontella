@@ -71,6 +71,8 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""P
 ; Crea los monitores virtuales al usar los de otro equipo. Si falla, Pontella sigue pudiendo prestar
 Filename: "{app}\pontella-pantallas.exe"; Parameters: "--instalar"; Flags: runhidden; StatusMsg: "{cm:Pantallas}"
 Filename: "{app}\Pontella.exe"; Description: "{cm:LaunchProgram,Pontella}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+; Si se está actualizando sola, se vuelve a abrir sin preguntar
+Filename: "{app}\Pontella.exe"; Flags: nowait runasoriginaluser; Check: Actualizando
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\pantallas"
@@ -80,6 +82,11 @@ Filename: "{app}\pontella-pantallas.exe"; Parameters: "--quitar"; Flags: runhidd
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\Pontella.exe"""; Flags: runhidden; RunOnceId: "Cortafuegos"
 
 [Code]
+function Actualizando: Boolean;
+begin
+  Result := ExpandConstant('{param:ACTUALIZAR|no}') = 'si';
+end;
+
 // Con el programa abierto no se pueden borrar sus archivos. Al instalar ya lo resuelve Inno; al desinstalar, no.
 function Abierto(const Ruta: String): Boolean;
 var

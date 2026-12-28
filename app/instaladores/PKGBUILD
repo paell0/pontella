@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc='Usa los monitores, el teclado y el ratón de otro equipo'
 arch=(x86_64)
 license=('GPL-3.0-or-later')
-depends=(glibc gcc-libs qt6-base qt6-wayland openssl ffmpeg pipewire wireplumber wayland kpipewire kguiaddons libcap iproute2 kmod systemd hicolor-icon-theme)
+depends=(glibc gcc-libs qt6-base qt6-wayland openssl ffmpeg pipewire wireplumber wayland kpipewire kguiaddons libcap polkit ca-certificates iproute2 kmod systemd hicolor-icon-theme)
 makedepends=(cmake ninja extra-cmake-modules plasma-wayland-protocols wayland-protocols)
 optdepends=('v4l2loopback-dkms: cámara virtual (con las cabeceras de tu núcleo, p. ej. linux-headers)'
             'libkscreen: colocar las pantallas en Plasma')

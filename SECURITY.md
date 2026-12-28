@@ -26,7 +26,8 @@ For example:
 - reading or changing what two computers send each other;
 - making the camera or the microphone turn on when nothing uses them, or without the window showing it;
 - writing received files outside their folder;
-- gaining permissions through the Windows service or the Linux helpers.
+- gaining permissions through the Windows service or the Linux helpers;
+- getting Pontella to install an update that its maintainer has not signed.
 
 A computer you have paired and accepted can see and control what the session shares: that is what Pontella is for. Getting past what its owner has turned off does count.
 

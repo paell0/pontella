@@ -4,6 +4,10 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- Pontella updates itself. It tells you when there is a new version, and one click downloads it, checks its signature, installs it and opens Pontella again. Never during a session, and you can turn it off with "Look for new versions". Computers on 0.2.1 or earlier need to install this version by hand.
+
 ### Security
 
 - "Don't ask again" now covers only what you accepted. Before, letting a computer use your monitors without asking also let it control yours without asking. Permissions given in earlier versions no longer count: you will be asked once more.

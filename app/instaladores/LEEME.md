@@ -7,6 +7,8 @@
 | `PKGBUILD`, `pontella.install` | Arch |
 | `montar.sh` | los archivos del paquete, comunes a Linux |
 | `sistema.sh` | `pontella-sistema`: permisos, cámara virtual y cortafuegos al instalar y al quitar (lo que hace `../instalar-sistema.sh` a mano) |
+| `actualizar.c`, `io.github.paell0.pontella.policy` | `pontella-actualizar`: instala como root una versión nueva, si va bien firmada |
+| `firmar.sh` | firma los paquetes de una versión y hace `actualizar.json`, que se sube con ellos |
 | `camara.c`, `70-pontella-camara.rules` | `pontella-camara`: anuncia la cámara virtual a PipeWire |
 | `licencias/` | las de las bibliotecas que van en el instalador de Windows |
 

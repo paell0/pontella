@@ -166,7 +166,8 @@ Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena
 - **La cámara y el micrófono están apagados** hasta que un programa los usa, y la ventana lo avisa en rojo.
 - **Nada enorme sale sin querer.** Más de 100 MB o de 1000 archivos solo se envían si pulsas «Enviar», y con un clic cortas el portapapeles en los dos sentidos.
 - **Las contraseñas no quedan en el historial del portapapeles** si tu gestor las marca como secretas.
-- **Sin servidores, sin cuentas y sin telemetría.**
+- **Las actualizaciones van firmadas.** Pontella solo instala una versión nueva si pulsas «Actualizar» y su firma es buena, venga de donde venga.
+- **Sin servidores, sin cuentas y sin telemetría.** Lo único que pregunta a internet es si hay una versión nueva, en GitHub, una vez al día y al abrirse. No envía nada tuyo, y se puede quitar con «Buscar versiones nuevas».
 
 Los equipos anuncian su nombre y su sistema en la red local para encontrarse. Pontella usa el puerto **47810**, TCP y UDP.
 

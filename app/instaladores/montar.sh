@@ -8,6 +8,9 @@ read -ra C <<< "${CFLAGS:--O2} -Wall ${LDFLAGS:-}"
 "${CC:-cc}" "${C[@]}" -o "$P/pontella-wifi" ../src/wifi.c
 "${CC:-cc}" "${C[@]}" -o "$P/pontella-dosctrl" ../src/dosctrl.c
 "${CC:-cc}" "${C[@]}" -o "$P/pontella-camara" camara.c
+V=$(sed -n 's/^project(pontella VERSION \([0-9.]*\).*/\1/p' ../CMakeLists.txt)
+"${CC:-cc}" "${C[@]}" "-DPONTELLA_VERSION=\"$V\"" -o "$P/pontella-actualizar" actualizar.c -lcrypto
+install -Dm644 io.github.paell0.pontella.policy "$2/usr/share/polkit-1/actions/io.github.paell0.pontella.policy"
 install -m755 sistema.sh "$P/pontella-sistema"
 echo 'options v4l2loopback devices=1 video_nr=10 card_label="Pontella" exclusive_caps=1' > "$P/modprobe.conf"
 echo v4l2loopback > "$P/modules-load.conf"

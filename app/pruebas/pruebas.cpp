@@ -38,6 +38,11 @@
 #include <QScopeGuard>
 #include <QScrollArea>
 #include <QUrl>
+#include <QTcpServer>
+#include <QNetworkReply>
+#include "actualizador.h"
+#include "firma.h"
+#include <openssl/evp.h>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -75,6 +80,9 @@ struct Lado {
         QObject::connect(&red, &Red::cerrada, [this](Enlace::Fin f) { fines << f; });
     }
 };
+
+// «0.0.2», «prueba» y una suma de unos
+static const char *const FirmaBuena = "834e4c4055050547aa4bd240116329f69938c10d0a657099d7b6c1e29dbde584aec874a2393b6c0072b1566489ce12faec0eafa7f76545028caf1e9882704509";
 
 struct ManoFalsa : ManoPropia {};
 
@@ -785,6 +793,120 @@ private Q_SLOTS:
         QVERIFY(!prueba({}, qint64(1) << 60) && mal[0][1].toBool());
         QCOMPARE(dentro(base), 1);
         QCOMPARE(dentro(t.path()), 1);
+    }
+    // Versiones nuevas: solo se anuncia y se instala lo que lleva la firma buena, para este sistema y más nuevo que este
+    void versionNueva()
+    {
+        const auto hex = [](const QByteArray &d) { return QString::fromLatin1(d.toHex()); };
+        QByteArray paquete(3 << 20, 'p');
+        QTcpServer web;
+        QVERIFY(web.listen(QHostAddress::LocalHost));
+        QHash<QString, QByteArray> hay;
+        QStringList pedido;
+        bool lento = false;
+        connect(&web, &QTcpServer::newConnection, this, [&] {
+            auto *s = web.nextPendingConnection();
+            connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
+            connect(s, &QTcpSocket::readyRead, this, [&, s] {
+                const QString ruta = s->readAll().split(' ').value(1);
+                pedido << ruta;
+                const bool esta = hay.contains(ruta);
+                const auto d = hay.value(ruta);
+                s->write(QByteArray("HTTP/1.1 ") + (esta ? "200 OK" : "404 No") + "\r\nConnection: close\r\nContent-Length: " + QByteArray::number(d.size()) + "\r\n\r\n");
+                if (lento) { s->write(d.left(1 << 20)); return; }
+                s->write(d);
+                s->disconnectFromHost();
+            });
+        });
+        // La firma de verdad no se puede hacer aquí: una hecha fuera, con la clave de Pontella, para una versión que no existe
+        QVERIFY(!pontella_firma_buena("0.0.2", "prueba", QByteArray(64, '1').constData(), QByteArray(128, '0').constData()));
+        QVERIFY(pontella_firma_buena("0.0.2", "prueba", QByteArray(64, '1').constData(), FirmaBuena));
+        QVERIFY(!pontella_firma_buena("0.0.3", "prueba", QByteArray(64, '1').constData(), FirmaBuena));
+        QVERIFY(!pontella_firma_buena("0.0.2", "prueba2", QByteArray(64, '1').constData(), FirmaBuena));
+        QVERIFY(!pontella_firma_buena("0.0.2", "prueba", QByteArray(64, '2').constData(), FirmaBuena));
+        QVERIFY(!pontella_firma_buena("0.0.2", "prueba", QByteArray(64, '1').constData(), QByteArray(FirmaBuena).toUpper().constData()));
+        for (const char *v : {"", "1", "1.2", "1.2.3.4", "1.2.3a", "01.2.3", "-1.2.3", "1.2.99999", " 1.2.3", "1.2.3\n"}) QVERIFY2(pontella_version(v) < 0, v);
+        QVERIFY(pontella_version("0.10.0") > pontella_version("0.9.99") && pontella_version("1.0.0") > pontella_version("0.9999.9999"));
+
+        QVERIFY(!Actualizador("").vale());
+        const auto pon = [&](const QJsonObject &cambios = {}) {
+            QJsonObject p{{"nombre", "p.bin"}, {"bytes", paquete.size()}, {"sha256", QString(64, '1')}, {"firma", FirmaBuena}}, o{{"version", "0.0.2"}};
+            for (auto i = cambios.begin(); i != cambios.end(); ++i) if (i.key() == "version") o["version"] = i.value(); else p[i.key()] = i.value();
+            o["paquetes"] = QJsonObject{{"prueba", p}};
+            hay["/latest/download/actualizar.json"] = QJsonDocument(o).toJson();
+        };
+        const auto anuncia = [&](const QString &actual = "0.0.1", const QString &sistema = "prueba") {
+            Actualizador a(sistema);
+            a.m_base = QString("http://127.0.0.1:%1").arg(web.serverPort());
+            a.m_actual = actual;
+            pedido.clear();
+            a.buscar(true);
+            return QTest::qWaitFor([&] { return a.estado() == Actualizador::Estado::Hay; }, 250);
+        };
+        QVERIFY(!anuncia()); // no hay nada publicado
+        pon();
+        QVERIFY(anuncia());
+        QVERIFY(!anuncia("0.0.2") && !anuncia("0.1.0")); // ni la misma ni una anterior
+        QVERIFY(!anuncia("0.0.1", "arch"));              // no hay para este sistema
+        for (const auto &c : QList<QJsonObject>{{{"version", "0.0.9"}}, {{"sha256", QString(64, '2')}}, {{"firma", QString(128, '0')}}, {{"firma", ""}}, {{"nombre", "../p.bin"}}, {{"nombre", ".p"}}, {{"nombre", "a/b"}}, {{"bytes", 0}}, {{"bytes", 1e12}}}) {
+            pon(c);
+            QTest::ignoreMessage(QtWarningMsg, QRegularExpression("firma")); // en las que llega a mirarla
+            const bool si = anuncia();
+            if (c.contains("nombre") || c.contains("bytes")) qWarning("firma");
+            QVERIFY2(!si, QJsonDocument(c).toJson().constData());
+        }
+        // Bajarla y comprobar que es la anunciada
+        pon();
+        Actualizador a("prueba");
+        a.m_base = QString("http://127.0.0.1:%1").arg(web.serverPort());
+        a.m_actual = "0.0.1";
+        QStringList puesto;
+        a.m_instala = [&](const QString &r) { puesto << r; };
+        a.buscar(true);
+        QTRY_COMPARE(a.estado(), Actualizador::Estado::Hay);
+        a.poner();
+        QTRY_COMPARE(a.fallo(), Actualizador::Fallo::Red); // no está
+        QCOMPARE(a.estado(), Actualizador::Estado::Hay);
+        QVERIFY(pedido.contains("/download/v0.0.2/p.bin"));
+        hay["/download/v0.0.2/p.bin"] = paquete;
+        a.poner();
+        QTRY_COMPARE(a.fallo(), Actualizador::Fallo::Firma); // no es el que se firmó
+        QVERIFY(puesto.isEmpty() && !QFile::exists(a.m_f.fileName()));
+        a.m_sha = hex(QCryptographicHash::hash(paquete, QCryptographicHash::Sha256));
+        hay["/download/v0.0.2/p.bin"] = paquete + "x"; // más de lo anunciado
+        a.poner();
+        QTRY_VERIFY(a.estado() == Actualizador::Estado::Hay);
+        QVERIFY(a.fallo() != Actualizador::Fallo::Ninguno && puesto.isEmpty());
+        hay["/download/v0.0.2/p.bin"] = paquete;
+        lento = true;
+        a.poner();
+        QTRY_VERIFY(a.hecho() > 0);
+        a.parar();
+        QCOMPARE(a.estado(), Actualizador::Estado::Hay);
+        QVERIFY(!QFile::exists(a.m_f.fileName()));
+        lento = false;
+        a.poner();
+        QTRY_COMPARE(puesto.size(), 1);
+        QCOMPARE(a.estado(), Actualizador::Estado::Poniendo);
+        QCOMPARE(leerlo(puesto[0]), paquete);
+        a.fallar(Actualizador::Fallo::Instalar);
+        a.buscar(false);
+        QCOMPARE(a.estado(), Actualizador::Estado::Nada);
+    }
+    // PONTELLA_WEB=https://…: que se llegue a internet comprobando el certificado de la página
+    void internet()
+    {
+        if (qEnvironmentVariableIsEmpty("PONTELLA_WEB")) QSKIP("sin PONTELLA_WEB");
+        Actualizador a("prueba");
+        for (const auto &[base, bien] : {std::pair{qEnvironmentVariable("PONTELLA_WEB"), true}, {QString("https://self-signed.badssl.com"), false}, {QString("https://expired.badssl.com"), false}}) {
+            a.m_base = base;
+            auto *q = a.pedir("/");
+            QSignalSpy fin(q, &QNetworkReply::finished);
+            QVERIFY(fin.wait(20000));
+            qInfo("%s: %s", qPrintable(base), qPrintable(q->errorString()));
+            QCOMPARE(q->error() == QNetworkReply::NoError, bien);
+            q->deleteLater();
+        }
     }
     // Quien manda sin esperar a que se escriba no puede llenar la memoria
     void archivosSinFreno()
@@ -2026,7 +2148,8 @@ private Q_SLOTS:
         piezas.recibidos = copiados.path() + "/recibidos";
         piezas.destino = [&] { auto d = std::make_unique<DestinoFalso>(&hecho); d->suyas = &ca; return d; };
         piezas.captura = [&] { return std::make_unique<CapturaCopias>(&cb); };
-        Ventana va(&a.yo, &a.red, piezas), vb(&b.yo, &b.red, piezas);
+        Actualizador nueva("prueba");
+        Ventana va(&a.yo, &a.red, piezas, &nueva), vb(&b.yo, &b.red, piezas);
         // Aparatos de mentira, puestos después para que no se mire cuáles hay de verdad
         vb.m_piezas.camara = [] { return std::make_unique<CamaraFalsa>(); };
         vb.m_piezas.microfono = [] { return std::make_unique<MicrofonoFalso>(); };
@@ -2041,6 +2164,25 @@ private Q_SLOTS:
         const auto ver = [&](Lado &en, const QByteArray &huella, const QString &nombre, quint16 puerto) { en.red.anotar(QJsonDocument(QJsonObject{{"pontella", 1}, {"id", Red::idDe(huella)}, {"nombre", nombre}, {"sistema", "linux"}, {"puerto", puerto}}).toJson(), QHostAddress("127.0.0.1")); };
         ver(a, b.yo.huella(), deB, b.red.puerto());
         QVERIFY(!va.m_vacio->isVisible() && va.m_cajaOtros->isVisible());
+        // La versión nueva
+        QVERIFY(!va.m_version.caja->isVisible());
+        nueva.m_version = "0.3.0";
+        nueva.m_bytes = 100;
+        nueva.pasar(Actualizador::Estado::Hay);
+        QVERIFY(va.m_version.caja->isVisible() && va.m_version.boton->isVisible());
+        retratar(va, con + "0-nueva");
+        nueva.m_hecho = 40;
+        nueva.pasar(Actualizador::Estado::Bajando);
+        QCOMPARE(va.m_version.barra->value(), 400);
+        retratar(va, con + "0-bajando");
+        nueva.pasar(Actualizador::Estado::Poniendo);
+        QVERIFY(!va.m_ir->isEnabled() && !va.m_version.boton->isVisible() && a.red.m_ocupada);
+        retratar(va, con + "0-poniendo");
+        nueva.fallar(Actualizador::Fallo::Instalar);
+        QVERIFY(va.m_ir->isEnabled() && !a.red.m_ocupada);
+        retratar(va, con + "0-fallo");
+        nueva.pasar(Actualizador::Estado::Nada);
+        QVERIFY(!va.m_version.caja->isVisible());
         // Los botones de cada fila dicen de quién son
         const auto pulsar = [](Ventana &v, const QString &t, const QString &voz = {}) { for (auto *q : v.findChildren<QPushButton *>()) if (q->isVisible() && q->text() == t && (voz.isEmpty() || q->accessibleName() == voz)) { if (!QTest::qWaitFor([q] { return q->isEnabled(); }, 2000)) return false; q->click(); return true; } return false; };
         // La dirección a mano solo empareja, y si está mal lo dice sin moverse de ahí
@@ -2069,7 +2211,7 @@ private Q_SLOTS:
         retratar(va, con + "1-inicio");
         {
             const QString uno = a.yo.equipos()[0].nombre, dos = a.yo.equipos()[1].nombre, tres = a.red.vistos()[0].id == Red::idDe(QByteArray(32, 'x')) ? a.red.vistos()[0].nombre : a.red.vistos()[1].nombre;
-            const QStringList ip{t("Dirección IP del otro equipo"), t("Emparejar con esa dirección IP")}, lista{t("Olvidar «%1»").arg(uno), t("Conectar con «%1»").arg(uno), t("Olvidar «%1»").arg(dos), t("Conectar con «%1»").arg(dos), t("Emparejar con «%1»").arg(tres)};
+            const QStringList ip{t("Buscar versiones nuevas"), t("Dirección IP del otro equipo"), t("Emparejar con esa dirección IP")}, lista{t("Olvidar «%1»").arg(uno), t("Conectar con «%1»").arg(uno), t("Olvidar «%1»").arg(dos), t("Conectar con «%1»").arg(dos), t("Emparejar con «%1»").arg(tres)};
             QCOMPARE(tabulador(va), QStringList(t("Cámara que prestas")) + ip + lista);
             va.resize(480, 480);
             QTRY_COMPARE(tabulador(va), QStringList(t("Cámara que prestas")) + lista + ip);

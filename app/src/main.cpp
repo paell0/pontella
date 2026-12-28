@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <QCommandLineParser>
 #include <QMessageBox>
+#include <QProcess>
 #include <QTextStream>
 
 struct Textos { Q_DECLARE_TR_FUNCTIONS(Textos) };
@@ -71,7 +72,9 @@ static int pontella(QApplication &a)
         piezas.avisar = &avisarSistema;
     }
     if (piezas.oculta) piezas.captura = [] { return std::make_unique<CapturaNula>(); };
-    Ventana w(&yo, &red, piezas);
+    Actualizador nueva(piezas.oculta ? QString() : Actualizador::instalado());
+    Ventana w(&yo, &red, piezas, &nueva);
+    nueva.buscar(yo.actualizar());
     w.show();
     return a.exec();
 }
@@ -79,7 +82,9 @@ static int pontella(QApplication &a)
 int main(int c, char **v)
 {
     QApplication a(c, v);
+    const QString yo = QCoreApplication::applicationFilePath(); // antes: al actualizar, el archivo que se está ejecutando ya es otro
     const int r = pontella(a);
+    if (r == Actualizador::Reabrir) QProcess::startDetached(yo, QCoreApplication::arguments().mid(1)); // ya está la nueva
 #ifdef PONTELLA_KDE
     // Todo lo nuestro ya está cerrado. KGuiAddons (6.33) se queda colgado al destruir su portapapeles: no se le deja
     fflush(nullptr);

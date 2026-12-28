@@ -28,11 +28,11 @@ License: GPL-3.0-or-later
  .
  On Debian systems, the full text is in /usr/share/common-licenses/GPL-3.
 A
-strip --strip-unneeded "$R/usr/bin/pontella" "$R"/usr/lib/pontella/pontella-{wifi,dosctrl,camara}
+strip --strip-unneeded "$R/usr/bin/pontella" "$R"/usr/lib/pontella/pontella-{wifi,dosctrl,camara,actualizar}
 
 # Las bibliotecas enlazadas las averigua dpkg-shlibdeps; a mano va lo que se carga o se llama en marcha
 printf 'Source: pontella\n\nPackage: pontella\nArchitecture: any\n' > "$T/debian/control"
-D=$(cd "$T" && dpkg-shlibdeps -O pontella/usr/bin/pontella pontella/usr/lib/pontella/pontella-{wifi,dosctrl,camara} | sed -n 's/^shlibs:Depends=//p')
+D=$(cd "$T" && dpkg-shlibdeps -O pontella/usr/bin/pontella pontella/usr/lib/pontella/pontella-{wifi,dosctrl,camara,actualizar} | sed -n 's/^shlibs:Depends=//p')
 [ -n "$D" ] || { echo "No se han podido averiguar las dependencias."; exit 1; }
 N=v4l2loopback-dkms
 if [ $K = ON ]; then N+=", libkscreen-bin"; else echo "Aviso: sin las piezas de KDE; en Plasma podrá prestar, pero no usar."; fi
@@ -44,7 +44,7 @@ Maintainer: Pontella <pontella@localhost>
 Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Section: net
 Priority: optional
-Depends: $D, libssl3t64 | libssl3, qt6-wayland, libpipewire-0.3-modules, libspa-0.2-modules, wireplumber, udev, kmod, iproute2, libcap2-bin, hicolor-icon-theme
+Depends: $D, libssl3t64 | libssl3, qt6-wayland, pkexec, ca-certificates, libpipewire-0.3-modules, libspa-0.2-modules, wireplumber, udev, kmod, iproute2, libcap2-bin, hicolor-icon-theme
 Recommends: $N
 Description: Usa los monitores, el teclado y el ratón de otro equipo
  Une dos equipos de la misma red, con Windows o Linux: uno presta sus

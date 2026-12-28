@@ -517,6 +517,10 @@
         <translation>Cancel</translation>
     </message>
     <message>
+        <source>Buscar versiones nuevas</source>
+        <translation>Look for new versions</translation>
+    </message>
+    <message>
         <source>Portapapeles</source>
         <translation>Clipboard</translation>
     </message>
@@ -527,6 +531,46 @@
     <message>
         <source>Ponerlo para pegar</source>
         <translation>Put on clipboard</translation>
+    </message>
+    <message>
+        <source>Hay una versión nueva: Pontella %1</source>
+        <translation>A new version is available: Pontella %1</translation>
+    </message>
+    <message>
+        <source>Descargando Pontella %1…</source>
+        <translation>Downloading Pontella %1…</translation>
+    </message>
+    <message>
+        <source>Instalando Pontella %1…</source>
+        <translation>Installing Pontella %1…</translation>
+    </message>
+    <message>
+        <source>Puedes seguir usando Pontella.</source>
+        <translation>You can keep using Pontella.</translation>
+    </message>
+    <message>
+        <source>El sistema te pedirá permiso. Al terminar, Pontella se abrirá sola.</source>
+        <translation>Your system will ask for permission. Pontella will reopen on its own when it finishes.</translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar. Comprueba la conexión a internet.</source>
+        <translation>It could not be downloaded. Check the internet connection.</translation>
+    </message>
+    <message>
+        <source>Lo descargado no es de Pontella o está dañado: no se ha instalado.</source>
+        <translation>The download is damaged or does not come from Pontella: it was not installed.</translation>
+    </message>
+    <message>
+        <source>No se ha instalado. Vuelve a intentarlo y acepta cuando el sistema pida permiso.</source>
+        <translation>It was not installed. Try again, and accept when your system asks for permission.</translation>
+    </message>
+    <message>
+        <source>Pontella se cerrará un momento. Actualiza también el otro equipo.</source>
+        <translation>Pontella will close for a moment. Update the other computer too.</translation>
+    </message>
+    <message>
+        <source>Actualizar</source>
+        <translation>Update</translation>
     </message>
     <message>
         <source>Entra sin preguntar</source>

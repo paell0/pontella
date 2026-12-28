@@ -1,4 +1,5 @@
 #pragma once
+#include "actualizador.h"
 #include "sesion.h"
 #include <QElapsedTimer>
 #include <QWidget>
@@ -20,7 +21,8 @@ class Ventana : public QWidget
 {
     Q_OBJECT
 public:
-    Ventana(Identidad *yo, Red *red, const Sesion::Piezas &piezas);
+    struct Fila { QWidget *caja; QLabel *texto, *detalle; QProgressBar *barra; QPushButton *boton; };
+    Ventana(Identidad *yo, Red *red, const Sesion::Piezas &piezas, Actualizador *nueva = nullptr);
 
 protected:
     void resizeEvent(QResizeEvent *) override;
@@ -41,6 +43,7 @@ private:
     void preguntarPeticion();
     void abierta();
     void conectados();
+    void verNueva(); // la versión nueva, si la hay
     void verArchivos();
     void avisarArchivos();
     QString queHaPasado() const; // con los archivos
@@ -74,6 +77,8 @@ private:
     QComboBox *m_camara;
     QLineEdit *m_direccion;
     QPushButton *m_ir;
+    Actualizador *m_nueva;
+    QCheckBox *m_busca = nullptr;
     // Dirección y modo
     QByteArray m_elegido;
     QLabel *m_aQuien, *m_ultima, *m_explica;
@@ -97,9 +102,8 @@ private:
     QLabel *m_conQuien, *m_marcha, *m_textoCamara, *m_textoMicro, *m_cualCamara, *m_resumen, *m_mando, *m_comoCambiar, *m_queControl, *m_notaControl;
     QCheckBox *m_raton, *m_teclado, *m_copias;
     QLabel *m_notaCopias;
-    struct Fila { QWidget *caja; QLabel *texto, *detalle; QProgressBar *barra; QPushButton *boton; };
     QWidget *m_cajaArchivos;
-    Fila m_espera, m_sale, m_llega, m_noticia;
+    Fila m_version, m_espera, m_sale, m_llega, m_noticia;
     // Lo que se quitó sigue quitado si se corta sin querer y se vuelve
     struct { QByteArray con; bool raton, teclado, copias; } m_quitado{};
     Mesa *m_activos;

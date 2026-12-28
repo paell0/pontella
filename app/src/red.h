@@ -43,6 +43,7 @@ public:
     bool ultimaSaliente() const { return m_saliente; }
     Canal *abrirCanal(const QString &tipo, int n); // con la sesión abierta y habiendo llamado este equipo
     void puede(bool prestar, bool usar) { m_presta = prestar; m_usa = usar; }
+    void ocupar(bool si) { m_ocupada = si; } // mientras se actualiza no entra nadie
     bool puede(Papel p) const { return p == Papel::Prestar ? m_presta : m_usa; }
 
 Q_SIGNALS:
@@ -71,7 +72,7 @@ private:
     QHash<QString, Visto> m_vistos;
     QPointer<Enlace> m_enlace;
     int m_porSaludar = 0;
-    bool m_presta = true, m_usa = true, m_saliente = false;
+    bool m_presta = true, m_usa = true, m_saliente = false, m_ocupada = false;
     // Una sesión cortada sin querer se retoma sin volver a preguntar durante un minuto
     QByteArray m_cortada;
     Papel m_papelCortado = Papel::Usar;
