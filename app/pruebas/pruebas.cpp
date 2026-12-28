@@ -1041,16 +1041,17 @@ private Q_SLOTS:
         y.ponerAparte();
         QCOMPARE(listos.size(), 5);
         // Lo que cambia por el camino, y lo que no se puede leer
+        const int quedan = dentro(rb);
         x.ofrecer({g});
         QTRY_VERIFY(x.espera());
         QVERIFY(QFile::resize(g, 1000));
         x.enviar();
         QTRY_VERIFY(x.aviso() == Av::NoLee && y.aviso() == Av::Cancelado && !x.espera());
+        QTRY_COMPARE(dentro(rb), quedan); // lo que llegó a medias se borra en otro hilo
         x.ofrecer({t.path() + "/no existe"});
         QTRY_VERIFY(!x.contando() && x.aviso() == Av::NoLee);
         // Con el portapapeles quitado allí, no entra
         y.abrir(false);
-        const int quedan = dentro(rb);
         x.ofrecer({d});
         QTRY_VERIFY(x.aviso() == Av::NoQuiere);
         QCOMPARE(dentro(rb), quedan);
@@ -2325,7 +2326,7 @@ private Q_SLOTS:
             QTRY_VERIFY(!vb.m_llega.caja->isVisible() && va.m_noticia.caja->isVisible() && va.m_espera.caja->isVisible());
             retratar(va, con + "9-cancelado");
             QVERIFY(pulsar(va, t("Enviar")));
-            QTRY_VERIFY(vb.m_llega.barra->value() > 50);
+            QTRY_VERIFY(vb.m_sesion->archivos()->llega().hecho > 50 << 20); // la barra aún puede tener lo del envío cancelado
             // Las fotos, con la marcha parada en un punto
             for (auto *v : {&va, &vb}) {
                 auto *q = v->m_sesion->archivos();
@@ -2340,7 +2341,9 @@ private Q_SLOTS:
                 q->m_llega = l;
                 q->blockSignals(false);
             }
+            const int copias = vb.m_sesion->archivos()->vez();
             cb.texto("otra cosa");
+            QTRY_VERIFY(vb.m_sesion->archivos()->vez() != copias); // tarda un poco en contarlo
             freno->libres = 2;
             QTRY_VERIFY_WITH_TIMEOUT(vb.m_noticia.boton->isVisible(), 30000);
             retratar(vb, con + "9-aparte");
