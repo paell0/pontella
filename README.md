@@ -27,8 +27,7 @@ Windows and Linux, in any combination. No account, no cloud, no cables.
 [Features](#features) · [Display modes](#display-modes) · [Install](#install) · [Getting started](#getting-started) · [Security](#security-and-privacy) · [FAQ](#faq) · [Build](docs/building.md)
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/img/hero-dark-still.webp">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero-light-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero-still.webp">
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.webp">
   <img src="docs/img/hero-light.webp" alt="A laptop connected by a bridge to another computer's two monitors. A window moves at the same time on the laptop and on the first monitor, and then crosses over to the second one" width="100%">
 </picture>
