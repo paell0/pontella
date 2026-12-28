@@ -4,6 +4,10 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Changed
+
+- The window opens bigger, so everything fits without scrolling. You can still make it smaller.
+
 ## [0.3.0] - 2026-12-28
 
 It still connects to 0.2.x.

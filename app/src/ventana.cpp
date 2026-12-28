@@ -487,7 +487,7 @@ Ventana::Ventana(Identidad *yo, Red *red, const Sesion::Piezas &piezas, Actualiz
     connect(qGuiApp, &QGuiApplication::screenRemoved, this, pantallas, Qt::QueuedConnection);
     rehacerListas();
     setMinimumSize(480, 480);
-    resize(680, 520);
+    resize(QSize(960, 600).boundedTo(screen()->availableSize() - QSize(40, 80))); // que quepa también en una pantalla pequeña
 }
 
 void Ventana::tema(bool oscuro)

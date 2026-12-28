@@ -2031,7 +2031,7 @@ private:
     void retratar(Ventana &v, const QString &nombre)
     {
         const auto carpeta = qEnvironmentVariable("PONTELLA_CAPTURAS");
-        for (const QSize t : {QSize(480, 480), QSize(680, 520)}) {
+        for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
             QTest::qWait(30);
             for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible()) QVERIFY2(r->widget()->width() <= r->viewport()->width(), qPrintable(QString("%1 a %2: %3 en %4").arg(nombre).arg(t.width()).arg(r->widget()->width()).arg(r->viewport()->width())));
