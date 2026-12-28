@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
-  pull_request:
-    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
+  pull_request: # always: main only accepts pull requests with these checks, also when they only change the documentation
   workflow_dispatch:
 
 permissions:

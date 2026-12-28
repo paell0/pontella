@@ -2303,6 +2303,16 @@ private Q_SLOTS:
             QVERIFY(!va.m_cajaArchivos->isVisible());
             const QString uno = copiados.path() + (ingles ? "/Holiday video.mkv" : "/Vídeo de las vacaciones.mkv"), dos = copiados.path() + (corto ? "/Fotos" : "/" + QString(120, 'W'));
             QVERIFY(escribir(uno, "x") && QFile::resize(uno, 130 << 20) && escribir(dos + "/a.txt", "hola"));
+            // Cada envío se para a los 100 MB hasta que se le deja seguir: en un equipo rápido acabaría antes de mirarlo
+            struct Freno { std::atomic<int> libres = 0; int envio = 0; quint32 id = 0; qint64 leido = 0; };
+            const auto freno = std::make_shared<Freno>();
+            auto *disco = va.m_sesion->archivos()->m_disco;
+            const auto frena = connect(disco, &Disco::leido, disco, [freno](quint32 id, const QByteArray &d, bool) {
+                if (id != freno->id) { freno->id = id; freno->leido = 0; ++freno->envio; }
+                freno->leido += d.size();
+                while (freno->leido >= 100 << 20 && freno->envio > freno->libres) QThread::msleep(5);
+            }, Qt::DirectConnection);
+            const auto suelta = qScopeGuard([&] { disconnect(frena); freno->libres = 1000; }); // también si algo falla: el hilo tiene que acabar
             ca.archivos({uno, dos});
             QTRY_VERIFY(va.m_espera.boton->isVisible());
             QVERIFY(!vb.m_cajaArchivos->isVisible());
@@ -2311,6 +2321,7 @@ private Q_SLOTS:
             QTRY_VERIFY(va.m_sale.barra->value() > 50 && vb.m_llega.barra->value() > 50);
             QVERIFY(va.m_sale.caja->isVisible() && !va.m_espera.caja->isVisible() && vb.m_llega.caja->isVisible());
             QVERIFY(pulsar(vb, t("Cancelar")));
+            freno->libres = 1;
             QTRY_VERIFY(!vb.m_llega.caja->isVisible() && va.m_noticia.caja->isVisible() && va.m_espera.caja->isVisible());
             retratar(va, con + "9-cancelado");
             QVERIFY(pulsar(va, t("Enviar")));
@@ -2330,6 +2341,7 @@ private Q_SLOTS:
                 q->blockSignals(false);
             }
             cb.texto("otra cosa");
+            freno->libres = 2;
             QTRY_VERIFY_WITH_TIMEOUT(vb.m_noticia.boton->isVisible(), 30000);
             retratar(vb, con + "9-aparte");
             QVERIFY(pulsar(vb, t("Ponerlo para pegar")));
