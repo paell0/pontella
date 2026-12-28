@@ -71,7 +71,7 @@ jobs:
           python -m aqt install-tool windows desktop tools_opensslv3_x64 -O libs
           curl -sSfL --retry 3 -o ffmpeg.zip "$FFMPEG_URL"
           echo "$FFMPEG_SHA256  ffmpeg.zip" | sha256sum -c
-          unzip -q ffmpeg.zip -d ff
+          7z x -bso0 -bsp0 -off ffmpeg.zip
           mv ff/* libs/ffmpeg
       - name: Compile
         shell: cmd
