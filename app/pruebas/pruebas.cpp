@@ -844,7 +844,19 @@ private Q_SLOTS:
             return QTest::qWaitFor([&] { return a.estado() == Actualizador::Estado::Hay; }, 250);
         };
         QVERIFY(!anuncia()); // no hay nada publicado
-        pon();
+        {
+            // Si no se puede, se vuelve a mirar al rato, no al día siguiente
+            Actualizador a("prueba");
+            a.m_base = QString("http://127.0.0.1:%1").arg(web.serverPort());
+            a.m_actual = "0.0.1";
+            a.buscar(true);
+            QTRY_VERIFY(a.m_otra.isActive());
+            QCOMPARE(a.m_otra.interval(), 30000);
+            pon();
+            a.m_otra.start(1);
+            QTRY_COMPARE(a.estado(), Actualizador::Estado::Hay);
+            QVERIFY(!a.m_otra.isActive());
+        }
         QVERIFY(anuncia());
         QVERIFY(!anuncia("0.0.2") && !anuncia("0.1.0")); // ni la misma ni una anterior
         QVERIFY(!anuncia("0.0.1", "arch"));              // no hay para este sistema

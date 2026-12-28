@@ -48,7 +48,8 @@ private:
     QPointer<QNetworkReply> m_baja;
     QFile m_f;
     QCryptographicHash m_suma{QCryptographicHash::Sha256};
-    QTimer m_cada;
+    QTimer m_cada, m_otra; // cada día, y otra vez si no se ha podido
+    int m_fallidas = 0;
     Estado m_estado = Estado::Nada;
     Fallo m_fallo = Fallo::Ninguno;
     QString m_version, m_nombre, m_sha, m_firma;

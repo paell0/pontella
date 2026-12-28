@@ -8,6 +8,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <algorithm>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -21,6 +22,8 @@ Actualizador::Actualizador(const QString &sistema, QObject *padre) : QObject(pad
 {
     m_cada.setInterval(24 * 3600 * 1000);
     connect(&m_cada, &QTimer::timeout, this, &Actualizador::mirar);
+    m_otra.setSingleShot(true);
+    connect(&m_otra, &QTimer::timeout, this, &Actualizador::mirar);
     if (vale()) QDir(carpeta()).removeRecursively(); // lo de la vez anterior
 }
 
@@ -60,6 +63,7 @@ void Actualizador::buscar(bool si)
     if (!vale()) return;
     if (si) { m_cada.start(); mirar(); return; }
     m_cada.stop();
+    m_otra.stop();
     if (m_estado == Estado::Hay) pasar(Estado::Nada);
 }
 
@@ -70,7 +74,11 @@ void Actualizador::mirar()
     connect(q, &QNetworkReply::readyRead, q, [q] { if (q->bytesAvailable() > 65536) q->abort(); });
     connect(q, &QNetworkReply::finished, this, [this, q] {
         q->deleteLater();
-        if (q->error() == QNetworkReply::NoError && m_cada.isActive()) mirado(q->readAll()); // sin internet, ya se mirará
+        if (!m_cada.isActive()) return;
+        if (q->error() == QNetworkReply::NoError) { m_fallidas = 0; mirado(q->readAll()); return; }
+        // Al encender puede no haber red todavía, y Windows baja el certificado raíz la primera vez que hace falta, pero tarde para esa conexión
+        static constexpr int esperas[] = {30, 300, 3600};
+        m_otra.start(esperas[std::min(m_fallidas++, 2)] * 1000);
     });
 }
 

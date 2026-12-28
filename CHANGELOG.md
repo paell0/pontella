@@ -8,6 +8,10 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 - The window opens bigger, so everything fits without scrolling. You can still make it smaller.
 
+### Fixed
+
+- If Pontella can't check for a new version, it tries again in 30 seconds instead of the next day. On a freshly installed Windows, the first try always failed.
+
 ## [0.3.0] - 2026-12-28
 
 It still connects to 0.2.x.
