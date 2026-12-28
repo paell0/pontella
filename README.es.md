@@ -76,16 +76,17 @@ Eliges uno cada vez que conectas.
 
 ## Capturas
 
-<table>
-<tr>
-<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/connect-es-dark.png"><img src="docs/img/connect-es-light.png" alt="Elegir la dirección y el modo, con un dibujo de cómo quedará la mesa"></picture></td>
-<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/session-es-dark.png"><img src="docs/img/session-es-light.png" alt="Una sesión en marcha, con el aviso de que se usan la cámara y el micrófono"></picture></td>
-</tr>
-<tr>
-<td align="center"><sub>Ves cómo quedará tu mesa antes de conectar</sub></td>
-<td align="center"><sub>Siempre sabes si la cámara o el micrófono están encendidos</sub></td>
-</tr>
-</table>
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/connect-es-dark.png"><img width="100%" src="docs/img/connect-es-light.png" alt="Elegir la dirección y el modo, con un dibujo de cómo quedará la mesa"></picture>
+<br><sub>Ves cómo quedará tu mesa antes de conectar</sub>
+<br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/session-es-dark.png"><img width="100%" src="docs/img/session-es-light.png" alt="Una sesión en marcha, con el aviso de que se usan la cámara y el micrófono"></picture>
+<br><sub>Siempre sabes si la cámara o el micrófono están encendidos</sub>
+<br><br>
+
+</div>
 
 La aplicación sigue el tema claro u oscuro del sistema y está en español y en inglés.
 

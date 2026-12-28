@@ -76,16 +76,17 @@ You choose one each time you connect.
 
 ## Screenshots
 
-<table>
-<tr>
-<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/connect-en-dark.png"><img src="docs/img/connect-en-light.png" alt="Choosing direction and display mode, with a preview of the desk"></picture></td>
-<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/session-en-dark.png"><img src="docs/img/session-en-light.png" alt="A session in progress, with a warning that the camera and microphone are in use"></picture></td>
-</tr>
-<tr>
-<td align="center"><sub>See how your desk will look before connecting</sub></td>
-<td align="center"><sub>Always know when the camera or microphone is on</sub></td>
-</tr>
-</table>
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/connect-en-dark.png"><img width="100%" src="docs/img/connect-en-light.png" alt="Choosing direction and display mode, with a preview of the desk"></picture>
+<br><sub>See how your desk will look before connecting</sub>
+<br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/session-en-dark.png"><img width="100%" src="docs/img/session-en-light.png" alt="A session in progress, with a warning that the camera and microphone are in use"></picture>
+<br><sub>Always know when the camera or microphone is on</sub>
+<br><br>
+
+</div>
 
 The app follows your system's light or dark theme, and is available in English and Spanish.
 
