@@ -81,6 +81,8 @@ If you used `instalar.sh` before, delete `~/.local/bin/pontella` and `~/.local/s
 QT_QPA_PLATFORM=offscreen ./pruebas
 ```
 
+`pruebas/todas.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub does the same](../.github/workflows/tests.yml) on Ubuntu 24.04, Ubuntu 26.04 with KDE and Windows, for every pull request and every change to `main`. It covers everything that works without real screens, devices or a second computer.
+
 By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `-o results.txt,txt` to see the output.
 
 | Variable | Effect |

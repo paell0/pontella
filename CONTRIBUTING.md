@@ -12,7 +12,7 @@ For a fix or a translation, go straight to a pull request. For a new feature or 
 
 1. Create a branch from `main`: `feature/…`, `fix/…` or `docs/…`.
 2. Make the change. [Building Pontella](docs/building.md) explains how to compile it and where everything is.
-3. Run the tests: `QT_QPA_PLATFORM=offscreen ./pruebas`. Add one for what you fix or add.
+3. Run the tests: `app/pruebas/todas.sh <build folder>/pruebas`. GitHub runs them too on every pull request. Add one for what you fix or add.
 4. If people will notice the change, add a line under *Unreleased* in the [changelog](CHANGELOG.md).
 5. Open the pull request and say which systems you tried it on, and which you couldn't.
 
