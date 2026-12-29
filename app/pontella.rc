@@ -1,1 +1,2 @@
-1 ICON "pontella.ico"
+// Qt's Windows platform plugin looks up the default window icon as "IDI_ICON1".
+IDI_ICON1 ICON "pontella.ico"
