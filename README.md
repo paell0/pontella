@@ -26,7 +26,7 @@ Windows and Linux, in any combination. No account, no cloud, no cables.
 
 **Download 0.3.0:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.0/Pontella-0.3.0-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella_0.3.0_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella_0.3.0_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella-0.3.0-1-x86_64.pkg.tar.zst)
 
-[Features](#features) · [Display modes](#display-modes) · [How it compares](#how-it-compares) · [Install](#install) · [Getting started](#getting-started) · [Security](#security-and-privacy) · [FAQ](#faq) · [Build](docs/building.md)
+[Features](#features) · [Display modes](#display-modes) · [Or a KVM switch?](#pontella-or-a-kvm-switch) · [Install](#install) · [Getting started](#getting-started) · [Security](#security-and-privacy) · [FAQ](#faq) · [Build](docs/building.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero-still.webp">
@@ -109,18 +109,16 @@ The app follows your system's light or dark theme, and is available in English a
 
 Developed on Arch Linux with Plasma 6, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
 
-## How it compares
+## Pontella or a KVM switch?
 
-| | KVM switch | [Deskflow](https://github.com/deskflow/deskflow) | [spacedesk](https://www.spacedesk.net/) | Pontella |
-|---|:---:|:---:|:---:|:---:|
-| Shares keyboard and mouse | ✅ | ✅ | ✅ | ✅ |
-| Shows your computer on the other one's monitors | ✅ | ❌ | ✅ | ✅ |
-| No extra hardware or cables | ❌ | ✅ | ✅ | ✅ |
-| Linux computers can use the other one's monitors | ✅ | ❌ | ❌ | ✅ |
-| macOS | ✅ | ✅ | ✅ | ❌ |
-| Phones and tablets as screens | ❌ | ❌ | ✅ | ❌ |
-| Uncompressed picture, no added delay | ✅ | – | ❌ | ❌ |
-| Open source | – | ✅ | ❌ | ✅ |
+| | KVM switch | Pontella |
+|---|:---:|:---:|
+| One set of monitors, keyboard and mouse for both computers | ✅ | ✅ |
+| No extra hardware or cables | ❌ | ✅ |
+| Copy and paste between computers | ❌ | ✅ |
+| Free and open source | ❌ | ✅ |
+| macOS | ✅ | ❌ |
+| Uncompressed picture, no added delay | ✅ | ❌ |
 
 For fast games, or to see the BIOS, a KVM switch is still the better choice. Pontella is for working on a good desk without buying one or moving cables.
 
