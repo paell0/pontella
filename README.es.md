@@ -39,7 +39,7 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 Funciona en los dos sentidos, y cualquier sistema compatible puede hacer cualquiera de los dos papeles.
 
 > [!NOTE]
-> Pontella está en desarrollo. Se ha probado sobre todo en máquinas virtuales.
+> Pontella está en desarrollo. Probado en equipos reales: Windows ↔ Windows y Windows ↔ Arch Linux. Ubuntu se ha probado sobre todo en máquinas virtuales.
 
 ## Qué hace
 
