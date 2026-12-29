@@ -11,6 +11,9 @@ class Target : public QObject
 public:
     using QObject::QObject;
     static bool available();
+#ifdef Q_OS_LINUX
+    static bool mirrorOnly();
+#endif
     static std::unique_ptr<Target> create(const QString &dir);
     virtual bool hasPermission() = 0;
     // Named ones already exist and are mirrored: they go first. The rest are created

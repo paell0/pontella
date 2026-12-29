@@ -29,7 +29,7 @@ else()
   pkg_check_modules(PW REQUIRED IMPORTED_TARGET libpipewire-0.3)
   find_package(Qt6 REQUIRED COMPONENTS DBus)
   target_link_libraries(base PRIVATE PkgConfig::AV PkgConfig::PW Qt6::DBus)
-  target_sources(base PRIVATE src/capture_linux.cpp src/local_input_linux.cpp src/devices_linux.cpp src/devices_linux_lend.cpp src/target_linux.cpp src/target_gnome.cpp src/video_linux.cpp)
+  target_sources(base PRIVATE src/capture_linux.cpp src/local_input_linux.cpp src/devices_linux.cpp src/devices_linux_lend.cpp src/target_linux.cpp src/target_niri.cpp src/target_gnome.cpp src/video_linux.cpp)
   # Wayland protocols for grabbing the keyboard and mouse while lending
   pkg_check_modules(WL REQUIRED IMPORTED_TARGET wayland-client)
   pkg_get_variable(WLP wayland-protocols pkgdatadir)

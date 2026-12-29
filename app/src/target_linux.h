@@ -11,6 +11,7 @@
 bool hasKwin();
 std::unique_ptr<Target> createKwinTarget(const QString &dir);
 #endif
+std::unique_ptr<Target> createNiriTarget();
 bool hasGnome();
 std::unique_ptr<Target> createGnomeTarget(const QString &dir);
 std::unique_ptr<ClipboardBackend> createGnomeClipboard(); // for the lending side; null if unavailable

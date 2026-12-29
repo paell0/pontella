@@ -60,6 +60,9 @@ static int runPontella(QApplication &a)
     net.setCapabilities(Capture::available(), Target::available());
     net.announce(true);
     Session::Parts parts;
+#ifdef Q_OS_LINUX
+    parts.mirrorOnly = Target::mirrorOnly();
+#endif
     parts.target = [&self] { return Target::create(self.dir()); };
     parts.hidden = p.isSet(hiddenOpt);
     if (!parts.hidden) {

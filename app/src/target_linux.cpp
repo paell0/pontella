@@ -4,7 +4,7 @@ bool Target::available()
 #ifdef PONTELLA_KDE
     if (hasKwin()) return true;
 #endif
-    return hasGnome();
+    return hasGnome() || mirrorOnly();
 }
 std::unique_ptr<Target> Target::create(const QString &dir)
 {
@@ -12,5 +12,6 @@ std::unique_ptr<Target> Target::create(const QString &dir)
     if (hasKwin()) return createKwinTarget(dir);
 #endif
     if (hasGnome()) return createGnomeTarget(dir);
+    if (mirrorOnly()) return createNiriTarget();
     return nullptr;
 }

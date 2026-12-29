@@ -32,6 +32,7 @@ public:
         QString receiveDir = FileTransfer::defaultDir();
         std::function<void(const QString &title, const QString &text)> notify;
         bool fastWifi = false; // disable Wi-Fi power saving while active
+        bool mirrorOnly = false;
         bool hidden = false;   // keep windows off-screen
     };
     Session(Network *net, const Parts &p, QObject *parent = nullptr);

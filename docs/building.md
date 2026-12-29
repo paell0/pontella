@@ -89,6 +89,7 @@ By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `
 |---|---|
 | `PONTELLA_SCREENSHOTS=folder` | Saves pictures of every window, in both themes, sizes and languages |
 | `PONTELLA_SERVE`, `PONTELLA_PEER` | With `tests betweenMachines`, pairs two machines through an SSH tunnel |
+| `PONTELLA_NIRI=1 tests niriMirror` | Opens and closes a real niri capture twice and checks for H.264 keyframes. Creates temporary uinput devices without sending input. |
 | `PONTELLA_REAL=seconds` | Shares real screens, with the windows out of sight and without grabbing input |
 | `PONTELLA_MODE=replicar` or `mixto` | Mirror, or mirror and extend |
 | `PONTELLA_MONITORS=1920x1080,1280x1024` | Pretends these are the monitors being lent |
@@ -114,7 +115,7 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/session.*` | What is shared while connected |
 | `src/capture*` | Lending side: keyboard, mouse and monitor list |
 | `src/display.*` | Lending side: decodes with FFmpeg and draws with OpenGL, one thread per monitor |
-| `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_win`) |
+| `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_niri`, `_win`) |
 | `src/video_linux.*`, `src/video_win.*` | Getting each display's picture and compressing it |
 | `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-pantallas`, the Windows service that creates virtual monitors |
 | `src/devices*`, `src/audio_win.*` | Sound and camera, both real and virtual |

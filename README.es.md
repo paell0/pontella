@@ -109,6 +109,8 @@ La aplicación sigue el tema claro u oscuro del sistema y está en español y en
 
 Se desarrolla en Arch Linux con Plasma 6, Ubuntu 24.04 y 26.04 con GNOME, y Windows 11. En Linux necesita Wayland. En Windows 10 (1809 o posterior) debería funcionar todo menos la cámara virtual, pero no se ha probado.
 
+En niri, elige **Replicar** para mostrar las pantallas existentes en otro equipo. Cuando niri envía la imagen, no puede extender el escritorio ni combinar ambos modos. Necesita el servicio ScreenCast de D-Bus, compatibilidad con DMA-BUF lineal y permiso de escritura en `/dev/uinput` para el teclado y el ratón remotos. Pontella no cambia los permisos del dispositivo.
+
 ## ¿Pontella o un switch KVM?
 
 | | Switch KVM | Pontella |

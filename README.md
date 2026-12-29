@@ -109,6 +109,8 @@ The app follows your system's light or dark theme, and is available in English a
 
 Developed on Arch Linux with Plasma 6, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
 
+On niri, choose **Mirror** to show existing screens on another computer. Extend and mixed mode are unavailable when niri sends the picture. This requires the ScreenCast D-Bus service, linear DMA-BUF support and write access to `/dev/uinput` for remote input. Pontella does not change device permissions.
+
 ## Pontella or a KVM switch?
 
 | | KVM switch | Pontella |

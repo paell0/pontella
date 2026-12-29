@@ -1122,7 +1122,30 @@
     </message>
 </context>
 <context>
+    <name>NiriTarget</name>
+    <message>
+        <source>No video from niri. Check linear DMA-BUF support.</source>
+        <translation>No llega vídeo de niri. Comprueba la compatibilidad con DMA-BUF lineal.</translation>
+    </message>
+    <message>
+        <source>niri can only mirror existing screens. Choose Mirror.</source>
+        <translation>Niri solo puede replicar pantallas existentes. Elige Replicar.</translation>
+    </message>
+    <message>
+        <source>niri needs write access to /dev/uinput for the keyboard and mouse.</source>
+        <translation>Niri necesita permiso de escritura en /dev/uinput para usar el teclado y el ratón.</translation>
+    </message>
+    <message>
+        <source>niri stopped sharing the screen.</source>
+        <translation>Niri ha dejado de compartir la pantalla.</translation>
+    </message>
+</context>
+<context>
     <name>PwVideo</name>
+    <message>
+        <source>Cannot read the screen buffer.</source>
+        <translation>No se puede leer el búfer de pantalla.</translation>
+    </message>
     <message>
         <source>The picture can&apos;t be compressed.</source>
         <translation>No se puede comprimir la imagen.</translation>

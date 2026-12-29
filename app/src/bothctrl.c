@@ -43,6 +43,8 @@ static void openDevice(const char *name)
     snprintf(path, sizeof path, "/dev/input/%s", name);
     const int d = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
     if (d < 0) return;
+    char phys[64] = {0};
+    if (ioctl(d, EVIOCGPHYS(sizeof phys), phys) > 0 && !strcmp(phys, "pontella/remote")) { close(d); return; }
     if (ioctl(d, EVIOCGBIT(EV_KEY, sizeof bits), bits) < 0 || !(hasBit(bits, KEY_LEFTCTRL) || (activity && (hasBit(bits, BTN_LEFT) || hasBit(bits, BTN_TOUCH))))) { close(d); return; }
     f[n] = (struct pollfd){d, POLLIN, 0};
     leftCtrl[n] = rightCtrl[n] = 0;

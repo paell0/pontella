@@ -18,7 +18,8 @@ class PwVideo : public QObject
 {
     Q_OBJECT
 public:
-    PwVideo(quint32 node, QSize size, bool existing = false, QObject *parent = nullptr); // existing: it sets its own size and rate
+    enum class Memory { Shared, LinearDmaBuf };
+    PwVideo(quint32 node, QSize size, bool existing = false, QObject *parent = nullptr, Memory memory = Memory::Shared); // existing: it sets its own size and rate
     ~PwVideo() override;
     bool valid() const { return m_stream; }
     void setActive(bool on); // starts (with a keyframe) or pauses encoding; the display keeps existing

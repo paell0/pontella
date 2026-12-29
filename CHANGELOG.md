@@ -4,6 +4,10 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- Mirror existing niri outputs on another computer with remote keyboard and mouse support.
+
 ## [0.3.1] - 2026-12-29
 
 It still connects to 0.3.0 and 0.2.x.

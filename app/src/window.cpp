@@ -1073,6 +1073,9 @@ void Window::refreshDesk()
     const auto *q = m_self->peer(m_selected);
     if (!q) return;
     const Role role = chosenRole();
+    const bool mirrorOnly = role == Role::Use && m_parts.mirrorOnly;
+    for (auto *r : {m_modeRadio[0], m_modeRadio[2]}) r->setEnabled(!mirrorOnly);
+    if (mirrorOnly && chosenMode() != Mode::Mirror) { m_modeRadio[1]->setChecked(true); return; }
     const Mode mode = chosenMode();
     const bool lending = role == Role::Lend;
     const auto local = m_parts.monitors().size();

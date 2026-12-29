@@ -1206,6 +1206,29 @@ private Q_SLOTS:
         QVERIFY(worst <= 1);
     }
 #ifdef Q_OS_LINUX
+    void niriMirror()
+    {
+        if (!qEnvironmentVariableIsSet("PONTELLA_NIRI")) QSKIP("manual only: captures a real niri output");
+        QVERIFY(Target::mirrorOnly());
+        auto target = Target::create({});
+        QVERIFY(target);
+        QString error;
+        QVERIFY(!target->open({Monitor{0, 0, 1280, 720}}, &error));
+        const auto monitors = Capture::monitors();
+        QVERIFY(!monitors.isEmpty());
+        QSignalSpy packets(target.get(), &Target::packet), lost(target.get(), &Target::lost);
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY2(target->open({monitors.first()}, &error), qPrintable(error));
+            target->startVideo(0);
+            QTRY_VERIFY_WITH_TIMEOUT(!packets.isEmpty() || !lost.isEmpty(), 10000);
+            if (!lost.isEmpty()) QFAIL(qPrintable(lost.first().first().toString()));
+            QVERIFY(packets.first()[1].toBool());
+            QVERIFY(!packets.first()[2].toByteArray().isEmpty());
+            target->close();
+            packets.clear();
+        }
+    }
+
     void cursor()
     {
         PwVideo::Cursor p;
@@ -2239,6 +2262,12 @@ private Q_SLOTS:
         QVERIFY(connectPeer());
         QVERIFY(va.m_dirRadio[0]->isChecked() && va.m_modeRadio[0]->isChecked() && va.m_modeRadio[0]->isVisible() && !va.m_lastUsed->isVisible());
         QCOMPARE(tabOrder(va), (QStringList{t("Back"), t("Use its monitors"), t("Lend it mine"), t("Extend"), t("Mirror"), t("Mirror and extend"), t("Connect now")}));
+        va.m_parts.mirrorOnly = true;
+        va.refreshDesk();
+        QVERIFY(va.m_modeRadio[1]->isChecked() && !va.m_modeRadio[0]->isEnabled() && !va.m_modeRadio[2]->isEnabled());
+        va.m_dirRadio[1]->click();
+        QVERIFY(va.m_modeRadio[0]->isEnabled() && va.m_modeRadio[2]->isEnabled());
+        va.m_parts.mirrorOnly = false;
         const char *const modeNames[] = {"extend", "mirror", "mixed"};
         for (const int d : {0, 1}) for (int m = 0; m < 3; ++m) {
             va.m_dirRadio[d]->click();
