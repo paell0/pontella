@@ -19,6 +19,8 @@
 
 Quien ya usara `../instalar.sh` debe borrar antes `~/.local/bin/pontella` y `~/.local/share/applications/io.github.paell0.Pontella.desktop`: tapan a los del paquete, y KWin no le daría permiso. Si lo instaló cuando la aplicación se llamaba Puente, los que sobran son `~/.local/bin/puente` y `org.puente.Puente.desktop`, y hay que volver a emparejar los equipos.
 
+Al publicar una versión, cambia también los enlaces de descarga de `README.md` y `README.es.md`: llevan el número de versión.
+
 ## Lo que hay que saber
 - **Cortafuegos.** Windows: puerto 47810 solo en redes privadas; si la red está marcada como pública, no conectará. Linux: solo si ufw está activo, y solo para las redes conectadas al instalar; en otra red, `sudo /usr/lib/pontella/pontella-sistema poner`. Con otro cortafuegos hay que abrirlo a mano.
 - **Cámara virtual.** Para anunciarla hay que escribir en un archivo del núcleo que solo puede tocar root. El paquete se lo permite al grupo `video`, y `pontella-camara` lleva ese grupo. No admite argumentos, solo toca la cámara de Pontella y solo obedece a quien ya puede usarla (el usuario que está sentado delante). Nadie tiene que entrar en ningún grupo.

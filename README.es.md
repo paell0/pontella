@@ -24,7 +24,9 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0--or--later-2563EB?style=flat-square)
 ![Estado](https://img.shields.io/badge/estado-en%20desarrollo-F59E0B?style=flat-square)
 
-[Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](app/LEEME.md#compilar)
+**Descargar 0.3.0:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.0/Pontella-0.3.0-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella_0.3.0_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella_0.3.0_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella-0.3.0-1-x86_64.pkg.tar.zst)
+
+[Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [Comparación](#comparación) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](app/LEEME.md#compilar)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero-still.webp">
@@ -107,9 +109,24 @@ La aplicación sigue el tema claro u oscuro del sistema y está en español y en
 
 Se desarrolla en Arch Linux con Plasma 6, Ubuntu 24.04 y 26.04 con GNOME, y Windows 11. En Linux necesita Wayland. En Windows 10 (1809 o posterior) debería funcionar todo menos la cámara virtual, pero no se ha probado.
 
+## Comparación
+
+| | Switch KVM | [Deskflow](https://github.com/deskflow/deskflow) | [spacedesk](https://www.spacedesk.net/) | Pontella |
+|---|:---:|:---:|:---:|:---:|
+| Comparte teclado y ratón | ✅ | ✅ | ✅ | ✅ |
+| Enseña tu equipo en los monitores del otro | ✅ | ❌ | ✅ | ✅ |
+| Sin aparatos ni cables | ❌ | ✅ | ✅ | ✅ |
+| Un equipo con Linux puede usar los monitores del otro | ✅ | ❌ | ❌ | ✅ |
+| macOS | ✅ | ✅ | ✅ | ❌ |
+| Móviles y tabletas como pantalla | ❌ | ❌ | ✅ | ❌ |
+| Imagen sin comprimir ni retraso añadido | ✅ | – | ❌ | ❌ |
+| Código abierto | – | ✅ | ❌ | ✅ |
+
+Para juegos rápidos, o para ver la BIOS, sigue siendo mejor un switch KVM. Pontella es para trabajar en un buen escritorio sin comprar uno ni mover cables.
+
 ## Instalar
 
-Instala Pontella en **los dos** equipos. Baja el archivo de tu sistema de la [última versión](https://github.com/paell0/pontella/releases/latest) o [hazlo tú](app/instaladores/LEEME.md). Usa la misma versión en los dos.
+Instala Pontella en **los dos** equipos. Descarga la 0.3.0 para [Windows](https://github.com/paell0/pontella/releases/download/v0.3.0/Pontella-0.3.0-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella_0.3.0_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella_0.3.0_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.0/pontella-0.3.0-1-x86_64.pkg.tar.zst), mira [todas las versiones](https://github.com/paell0/pontella/releases) o [hazlo tú](app/instaladores/LEEME.md). Usa la misma versión en los dos.
 
 **Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
 
