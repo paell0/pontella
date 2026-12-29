@@ -10,6 +10,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ### Fixed
 
+- Windows: the title bar shows Pontella's logo instead of a generic icon, and the small sizes of the icon use the real logo.
 - If Pontella can't check for a new version, it tries again in 30 seconds instead of the next day. On a freshly installed Windows, the first try always failed.
 
 ## [0.3.0] - 2026-12-28
