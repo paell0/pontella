@@ -12,7 +12,7 @@ Windows and Linux, in any combination. No account, no cloud, no cables.
 
 <br>
 
-**English** · [Español](README.es.md)
+**English** · [Español](docs/readme/README.es.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [日本語](docs/readme/README.ja.md) · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
@@ -184,7 +184,7 @@ Each heavy stream has its own TLS connection, so a large file doesn't hold up th
 - **Nothing huge leaves by accident.** Over 100 MB or 1000 files are only sent when you press "Send", and one click turns the clipboard off in both directions.
 - **Passwords stay out of clipboard history** when your password manager marks them as secret.
 - **Updates are signed.** Pontella installs a new version only if you press "Update" and its signature is valid, wherever it was downloaded from.
-- **No servers, no accounts, no telemetry.** The only thing it asks the internet is whether there is a new version, on GitHub, when it opens, once a day, when a session ends and when you ask it to. It sends nothing about you, and you can turn the automatic checks off in the Help menu.
+- **No servers, no accounts, no telemetry.** The only thing it asks the internet is whether there is a new version, on GitHub, when it opens, once a day, when a session ends and when you ask it to. It sends nothing about you, and you can turn the automatic checks off in the Settings menu.
 
 Computers announce their name and system on the local network so they can find each other. Pontella uses port **47810**, TCP and UDP.
 

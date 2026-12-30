@@ -2,8 +2,8 @@
 
 <h1>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.png">
-  <img src="docs/img/logo-light.png" alt="Pontella" width="380">
+  <source media="(prefers-color-scheme: dark)" srcset="../img/logo-dark.png">
+  <img src="../img/logo-light.png" alt="Pontella" width="380">
 </picture>
 </h1>
 
@@ -12,7 +12,7 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 
 <br>
 
-[English](README.md) · **Español**
+[English](../../README.md) · **Español** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
@@ -26,12 +26,12 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 
 **Descargar 0.3.1:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst)
 
-[Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](app/LEEME.md#compilar)
+[Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](../../app/LEEME.md#compilar)
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero-still.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.webp">
-  <img src="docs/img/hero-light.webp" alt="Un portátil unido por un puente a los dos monitores de otro equipo. Una ventana se mueve a la vez en el portátil y en el primer monitor, y luego pasa al segundo" width="100%">
+  <source media="(prefers-reduced-motion: reduce)" srcset="../img/hero-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../img/hero-dark.webp">
+  <img src="../img/hero-light.webp" alt="Un portátil unido por un puente a los dos monitores de otro equipo. Una ventana se mueve a la vez en el portátil y en el primer monitor, y luego pasa al segundo" width="100%">
 </picture>
 
 </div>
@@ -65,9 +65,9 @@ Eliges uno cada vez que conectas.
 <th width="33%">Replicar y extender</th>
 </tr>
 <tr>
-<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/mode-extend-dark.svg"><img src="docs/img/mode-extend-light.svg" alt="Los dos monitores prestados enseñan escritorios nuevos"></picture></td>
-<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/mode-mirror-dark.svg"><img src="docs/img/mode-mirror-light.svg" alt="El monitor enseña lo mismo que el portátil"></picture></td>
-<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/mode-both-dark.svg"><img src="docs/img/mode-both-light.svg" alt="El primer monitor enseña lo mismo que el portátil y el segundo un escritorio nuevo"></picture></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-extend-dark.svg"><img src="../img/mode-extend-light.svg" alt="Los dos monitores prestados enseñan escritorios nuevos"></picture></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-mirror-dark.svg"><img src="../img/mode-mirror-light.svg" alt="El monitor enseña lo mismo que el portátil"></picture></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-both-dark.svg"><img src="../img/mode-both-light.svg" alt="El primer monitor enseña lo mismo que el portátil y el segundo un escritorio nuevo"></picture></td>
 </tr>
 <tr>
 <td valign="top">Los monitores prestados son pantallas nuevas, junto a las que el equipo ya tiene.</td>
@@ -80,11 +80,11 @@ Eliges uno cada vez que conectas.
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/connect-es-dark.png"><img width="100%" src="docs/img/connect-es-light.png" alt="Elegir la dirección y el modo, con un dibujo de cómo quedará la mesa"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../img/connect-es-dark.png"><img width="100%" src="../img/connect-es-light.png" alt="Elegir la dirección y el modo, con un dibujo de cómo quedará la mesa"></picture>
 <br><sub>Ves cómo quedará tu mesa antes de conectar</sub>
 <br><br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/session-es-dark.png"><img width="100%" src="docs/img/session-es-light.png" alt="Una sesión en marcha, con el aviso de que se usan la cámara y el micrófono"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../img/session-es-dark.png"><img width="100%" src="../img/session-es-light.png" alt="Una sesión en marcha, con el aviso de que se usan la cámara y el micrófono"></picture>
 <br><sub>Siempre sabes si la cámara o el micrófono están encendidos</sub>
 <br><br>
 
@@ -124,7 +124,7 @@ Para juegos rápidos, o para ver la BIOS, sigue siendo mejor un switch KVM. Pont
 
 ## Instalar
 
-Instala Pontella en **los dos** equipos. Descarga la 0.3.1 para [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst), mira [todas las versiones](https://github.com/paell0/pontella/releases) o [hazlo tú](app/installers/LEEME.md). Usa la misma versión en los dos.
+Instala Pontella en **los dos** equipos. Descarga la 0.3.1 para [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst), mira [todas las versiones](https://github.com/paell0/pontella/releases) o [hazlo tú](../../app/installers/LEEME.md). Usa la misma versión en los dos.
 
 **Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
 
@@ -172,7 +172,7 @@ flowchart LR
     L <-- "portapapeles" --> U
 ```
 
-Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena el ratón. Las pantallas las crean KWin y Mutter en Linux, y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) en Windows. Los detalles están en el [protocolo](app/PROTOCOLO.md).
+Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena el ratón. Las pantallas las crean KWin y Mutter en Linux, y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) en Windows. Los detalles están en el [protocolo](../../app/PROTOCOLO.md).
 
 ## Seguridad y privacidad
 
@@ -184,7 +184,7 @@ Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena
 - **Nada enorme sale sin querer.** Más de 100 MB o de 1000 archivos solo se envían si pulsas «Enviar», y con un clic cortas el portapapeles en los dos sentidos.
 - **Las contraseñas no quedan en el historial del portapapeles** si tu gestor las marca como secretas.
 - **Las actualizaciones van firmadas.** Pontella solo instala una versión nueva si pulsas «Actualizar» y su firma es buena, venga de donde venga.
-- **Sin servidores, sin cuentas y sin telemetría.** Lo único que pregunta a internet es si hay una versión nueva, en GitHub, al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. No envía nada tuyo, y las búsquedas automáticas se pueden quitar en el menú Ayuda.
+- **Sin servidores, sin cuentas y sin telemetría.** Lo único que pregunta a internet es si hay una versión nueva, en GitHub, al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. No envía nada tuyo, y las búsquedas automáticas se pueden quitar en el menú Ajustes.
 
 Los equipos anuncian su nombre y su sistema en la red local para encontrarse. Pontella usa el puerto **47810**, TCP y UDP.
 
@@ -224,21 +224,21 @@ No. En Linux depende de Wayland, y no hay versión para macOS.
 
 | | |
 |---|---|
-| [Aplicación](app/LEEME.md) | Compilar, probar y situarse en el código |
-| [Instaladores](app/installers/LEEME.md) | Hacer los paquetes de cada sistema |
-| [Protocolo](app/PROTOCOLO.md) | Emparejado, sesiones, modos y canales |
-| [Colaborar](CONTRIBUTING.md) | Avisar de un problema o proponer un cambio (en inglés) |
-| [Seguridad](SECURITY.md) | Avisar de una vulnerabilidad en privado (en inglés) |
-| [Cambios](CHANGELOG.md) | Qué trae cada versión (en inglés) |
-| [Versión original](LEEME.md) | La anterior, a la que sustituye esta |
+| [Aplicación](../../app/LEEME.md) | Compilar, probar y situarse en el código |
+| [Instaladores](../../app/installers/LEEME.md) | Hacer los paquetes de cada sistema |
+| [Protocolo](../../app/PROTOCOLO.md) | Emparejado, sesiones, modos y canales |
+| [Colaborar](../../CONTRIBUTING.md) | Avisar de un problema o proponer un cambio (en inglés) |
+| [Seguridad](../../SECURITY.md) | Avisar de una vulnerabilidad en privado (en inglés) |
+| [Cambios](../../CHANGELOG.md) | Qué trae cada versión (en inglés) |
+| [Versión original](../../LEEME.md) | La anterior, a la que sustituye esta |
 
-El código, los comentarios y los mensajes de commit están en inglés; las traducciones de la interfaz están en [`app/i18n/`](app/i18n).
+El código, los comentarios y los mensajes de commit están en inglés; las traducciones de la interfaz están en [`app/i18n/`](../../app/i18n).
 
 ## Licencia
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella es software libre con la [Licencia Pública General de GNU](LICENSE), versión 3 o, si lo prefieres, cualquier posterior (`GPL-3.0-or-later`). Puedes usarla, cambiarla y compartirla; si la distribuyes, modificada o no, tienes que dar el código con la misma licencia. No tiene garantía. Los componentes de terceros que van en el instalador de Windows conservan [sus propias licencias](app/installers/licenses/TERCEROS.txt).
+Pontella es software libre con la [Licencia Pública General de GNU](../../LICENSE), versión 3 o, si lo prefieres, cualquier posterior (`GPL-3.0-or-later`). Puedes usarla, cambiarla y compartirla; si la distribuyes, modificada o no, tienes que dar el código con la misma licencia. No tiene garantía. Los componentes de terceros que van en el instalador de Windows conservan [sus propias licencias](../../app/installers/licenses/TERCEROS.txt).
 
 ## Agradecimientos
 

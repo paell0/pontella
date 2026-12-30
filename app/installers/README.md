@@ -22,7 +22,7 @@
 
 If you previously installed with `../install.sh`, delete `~/.local/bin/pontella` and `~/.local/share/applications/io.github.paell0.Pontella.desktop` first: they shadow the packaged files, and KWin would refuse permission. If you installed when the app was called Puente, remove `~/.local/bin/puente` and `org.puente.Puente.desktop`, and pair your computers again.
 
-When publishing a release, also update the download links in `README.md` and `README.es.md`: they contain the version number.
+When publishing a release, also update the download links in `README.md` and `docs/readme/README.es.md`: they contain the version number.
 
 ## Good to know
 
