@@ -356,14 +356,6 @@
         <translation>Vous pouvez maintenant vous connecter à «&#xa0;%1&#xa0;» depuis «&#xa0;Mes ordinateurs&#xa0;».</translation>
     </message>
     <message>
-        <source>&amp;File</source>
-        <translation>&amp;Fichier</translation>
-    </message>
-    <message>
-        <source>&amp;Quit</source>
-        <translation>&amp;Quitter</translation>
-    </message>
-    <message>
         <source>&amp;Help</source>
         <translation>&amp;Aide</translation>
     </message>

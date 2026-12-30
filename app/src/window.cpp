@@ -524,10 +524,8 @@ void Window::buildMenu()
     auto *bar = new QMenuBar(this);
     bar->setFont(makeFont(font(), 13, false));
     layout()->setMenuBar(bar);
-    const auto addMenu = [&](const QString &t) { auto *m = bar->addMenu(t); m->setFont(bar->font()); return m; };
-    auto *quit = addMenu(tr("&File"))->addAction(tr("&Quit"), this, [] { QCoreApplication::quit(); });
-    quit->setShortcut(Qt::CTRL | Qt::Key_Q);
-    auto *help = addMenu(tr("&Help"));
+    auto *help = bar->addMenu(tr("&Help"));
+    help->setFont(bar->font());
     if (m_updater && m_updater->available()) {
         m_checkNow = help->addAction(tr("Check for &updates"), this, [this] {
             showHome(tr("Checking for updates…"));
