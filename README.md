@@ -25,7 +25,7 @@ Windows, Linux and macOS. No account, no cloud, no cables.
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-2563EB?style=flat-square)
 ![Status](https://img.shields.io/badge/status-in%20development-F59E0B?style=flat-square)
 
-**Download 0.3.1:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst)
+**Download 0.3.2:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst)
 
 **Pontella for Mac:** [Build the app and DMG](docs/building.md#macos) · [Mac guide](docs/macos.md)
 
@@ -127,7 +127,7 @@ For fast games, or to see the BIOS, a KVM switch is still the better choice. Pon
 
 ## Install
 
-Install Pontella on **both** computers. Download 0.3.1 for [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst), see [all releases](https://github.com/paell0/pontella/releases), or [build it yourself](docs/building.md#packages). Use the same version on both.
+Install Pontella on **both** computers. Download 0.3.2 for [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst), see [all releases](https://github.com/paell0/pontella/releases), or [build it yourself](docs/building.md#packages). Use the same version on both.
 
 **Windows**: run `Pontella-<version>-instalador.exe`. It is not signed yet, so SmartScreen will warn you.
 

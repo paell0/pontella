@@ -4,7 +4,7 @@ This version of Pontella for **Apple Silicon** (`arm64`) requires **macOS 14 or 
 
 ## Install
 
-1. After building the DMG as described below, open `Pontella-0.3.1-macOS-arm64.dmg`. Drag **Pontella** to **Applications** and eject the disk image. If you already have `Pontella.app`, you can also copy it directly.
+1. After building the DMG as described below, open `Pontella-0.3.2-macOS-arm64.dmg`. Drag **Pontella** to **Applications** and eject the disk image. If you already have `Pontella.app`, you can also copy it directly.
 2. Open **Pontella** from **Applications**. The app bundles Qt, FFmpeg, x264 and OpenSSL. The DMG does not install drivers or services.
 3. On a trusted network, allow **Local Network** access and incoming connections for Pontella if macOS asks. Put both computers on the same network.
 

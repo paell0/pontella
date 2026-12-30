@@ -4,12 +4,16 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-30
+
+It still connects to 0.3.1, 0.3.0 and 0.2.x.
+
 ### Added
 
 - A Help menu for reporting problems and checking the version. Windows and Linux packages also let you check for updates on demand.
 - Seven more interface languages: Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian (also in the Windows installer and Linux desktop entry).
 - A Settings menu, where you can choose the language instead of using your system's.
-- macOS support for Apple Silicon (macOS 14+), with a self-contained app and DMG. Includes mirroring, keyboard and mouse control, clipboard, system audio, camera and microphone sharing, extended desktop and a Mac permissions panel.
+- macOS support for Apple Silicon (macOS 14+). There is no download yet: for now you build the app and DMG from source. Includes mirroring, keyboard and mouse control, clipboard, system audio, camera and microphone sharing, extended desktop and a Mac permissions panel.
 - On the Mac, the remote camera opens in a viewer. Press Control + Option + Esc to return to the Mac when lending its monitors.
 
 ### Changed
@@ -21,6 +25,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 ### Fixed
 
 - Windows: after updating, the taskbar could keep showing the previous icon.
+- Windows: if a monitor's video dropped while the network was congested, its picture could stay frozen until you reconnected.
 
 ## [0.3.1] - 2026-12-29
 
@@ -88,7 +93,8 @@ First version of the app for any mix of Windows, Ubuntu and KDE.
 - Whoever is at the controlled computer comes first, and can turn off the other's mouse or keyboard.
 - Installers for Windows, Ubuntu and Arch. English and Spanish.
 
-[Unreleased]: https://github.com/paell0/pontella/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/paell0/pontella/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/paell0/pontella/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/paell0/pontella/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/paell0/pontella/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/paell0/pontella/compare/v0.2.0...v0.2.1
