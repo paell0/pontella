@@ -4,7 +4,7 @@
 
 | File | What it does |
 |---|---|
-| `build-installer.cmd`, `pontella.iss` | Windows installer, using Inno Setup 6.3 or later |
+| `build-installer.cmd`, `pontella.iss` | Windows installer, using Inno Setup 7.0.2 or later |
 | `build-deb.sh` | Ubuntu and Debian: `.deb` |
 | `PKGBUILD`, `pontella.install` | Arch Linux |
 | `stage.sh` | Package files shared across Linux builds |

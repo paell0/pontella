@@ -1,4 +1,4 @@
-﻿; Windows installer. Built with build-installer.cmd, which passes Version and Package. Needs Inno Setup 6.3 or later.
+﻿; Windows installer. Built with build-installer.cmd, which passes Version and Package. Needs Inno Setup 7.0.2 or later.
 #ifndef Version
   #error Use build-installer.cmd
 #endif
@@ -32,18 +32,64 @@ ChangesAssociations=yes
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "pt_BR"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "zh_CN"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "zh_TW"; MessagesFile: "compiler:Languages\ChineseTraditional.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [CustomMessages]
 en.Autostart=Start Pontella when Windows starts
 es.Autostart=Abrir Pontella al iniciar Windows
+pt_BR.Autostart=Iniciar o Pontella junto com o Windows
+zh_CN.Autostart=开机时自动启动 Pontella
+zh_TW.Autostart=在 Windows 啟動時自動開啟 Pontella
+ja.Autostart=Windows の起動時に Pontella を起動する
+de.Autostart=Pontella beim Start von Windows öffnen
+fr.Autostart=Lancer Pontella au démarrage de Windows
+ru.Autostart=Запускать Pontella при входе в Windows
+
 en.Firewall=Allowing Pontella on private networks...
 es.Firewall=Permitiendo Pontella en las redes privadas...
+pt_BR.Firewall=Permitindo o Pontella em redes privadas...
+zh_CN.Firewall=正在专用网络中允许 Pontella...
+zh_TW.Firewall=正在私人網路中允許 Pontella...
+ja.Firewall=プライベート ネットワークで Pontella を許可しています...
+de.Firewall=Pontella in privaten Netzwerken zulassen...
+fr.Firewall=Autorisation de Pontella sur les réseaux privés...
+ru.Firewall=Разрешение Pontella в частных сетях...
+
 en.Displays=Installing the virtual displays...
 es.Displays=Instalando las pantallas virtuales...
+pt_BR.Displays=Instalando as telas virtuais...
+zh_CN.Displays=正在安装虚拟显示器...
+zh_TW.Displays=正在安裝虛擬顯示器...
+ja.Displays=仮想ディスプレイをインストールしています...
+de.Displays=Virtuelle Bildschirme werden installiert...
+fr.Displays=Installation des écrans virtuels...
+ru.Displays=Установка виртуальных экранов...
+
 en.Open=Pontella is open. Close it to continue.
 es.Open=Pontella está abierto. Ciérralo para continuar.
+pt_BR.Open=O Pontella está aberto. Feche-o para continuar.
+zh_CN.Open=Pontella 正在运行。请先关闭它再继续。
+zh_TW.Open=Pontella 正在執行。請先關閉再繼續。
+ja.Open=Pontella が開いています。続行するには閉じてください。
+de.Open=Pontella ist geöffnet. Schließe es, um fortzufahren.
+fr.Open=Pontella est ouvert. Fermez-le pour continuer.
+ru.Open=Приложение Pontella открыто. Закройте его, чтобы продолжить.
+
 en.Data=Do you also want to delete this computer's identity and its paired computers? If you install Pontella again, you will have to pair them again.
 es.Data=¿Quieres borrar también la identidad de este equipo y sus equipos emparejados? Si vuelves a instalar Pontella, habrá que emparejarlos otra vez.
+pt_BR.Data=Deseja excluir também a identidade deste computador e os computadores emparelhados? Se você instalar o Pontella novamente, precisará emparelhá-los outra vez.
+zh_CN.Data=是否同时删除此电脑的身份信息以及已配对的电脑？如果以后重新安装 Pontella，需要重新配对。
+zh_TW.Data=是否同時刪除這台電腦的身分資訊和已配對的電腦？如果日後重新安裝 Pontella，必須重新配對。
+ja.Data=このコンピューターの識別情報とペアリング済みのコンピューターも削除しますか？Pontella を再インストールすると、もう一度ペアリングが必要になります。
+de.Data=Möchtest du auch die Identität dieses Computers und seine gekoppelten Computer löschen? Wenn du Pontella erneut installierst, musst du sie neu koppeln.
+fr.Data=Voulez-vous aussi supprimer l'identité de cet ordinateur et ses ordinateurs associés ? Si vous réinstallez Pontella, il faudra les associer à nouveau.
+ru.Data=Удалить также идентификатор этого компьютера и список связанных компьютеров? Если вы установите Pontella снова, их придётся связать заново.
 
 [Tasks]
 Name: "arranque"; Description: "{cm:Autostart}"; Flags: unchecked

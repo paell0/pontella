@@ -69,7 +69,7 @@ Run these from `app/installers/`. See [app/installers/README.md](../app/installe
 
 | System | Command | Notes |
 |---|---|---|
-| Windows | `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compiled> <output>` | After `build.cmd`. Needs Inno Setup 6.3 or later. Not signed |
+| Windows | `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compiled> <output>` | After `build.cmd`. Needs Inno Setup 7.0.2 or later. Not signed |
 | Ubuntu | `./build-deb.sh [output]` | Once on each release: the 24.04 package doesn't work on 26.04 |
 | Arch Linux | `BUILDDIR=/tmp/pontella makepkg -s` | The virtual camera needs `v4l2loopback-dkms` and your kernel headers |
 
@@ -99,9 +99,9 @@ By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `
 
 ## Translations
 
-Source strings are in English. Spanish lives in [`app/i18n/pontella_es.ts`](../app/i18n/pontella_es.ts), which you can edit with Qt Linguist. After changing any text, run `i18n/update.sh` (needs the Qt tools, `qt6-tools` on Arch). The compiled `.qm` file is kept in the repository so that building needs nothing else.
+Source strings are in English. Translations live in [`app/i18n/`](../app/i18n) (`pontella_<lang>.ts`), which you can edit with Qt Linguist. After changing any text, run `i18n/update.sh` (needs the Qt tools, `qt6-tools` on Arch). The compiled `.qm` files are kept in the repository so that building needs nothing else.
 
-Pontella uses the first language in your system's list that it knows, or English if it knows none. `pontella --lang en` or `--lang es` forces one.
+Pontella uses the first language in your system's list that it knows, or English if it knows none. `pontella --lang <code>` forces one (`en`, `es`, `pt_BR`, `zh_CN`, `zh_TW`, `ja`, `de`, `fr` or `ru`).
 
 ## Code map
 

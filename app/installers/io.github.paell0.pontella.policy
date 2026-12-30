@@ -3,9 +3,23 @@
 <policyconfig>
   <action id="io.github.paell0.pontella.actualizar">
     <description>Update Pontella</description>
+    <description xml:lang="de">Pontella aktualisieren</description>
     <description xml:lang="es">Actualizar Pontella</description>
+    <description xml:lang="fr">Mettre à jour Pontella</description>
+    <description xml:lang="ja">Pontella を更新</description>
+    <description xml:lang="pt_BR">Atualizar o Pontella</description>
+    <description xml:lang="ru">Обновление Pontella</description>
+    <description xml:lang="zh_CN">更新 Pontella</description>
+    <description xml:lang="zh_TW">更新 Pontella</description>
     <message>Authentication is required to update Pontella</message>
+    <message xml:lang="de">Zum Aktualisieren von Pontella ist eine Authentifizierung erforderlich</message>
     <message xml:lang="es">Hace falta tu contraseña para actualizar Pontella</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour mettre à jour Pontella</message>
+    <message xml:lang="ja">Pontella を更新するには認証が必要です</message>
+    <message xml:lang="pt_BR">É necessária autenticação para atualizar o Pontella</message>
+    <message xml:lang="ru">Для обновления Pontella требуется аутентификация</message>
+    <message xml:lang="zh_CN">更新 Pontella 需要身份验证</message>
+    <message xml:lang="zh_TW">更新 Pontella 需要驗證身分</message>
     <icon_name>io.github.paell0.Pontella</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

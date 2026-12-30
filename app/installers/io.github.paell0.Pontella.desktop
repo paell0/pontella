@@ -2,7 +2,14 @@
 Type=Application
 Name=Pontella
 Comment=Use the monitors, keyboard and mouse of another computer
+Comment[de]=Monitore, Tastatur und Maus eines anderen Computers nutzen
 Comment[es]=Usa los monitores, el teclado y el ratón de otro equipo
+Comment[fr]=Utiliser les moniteurs, le clavier et la souris d'un autre ordinateur
+Comment[ja]=別のコンピューターのモニター、キーボード、マウスを使う
+Comment[pt_BR]=Use os monitores, o teclado e o mouse de outro computador
+Comment[ru]=Используйте мониторы, клавиатуру и мышь другого компьютера
+Comment[zh_CN]=使用另一台电脑的显示器、键盘和鼠标
+Comment[zh_TW]=使用另一台電腦的螢幕、鍵盤和滑鼠
 Exec=/usr/bin/pontella
 Icon=io.github.paell0.Pontella
 Categories=Network;

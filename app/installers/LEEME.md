@@ -2,7 +2,7 @@
 
 | Archivo | Qué hace |
 |---|---|
-| `build-installer.cmd`, `pontella.iss` | Windows, con Inno Setup 6.3 o posterior |
+| `build-installer.cmd`, `pontella.iss` | Windows, con Inno Setup 7.0.2 o posterior |
 | `build-deb.sh` | Ubuntu y Debian: `.deb` |
 | `PKGBUILD`, `pontella.install` | Arch |
 | `stage.sh` | los archivos del paquete, comunes a Linux |

@@ -90,7 +90,7 @@ Eliges uno cada vez que conectas.
 
 </div>
 
-La aplicación sigue el tema claro u oscuro del sistema y está en español y en inglés.
+La aplicación sigue el tema claro u oscuro del sistema y está disponible en español, inglés, portugués de Brasil, chino simplificado, chino tradicional (Taiwán), japonés, alemán, francés y ruso.
 
 ## Qué funciona en cada sistema
 
@@ -232,7 +232,7 @@ No. En Linux depende de Wayland, y no hay versión para macOS.
 | [Cambios](CHANGELOG.md) | Qué trae cada versión (en inglés) |
 | [Versión original](LEEME.md) | La anterior, a la que sustituye esta |
 
-El código, los comentarios y los mensajes de commit están en inglés; la traducción al español de la interfaz está en [`app/i18n/pontella_es.ts`](app/i18n/pontella_es.ts).
+El código, los comentarios y los mensajes de commit están en inglés; las traducciones de la interfaz están en [`app/i18n/`](app/i18n).
 
 ## Licencia
 

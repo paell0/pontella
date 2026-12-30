@@ -1,0 +1,1179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de" sourcelanguage="en_US">
+<context>
+    <name>Desk</name>
+    <message>
+        <source>Monitor %1</source>
+        <translation>Monitor %1</translation>
+    </message>
+    <message>
+        <source>%1 · the other computer</source>
+        <translation>%1 · der andere Computer</translation>
+    </message>
+    <message>
+        <source>%1 · this computer</source>
+        <translation>%1 · dieser Computer</translation>
+    </message>
+    <message>
+        <source>Its screen</source>
+        <translation>Sein Bildschirm</translation>
+    </message>
+    <message>
+        <source>New display</source>
+        <translation>Neuer Bildschirm</translation>
+    </message>
+    <message>
+        <source>Same as its screen</source>
+        <translation>Wie sein Bildschirm</translation>
+    </message>
+    <message>
+        <source>Extends its desktop</source>
+        <translation>Erweitert seinen Desktop</translation>
+    </message>
+    <message>
+        <source>If it has more screens</source>
+        <translation>Falls er mehr Bildschirme hat</translation>
+    </message>
+    <message>
+        <source>Your monitors</source>
+        <translation>Deine Monitore</translation>
+    </message>
+    <message>
+        <source>Your screen</source>
+        <translation>Dein Bildschirm</translation>
+    </message>
+    <message>
+        <source>Its monitors</source>
+        <translation>Seine Monitore</translation>
+    </message>
+    <message>
+        <source>New displays for this computer</source>
+        <translation>Neue Bildschirme für diesen Computer</translation>
+    </message>
+    <message>
+        <source>Same as here</source>
+        <translation>Wie hier</translation>
+    </message>
+    <message>
+        <source>The main one</source>
+        <translation>Der Hauptmonitor</translation>
+    </message>
+    <message>
+        <source>Same as your screen</source>
+        <translation>Wie dein Bildschirm</translation>
+    </message>
+    <message>
+        <source>The rest</source>
+        <translation>Die übrigen</translation>
+    </message>
+    <message>
+        <source>If it has more than one</source>
+        <translation>Falls er mehr als einen hat</translation>
+    </message>
+    <message>
+        <source>Extends your desktop</source>
+        <translation>Erweitert deinen Desktop</translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation>Gespiegelt</translation>
+    </message>
+    <message>
+        <source>Extra</source>
+        <translation>Zusatz</translation>
+    </message>
+    <message>
+        <source>Shown on your monitors</source>
+        <translation>Auf deinen Monitoren</translation>
+    </message>
+    <message>
+        <source>Shown on its monitors</source>
+        <translation>Auf seinen Monitoren</translation>
+    </message>
+    <message>
+        <source>Your keyboard</source>
+        <translation>Deine Tastatur</translation>
+    </message>
+    <message>
+        <source>Its keyboard</source>
+        <translation>Seine Tastatur</translation>
+    </message>
+    <message>
+        <source>Your mouse</source>
+        <translation>Deine Maus</translation>
+    </message>
+    <message>
+        <source>Its mouse</source>
+        <translation>Seine Maus</translation>
+    </message>
+</context>
+<context>
+    <name>GnomeTarget</name>
+    <message>
+        <source>GNOME won&apos;t create displays: %1</source>
+        <translation>GNOME lässt keine Bildschirme erstellen: %1</translation>
+    </message>
+    <message>
+        <source>The picture from GNOME was cut off: %1</source>
+        <translation>Das Bild von GNOME wurde unterbrochen: %1</translation>
+    </message>
+    <message>
+        <source>GNOME removed the displays.</source>
+        <translation>GNOME hat die Bildschirme entfernt.</translation>
+    </message>
+</context>
+<context>
+    <name>Identity</name>
+    <message>
+        <source>Unnamed computer</source>
+        <translation>Unbenannter Computer</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s identity could not be created.</source>
+        <translation>Die Identität dieses Computers konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <source>Cannot write to %1.</source>
+        <translation>In %1 kann nicht geschrieben werden.</translation>
+    </message>
+    <message>
+        <source>OpenSSL is missing. Reinstall Pontella.</source>
+        <translation>OpenSSL fehlt. Installiere Pontella neu.</translation>
+    </message>
+    <message>
+        <source>Cannot create %1.</source>
+        <translation>%1 konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <source>Cannot read %1.</source>
+        <translation>%1 konnte nicht gelesen werden.</translation>
+    </message>
+</context>
+<context>
+    <name>KwinTarget</name>
+    <message>
+        <source>KDE won&apos;t let Pontella create displays. It has to be installed, not just opened.</source>
+        <translation>KDE erlaubt Pontella nicht, Bildschirme zu erstellen. Es muss installiert sein, nicht nur geöffnet.</translation>
+    </message>
+    <message>
+        <source>KDE removed the display.</source>
+        <translation>KDE hat den Bildschirm entfernt.</translation>
+    </message>
+    <message>
+        <source>KDE could not create the display: %1</source>
+        <translation>KDE konnte den Bildschirm nicht erstellen: %1</translation>
+    </message>
+    <message>
+        <source>Display %1 was not found.</source>
+        <translation>Bildschirm %1 wurde nicht gefunden.</translation>
+    </message>
+</context>
+<context>
+    <name>Link</name>
+    <message>
+        <source>Unnamed computer</source>
+        <translation>Unbenannter Computer</translation>
+    </message>
+</context>
+<context>
+    <name>PwAudio</name>
+    <message>
+        <source>%1 speakers</source>
+        <translation>Lautsprecher von %1</translation>
+    </message>
+    <message>
+        <source>%1 microphone</source>
+        <translation>Mikrofon von %1</translation>
+    </message>
+</context>
+<context>
+    <name>PwVideo</name>
+    <message>
+        <source>The picture can&apos;t be compressed.</source>
+        <translation>Das Bild kann nicht komprimiert werden.</translation>
+    </message>
+</context>
+<context>
+    <name>Session</name>
+    <message>
+        <source>This computer can&apos;t lend its monitors yet.</source>
+        <translation>Dieser Computer kann seine Monitore noch nicht verleihen.</translation>
+    </message>
+    <message>
+        <source>The system won&apos;t allow the keyboard and mouse to be used.</source>
+        <translation>Das System erlaubt nicht, Tastatur und Maus zu verwenden.</translation>
+    </message>
+    <message>
+        <source>This computer has no active screen to mirror. Try Extend.</source>
+        <translation>Dieser Computer hat keinen aktiven Bildschirm zum Spiegeln. Versuche Erweitern.</translation>
+    </message>
+    <message>
+        <source>The screen being mirrored was disconnected.</source>
+        <translation>Der gespiegelte Bildschirm wurde getrennt.</translation>
+    </message>
+    <message>
+        <source>This computer can&apos;t use another one&apos;s monitors yet.</source>
+        <translation>Dieser Computer kann noch keine Monitore eines anderen nutzen.</translation>
+    </message>
+</context>
+<context>
+    <name>Strings</name>
+    <message>
+        <source>Testing: where to keep the identity and the computers.</source>
+        <translation>Test: Speicherort für Identität und Computer.</translation>
+    </message>
+    <message>
+        <source>path</source>
+        <translation>Pfad</translation>
+    </message>
+    <message>
+        <source>Testing: port to listen on.</source>
+        <translation>Test: Port, auf dem gelauscht wird.</translation>
+    </message>
+    <message>
+        <source>Testing: keep windows out of sight and leave the keyboard and mouse alone.</source>
+        <translation>Test: Fenster unsichtbar halten und Tastatur sowie Maus nicht anfassen.</translation>
+    </message>
+    <message>
+        <source>Says what this computer can do and exits.</source>
+        <translation>Zeigt, was dieser Computer kann, und beendet das Programm.</translation>
+    </message>
+    <message>
+        <source>Application language, instead of the system&apos;s: en, es, pt_BR, zh_CN, zh_TW, ja, de, fr or ru.</source>
+        <translation>Sprache der Anwendung statt der Systemsprache: en, es, pt_BR, zh_CN, zh_TW, ja, de, fr oder ru.</translation>
+    </message>
+    <message>
+        <source>encryption: </source>
+        <translation>Verschlüsselung: </translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>nein</translation>
+    </message>
+    <message>
+        <source>lend monitors: </source>
+        <translation>Monitore verleihen: </translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>ja</translation>
+    </message>
+    <message>
+        <source>use another one&apos;s: </source>
+        <translation>Monitore eines anderen nutzen: </translation>
+    </message>
+    <message>
+        <source>system permission missing: it has to be installed, not just opened</source>
+        <translation>Systemberechtigung fehlt: muss installiert sein, nicht nur geöffnet</translation>
+    </message>
+    <message>
+        <source>create new displays: </source>
+        <translation>neue Bildschirme erstellen: </translation>
+    </message>
+    <message>
+        <source>no, the service is missing; mirror only</source>
+        <translation>nein, der Dienst fehlt; nur spiegeln</translation>
+    </message>
+    <message>
+        <source>Pontella is already open, or another program is using port %1.</source>
+        <translation>Pontella ist bereits geöffnet oder ein anderes Programm nutzt Port %1.</translation>
+    </message>
+</context>
+<context>
+    <name>Target</name>
+    <message>
+        <source>Another computer&apos;s monitors are in use</source>
+        <translation>Monitore eines anderen Computers werden genutzt</translation>
+    </message>
+    <message>
+        <source>The monitors are on loan</source>
+        <translation>Die Monitore werden verliehen</translation>
+    </message>
+</context>
+<context>
+    <name>V4lCamera</name>
+    <message>
+        <source>Another program on the other computer is using it. Close it and try again.</source>
+        <translation>Ein anderes Programm auf dem anderen Computer verwendet sie. Schließe es und versuche es erneut.</translation>
+    </message>
+    <message>
+        <source>It is not plugged into the other computer.</source>
+        <translation>Sie ist nicht am anderen Computer angeschlossen.</translation>
+    </message>
+    <message>
+        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
+        <translation>Windows blockiert den Zugriff: Prüfe Einstellungen → Datenschutz → Kamera auf dem anderen Computer.</translation>
+    </message>
+    <message>
+        <source>Camera error: %1</source>
+        <translation>Kamerafehler: %1</translation>
+    </message>
+</context>
+<context>
+    <name>WinTarget</name>
+    <message>
+        <source>The virtual display driver is missing. Reinstall Pontella, or choose Mirror.</source>
+        <translation>Der Treiber für virtuelle Bildschirme fehlt. Installiere Pontella neu oder wähle Spiegeln.</translation>
+    </message>
+    <message>
+        <source>Windows did not create the displays.</source>
+        <translation>Windows hat die Bildschirme nicht erstellt.</translation>
+    </message>
+    <message>
+        <source>Windows won&apos;t let the displays be arranged.</source>
+        <translation>Windows lässt die Bildschirme nicht anordnen.</translation>
+    </message>
+</context>
+<context>
+    <name>Window</name>
+    <message>
+        <source>“%1”</source>
+        <translation>„%1“</translation>
+    </message>
+    <message>
+        <source>1 monitor</source>
+        <translation>1 Monitor</translation>
+    </message>
+    <message>
+        <source>%1 monitors</source>
+        <translation>%1 Monitore</translation>
+    </message>
+    <message>
+        <source>Extend</source>
+        <translation>Erweitern</translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation>Spiegeln</translation>
+    </message>
+    <message>
+        <source>Mirror and extend</source>
+        <translation>Spiegeln und erweitern</translation>
+    </message>
+    <message>
+        <source>You can now connect to “%1” from My computers.</source>
+        <translation>Du kannst dich jetzt unter Meine Computer mit „%1“ verbinden.</translation>
+    </message>
+    <message>
+        <source>&amp;File</source>
+        <translation>&amp;Datei</translation>
+    </message>
+    <message>
+        <source>&amp;Quit</source>
+        <translation>&amp;Beenden</translation>
+    </message>
+    <message>
+        <source>&amp;Help</source>
+        <translation>&amp;Hilfe</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates</source>
+        <translation>Nach &amp;Updates suchen</translation>
+    </message>
+    <message>
+        <source>Checking for updates…</source>
+        <translation>Suche nach Updates…</translation>
+    </message>
+    <message>
+        <source>Check &amp;automatically</source>
+        <translation>&amp;Automatisch suchen</translation>
+    </message>
+    <message>
+        <source>Could not check for updates. Check the internet connection.</source>
+        <translation>Nach Updates konnte nicht gesucht werden. Prüfe die Internetverbindung.</translation>
+    </message>
+    <message>
+        <source>You&apos;re up to date: Pontella %1 is the latest version.</source>
+        <translation>Alles aktuell: Pontella %1 ist die neueste Version.</translation>
+    </message>
+    <message>
+        <source>&amp;Report a problem</source>
+        <translation>&amp;Problem melden</translation>
+    </message>
+    <message>
+        <source>A&amp;bout Pontella</source>
+        <translation>Ü&amp;ber Pontella</translation>
+    </message>
+    <message>
+        <source>About Pontella</source>
+        <translation>Über Pontella</translation>
+    </message>
+    <message>
+        <source>Use the monitors, keyboard and mouse of another computer.</source>
+        <translation>Nutze die Monitore, Tastatur und Maus eines anderen Computers.</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Dieser Computer</translation>
+    </message>
+    <message>
+        <source>Camera you lend</source>
+        <translation>Verliehene Kamera</translation>
+    </message>
+    <message>
+        <source>My computers</source>
+        <translation>Meine Computer</translation>
+    </message>
+    <message>
+        <source>On this network</source>
+        <translation>In diesem Netzwerk</translation>
+    </message>
+    <message>
+        <source>No computers in your list yet</source>
+        <translation>Noch keine Computer in deiner Liste</translation>
+    </message>
+    <message>
+        <source>Open Pontella on the other computer, on this same network, and it will show up here so you can pair them once. If it doesn&apos;t, type its IP address.</source>
+        <translation>Öffne Pontella auf dem anderen Computer im selben Netzwerk. Er erscheint dann hier, damit du beide einmalig koppeln kannst. Falls nicht, gib seine IP-Adresse ein.</translation>
+    </message>
+    <message>
+        <source>Pair by IP</source>
+        <translation>Per IP koppeln</translation>
+    </message>
+    <message>
+        <source>IP address of the other computer</source>
+        <translation>IP-Adresse des anderen Computers</translation>
+    </message>
+    <message>
+        <source>Pair</source>
+        <translation>Koppeln</translation>
+    </message>
+    <message>
+        <source>Pair with that IP address</source>
+        <translation>Mit dieser IP-Adresse koppeln</translation>
+    </message>
+    <message>
+        <source>← Back</source>
+        <translation>← Zurück</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Last used</source>
+        <translation>Zuletzt genutzt</translation>
+    </message>
+    <message>
+        <source>Connect to</source>
+        <translation>Verbinden mit</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Richtung</translation>
+    </message>
+    <message>
+        <source>Use its monitors</source>
+        <translation>Seine Monitore nutzen</translation>
+    </message>
+    <message>
+        <source>Lend it mine</source>
+        <translation>Meine verleihen</translation>
+    </message>
+    <message>
+        <source>Display mode</source>
+        <translation>Anzeigemodus</translation>
+    </message>
+    <message>
+        <source>Connect now</source>
+        <translation>Jetzt verbinden</translation>
+    </message>
+    <message>
+        <source>How your desk will look</source>
+        <translation>So wird dein Schreibtisch aussehen</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Paired</source>
+        <translation>Gekoppelt</translation>
+    </message>
+    <message>
+        <source>Incoming request</source>
+        <translation>Eingehende Anfrage</translation>
+    </message>
+    <message>
+        <source>Time spent trying to reconnect</source>
+        <translation>Bisherige Zeit für den Wiederverbindungsversuch</translation>
+    </message>
+    <message>
+        <source>Check that it is still on, awake and on the same network.</source>
+        <translation>Prüfe, ob er noch eingeschaltet, aktiv und im selben Netzwerk ist.</translation>
+    </message>
+    <message>
+        <source>In use now</source>
+        <translation>Gerade in Verwendung</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>Trennen</translation>
+    </message>
+    <message>
+        <source>Connected to</source>
+        <translation>Verbunden mit</translation>
+    </message>
+    <message>
+        <source>Mode and direction</source>
+        <translation>Modus und Richtung</translation>
+    </message>
+    <message>
+        <source>Active displays</source>
+        <translation>Aktive Bildschirme</translation>
+    </message>
+    <message>
+        <source>What each monitor shows</source>
+        <translation>Was jeder Monitor zeigt</translation>
+    </message>
+    <message>
+        <source>Left Ctrl</source>
+        <translation>Linke Strg</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>Rechte Strg</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>Maus</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>Tastatur</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Im Netzwerk</translation>
+    </message>
+    <message>
+        <source>Not seen now</source>
+        <translation>Gerade nicht sichtbar</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>Vergessen</translation>
+    </message>
+    <message>
+        <source>Forget “%1”?</source>
+        <translation>„%1“ vergessen?</translation>
+    </message>
+    <message>
+        <source>To connect them again you will have to pair them again.</source>
+        <translation>Um sie erneut zu verbinden, musst du sie neu koppeln.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Clipboard</source>
+        <translation>Zwischenablage</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Senden</translation>
+    </message>
+    <message>
+        <source>Put on clipboard</source>
+        <translation>In die Zwischenablage legen</translation>
+    </message>
+    <message>
+        <source>A new version is available: Pontella %1</source>
+        <translation>Eine neue Version ist verfügbar: Pontella %1</translation>
+    </message>
+    <message>
+        <source>Downloading Pontella %1…</source>
+        <translation>Pontella %1 wird heruntergeladen…</translation>
+    </message>
+    <message>
+        <source>Installing Pontella %1…</source>
+        <translation>Pontella %1 wird installiert…</translation>
+    </message>
+    <message>
+        <source>You can keep using Pontella.</source>
+        <translation>Du kannst Pontella weiter benutzen.</translation>
+    </message>
+    <message>
+        <source>Your system will ask for permission. Pontella will reopen on its own when it finishes.</source>
+        <translation>Dein System fragt nach einer Bestätigung. Danach öffnet sich Pontella von selbst wieder.</translation>
+    </message>
+    <message>
+        <source>It could not be downloaded. Check the internet connection.</source>
+        <translation>Herunterladen fehlgeschlagen. Prüfe die Internetverbindung.</translation>
+    </message>
+    <message>
+        <source>The download is damaged or does not come from Pontella: it was not installed.</source>
+        <translation>Der Download ist beschädigt oder stammt nicht von Pontella: Er wurde nicht installiert.</translation>
+    </message>
+    <message>
+        <source>It was not installed. Try again, and accept when your system asks for permission.</source>
+        <translation>Es wurde nicht installiert. Versuche es erneut und bestätige die Abfrage deines Systems.</translation>
+    </message>
+    <message>
+        <source>Pontella will close for a moment. Update the other computer too.</source>
+        <translation>Pontella schließt sich kurz. Aktualisiere auch den anderen Computer.</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Connects without asking</source>
+        <translation>Verbindet ohne Rückfrage</translation>
+    </message>
+    <message>
+        <source>Controls this computer without asking</source>
+        <translation>Steuert diesen Computer ohne Rückfrage</translation>
+    </message>
+    <message>
+        <source>Uses your monitors without asking</source>
+        <translation>Nutzt deine Monitore ohne Rückfrage</translation>
+    </message>
+    <message>
+        <source>Ask again</source>
+        <translation>Wieder fragen</translation>
+    </message>
+    <message>
+        <source>Ask again when “%1” calls</source>
+        <translation>Wieder fragen, wenn „%1“ anfragt</translation>
+    </message>
+    <message>
+        <source>Forget “%1”</source>
+        <translation>„%1“ vergessen</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>Connect to “%1”</source>
+        <translation>Mit „%1“ verbinden</translation>
+    </message>
+    <message>
+        <source>This computer can&apos;t lend its monitors or use another one&apos;s yet.</source>
+        <translation>Dieser Computer kann seine Monitore noch nicht verleihen und auch keine anderen nutzen.</translation>
+    </message>
+    <message>
+        <source>Calling “%1”…</source>
+        <translation>Verbinde mit „%1“…</translation>
+    </message>
+    <message>
+        <source>Pontella has to be open on the other computer.</source>
+        <translation>Pontella muss auf dem anderen Computer geöffnet sein.</translation>
+    </message>
+    <message>
+        <source>Pair with “%1”</source>
+        <translation>Mit „%1“ koppeln</translation>
+    </message>
+    <message>
+        <source>Searching… Pontella has to be open on the other computer.</source>
+        <translation>Suche… Pontella muss auf dem anderen Computer geöffnet sein.</translation>
+    </message>
+    <message>
+        <source>1 paired</source>
+        <translation>1 gekoppelt</translation>
+    </message>
+    <message>
+        <source>%1 paired</source>
+        <translation>%1 gekoppelt</translation>
+    </message>
+    <message>
+        <source>1 new computer</source>
+        <translation>1 neuer Computer</translation>
+    </message>
+    <message>
+        <source>%1 new computers</source>
+        <translation>%1 neue Computer</translation>
+    </message>
+    <message>
+        <source>That address is not valid. It should look like 192.168.1.20.</source>
+        <translation>Diese Adresse ist ungültig. Sie sollte wie 192.168.1.20 aussehen.</translation>
+    </message>
+    <message>
+        <source>Calling %1…</source>
+        <translation>Verbinde mit %1…</translation>
+    </message>
+    <message>
+        <source>Reconnecting…</source>
+        <translation>Verbindung wird wiederhergestellt…</translation>
+    </message>
+    <message>
+        <source>Disconnected</source>
+        <translation>Getrennt</translation>
+    </message>
+    <message>
+        <source>Up to 30 seconds</source>
+        <translation>Bis zu 30 Sekunden</translation>
+    </message>
+    <message>
+        <source>New computer</source>
+        <translation>Neuer Computer</translation>
+    </message>
+    <message>
+        <source>The other computer</source>
+        <translation>Der andere Computer</translation>
+    </message>
+    <message>
+        <source>Code: %1</source>
+        <translation>Code: %1</translation>
+    </message>
+    <message>
+        <source>Check the code on both computers</source>
+        <translation>Code auf beiden Computern prüfen</translation>
+    </message>
+    <message>
+        <source>Is this same number on the screen of “%1”? Accept on both only if it is identical.</source>
+        <translation>Steht dieselbe Zahl auf dem Bildschirm von „%1“? Bestätige auf beiden nur, wenn sie identisch ist.</translation>
+    </message>
+    <message>
+        <source>Yes, it matches</source>
+        <translation>Ja, stimmt überein</translation>
+    </message>
+    <message>
+        <source>No, cancel</source>
+        <translation>Nein, abbrechen</translation>
+    </message>
+    <message>
+        <source>Waiting for the other computer…</source>
+        <translation>Warte auf den anderen Computer…</translation>
+    </message>
+    <message>
+        <source>“%1” wants to show its screen on your monitors</source>
+        <translation>„%1“ möchte seinen Bildschirm auf deinen Monitoren zeigen</translation>
+    </message>
+    <message>
+        <source>“%1” wants to see and control this computer</source>
+        <translation>„%1“ möchte diesen Computer sehen und steuern</translation>
+    </message>
+    <message>
+        <source>It will be controlled with this computer&apos;s keyboard and mouse. This computer also lends it the camera, sound and clipboard.</source>
+        <translation>Er wird mit Tastatur und Maus dieses Computers gesteuert. Dieser Computer verleiht ihm auch Kamera, Ton und Zwischenablage.</translation>
+    </message>
+    <message>
+        <source>It will see the same as you on this screen and control it with its keyboard and mouse. Its camera, its sound and the clipboard are shared too.</source>
+        <translation>Er sieht dasselbe wie du auf diesem Bildschirm und steuert ihn mit seiner Tastatur und Maus. Seine Kamera, sein Ton und die Zwischenablage werden ebenfalls geteilt.</translation>
+    </message>
+    <message>
+        <source>“%1” wants to use your monitors</source>
+        <translation>„%1“ möchte deine Monitore nutzen</translation>
+    </message>
+    <message>
+        <source>“%1” wants to lend you its monitors</source>
+        <translation>„%1“ möchte dir seine Monitore verleihen</translation>
+    </message>
+    <message>
+        <source>Also this computer&apos;s keyboard, mouse, camera, sound and clipboard.</source>
+        <translation>Außerdem Tastatur, Maus, Kamera, Ton und Zwischenablage dieses Computers.</translation>
+    </message>
+    <message>
+        <source>Also its keyboard and mouse, which will control this computer, and its camera, sound and clipboard.</source>
+        <translation>Außerdem seine Tastatur und Maus, die diesen Computer steuern, sowie seine Kamera, seinen Ton und die Zwischenablage.</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Annehmen</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Ablehnen</translation>
+    </message>
+    <message>
+        <source>Let it use my monitors without asking again</source>
+        <translation>Meine Monitore künftig ohne Rückfrage nutzen lassen</translation>
+    </message>
+    <message>
+        <source>Let it control this computer without asking again</source>
+        <translation>Diesen Computer künftig ohne Rückfrage steuern lassen</translation>
+    </message>
+    <message>
+        <source>You work on %1 from here, with your keyboard and mouse. </source>
+        <translation>Du arbeitest von hier aus mit deiner Tastatur und Maus auf %1. </translation>
+    </message>
+    <message>
+        <source>The keyboard and mouse of %1 control this computer. </source>
+        <translation>Tastatur und Maus von %1 steuern diesen Computer. </translation>
+    </message>
+    <message>
+        <source>Your monitors become new displays for %1.</source>
+        <translation>Deine Monitore werden zu neuen Bildschirmen für %1.</translation>
+    </message>
+    <message>
+        <source>Its monitors become new displays for this computer.</source>
+        <translation>Seine Monitore werden zu neuen Bildschirmen für diesen Computer.</translation>
+    </message>
+    <message>
+        <source>Here you see and control the same screen %1 already has.</source>
+        <translation>Hier siehst und steuerst du denselben Bildschirm, den %1 bereits hat.</translation>
+    </message>
+    <message>
+        <source>Its monitors show the same as this computer&apos;s screen.</source>
+        <translation>Seine Monitore zeigen dasselbe wie der Bildschirm dieses Computers.</translation>
+    </message>
+    <message>
+        <source>You only have one monitor: it shows the screen of %1 and there is none left to extend it.</source>
+        <translation>Du hast nur einen Monitor: Er zeigt den Bildschirm von %1, und es bleibt keiner zum Erweitern übrig.</translation>
+    </message>
+    <message>
+        <source>Your main monitor shows the screen of %1 and the rest extend it.</source>
+        <translation>Dein Hauptmonitor zeigt den Bildschirm von %1, und die übrigen erweitern ihn.</translation>
+    </message>
+    <message>
+        <source>Its main monitor shows your screen and the rest extend it. If it only has one, nothing is extended.</source>
+        <translation>Sein Hauptmonitor zeigt deinen Bildschirm, und die übrigen erweitern ihn. Hat er nur einen, wird nichts erweitert.</translation>
+    </message>
+    <message>
+        <source>Drawing of how the desk will look</source>
+        <translation>Schema, wie dein Schreibtisch aussehen wird</translation>
+    </message>
+    <message>
+        <source>If it asks, accept on the other computer.</source>
+        <translation>Falls eine Anfrage erscheint, nimm sie auf dem anderen Computer an.</translation>
+    </message>
+    <message>
+        <source>what you copied</source>
+        <translation>das Kopierte</translation>
+    </message>
+    <message>
+        <source>%1 and 1 more</source>
+        <translation>%1 und 1 weiteres</translation>
+    </message>
+    <message>
+        <source>%1 and %2 more</source>
+        <translation>%1 und %2 weitere</translation>
+    </message>
+    <message>
+        <source>%1 of %2 · %3 per second</source>
+        <translation>%1 von %2 · %3 pro Sekunde</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>Receiving %1</source>
+        <translation>Empfange %1</translation>
+    </message>
+    <message>
+        <source>Sending %1</source>
+        <translation>Sende %1</translation>
+    </message>
+    <message>
+        <source>Send %1?</source>
+        <translation>%1 senden?</translation>
+    </message>
+    <message>
+        <source>Looking at what you copied…</source>
+        <translation>Prüfe das Kopierte…</translation>
+    </message>
+    <message>
+        <source>Size: %1. Anything over 100 MB is only sent when you say so.</source>
+        <translation>Größe: %1. Alles über 100 MB wird erst nach deiner Bestätigung gesendet.</translation>
+    </message>
+    <message>
+        <source>Size: %1. It&apos;s only sent when you say so.</source>
+        <translation>Größe: %1. Wird erst nach deiner Bestätigung gesendet.</translation>
+    </message>
+    <message>
+        <source>1 item wasn&apos;t sent: it&apos;s a link or shortcut, or it can&apos;t be read.</source>
+        <translation>1 Element wurde nicht gesendet: Es ist ein Link oder eine Verknüpfung oder kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>%1 items weren&apos;t sent: they&apos;re links or shortcuts, or they can&apos;t be read.</source>
+        <translation>%1 Elemente wurden nicht gesendet: Es sind Links oder Verknüpfungen oder sie können nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>Sent: %1. You can paste it on %2 now.</source>
+        <translation>Gesendet: %1. Du kannst es jetzt auf %2 einfügen.</translation>
+    </message>
+    <message>
+        <source>You can paste %1 now.</source>
+        <translation>Du kannst %1 jetzt einfügen.</translation>
+    </message>
+    <message>
+        <source>%1 has arrived, but something else was copied in the meantime.</source>
+        <translation>%1 ist angekommen, aber inzwischen wurde etwas anderes kopiert.</translation>
+    </message>
+    <message>
+        <source>The transfer of %1 was cancelled.</source>
+        <translation>Die Übertragung von %1 wurde abgebrochen.</translation>
+    </message>
+    <message>
+        <source>%1 doesn&apos;t fit on %2&apos;s disk.</source>
+        <translation>%1 passt nicht auf die Festplatte von %2.</translation>
+    </message>
+    <message>
+        <source>%1 doesn&apos;t fit on this computer&apos;s disk.</source>
+        <translation>%1 passt nicht auf die Festplatte dieses Computers.</translation>
+    </message>
+    <message>
+        <source>%2 couldn&apos;t save %1.</source>
+        <translation>%2 konnte %1 nicht speichern.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save %1.</source>
+        <translation>%1 konnte nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read %1. It may have changed: copy it again.</source>
+        <translation>%1 konnte nicht gelesen werden. Vielleicht hat sich etwas geändert: Kopiere es erneut.</translation>
+    </message>
+    <message>
+        <source>The transfer of %1 was interrupted.</source>
+        <translation>Die Übertragung von %1 wurde unterbrochen.</translation>
+    </message>
+    <message>
+        <source>%1 isn&apos;t sharing the clipboard right now.</source>
+        <translation>%1 teilt die Zwischenablage gerade nicht.</translation>
+    </message>
+    <message>
+        <source>There are more than a million files in %1: it can&apos;t be sent in one go.</source>
+        <translation>In %1 sind mehr als eine Million Dateien: Das kann nicht auf einmal gesendet werden.</translation>
+    </message>
+    <message>
+        <source>Ready to paste</source>
+        <translation>Bereit zum Einfügen</translation>
+    </message>
+    <message>
+        <source>Your files have arrived</source>
+        <translation>Deine Dateien sind angekommen</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Verbunden</translation>
+    </message>
+    <message>
+        <source>Getting ready…</source>
+        <translation>Wird vorbereitet…</translation>
+    </message>
+    <message>
+        <source>You lend your monitors</source>
+        <translation>Du verleihst deine Monitore</translation>
+    </message>
+    <message>
+        <source>You use its monitors</source>
+        <translation>Du nutzt seine Monitore</translation>
+    </message>
+    <message>
+        <source>Getting the monitors ready…</source>
+        <translation>Monitore werden vorbereitet…</translation>
+    </message>
+    <message>
+        <source>1 mirror</source>
+        <translation>1 gespiegelt</translation>
+    </message>
+    <message>
+        <source>%1 mirrors</source>
+        <translation>%1 gespiegelt</translation>
+    </message>
+    <message>
+        <source>1 extra</source>
+        <translation>1 Zusatz</translation>
+    </message>
+    <message>
+        <source>%1 extras</source>
+        <translation>%1 Zusatz</translation>
+    </message>
+    <message>
+        <source>This computer lends %1.</source>
+        <translation>Dieser Computer verleiht %1.</translation>
+    </message>
+    <message>
+        <source>This computer uses %1 from the other one.</source>
+        <translation>Dieser Computer nutzt %1 des anderen.</translation>
+    </message>
+    <message>
+        <source>The other computer&apos;s screen is shown here, on %1.</source>
+        <translation>Der Bildschirm des anderen Computers wird hier angezeigt (%1).</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s screen is shown on %1 of the other one.</source>
+        <translation>Der Bildschirm dieses Computers wird auf dem anderen angezeigt (%1).</translation>
+    </message>
+    <message>
+        <source>The other computer&apos;s screen is shown here, plus %1 extending it.</source>
+        <translation>Der Bildschirm des anderen Computers wird hier angezeigt, erweitert um %1.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s screen is shown on the other one, plus %1 extending it.</source>
+        <translation>Der Bildschirm dieses Computers wird auf dem anderen angezeigt, erweitert um %1.</translation>
+    </message>
+    <message>
+        <source>The other computer&apos;s screen is shown here.</source>
+        <translation>Der Bildschirm des anderen Computers wird hier angezeigt.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s screen is shown on the other one.</source>
+        <translation>Der Bildschirm dieses Computers wird auf dem anderen angezeigt.</translation>
+    </message>
+    <message>
+        <source>Camera on</source>
+        <translation>Kamera an</translation>
+    </message>
+    <message>
+        <source>The other computer&apos;s camera is on</source>
+        <translation>Die Kamera des anderen Computers ist an</translation>
+    </message>
+    <message>
+        <source>Microphone open</source>
+        <translation>Mikrofon aktiv</translation>
+    </message>
+    <message>
+        <source>The other computer&apos;s microphone is open</source>
+        <translation>Das Mikrofon des anderen Computers ist aktiv</translation>
+    </message>
+    <message>
+        <source>Press Left Ctrl and Right Ctrl together to switch computers.</source>
+        <translation>Drücke Linke Strg und Rechte Strg gleichzeitig, um den Computer zu wechseln.</translation>
+    </message>
+    <message>
+        <source>To come back, press Left Ctrl and Right Ctrl together.</source>
+        <translation>Drücke zum Zurückwechseln Linke Strg und Rechte Strg gleichzeitig.</translation>
+    </message>
+    <message>
+        <source>Your keyboard and mouse are controlling %1.</source>
+        <translation>Deine Tastatur und Maus steuern %1.</translation>
+    </message>
+    <message>
+        <source>Your keyboard and mouse are controlling this computer.</source>
+        <translation>Deine Tastatur und Maus steuern diesen Computer.</translation>
+    </message>
+    <message>
+        <source>The keyboard and mouse of %1 are controlling this computer.</source>
+        <translation>Tastatur und Maus von %1 steuern diesen Computer.</translation>
+    </message>
+    <message>
+        <source>The keyboard and mouse of %1 are now on their own computer.</source>
+        <translation>Tastatur und Maus von %1 steuern jetzt wieder den eigenen Computer.</translation>
+    </message>
+    <message>
+        <source>You&apos;re in control: the other computer can&apos;t move anything.</source>
+        <translation>Du hast Vorrang: Der andere Computer kann nichts bewegen.</translation>
+    </message>
+    <message>
+        <source>What is sent to %1</source>
+        <translation>Was an %1 gesendet wird</translation>
+    </message>
+    <message>
+        <source>What %1 can control here</source>
+        <translation>Was %1 hier steuern darf</translation>
+    </message>
+    <message>
+        <source>Nothing you copy now will be sent, not even when you turn it back on.</source>
+        <translation>Nichts, was du jetzt kopierst, wird gesendet – auch nicht, wenn du es wieder einschaltest.</translation>
+    </message>
+    <message>
+        <source>Right now %1 isn&apos;t sharing the clipboard.</source>
+        <translation>Gerade teilt %1 die Zwischenablage nicht.</translation>
+    </message>
+    <message>
+        <source>Right now %1 won&apos;t let you use your mouse or keyboard there.</source>
+        <translation>Gerade erlaubt %1 dort weder Maus noch Tastatur.</translation>
+    </message>
+    <message>
+        <source>Right now %1 won&apos;t let you use your mouse there.</source>
+        <translation>Gerade erlaubt %1 dort deine Maus nicht.</translation>
+    </message>
+    <message>
+        <source>Right now %1 won&apos;t let you use your keyboard there.</source>
+        <translation>Gerade erlaubt %1 dort deine Tastatur nicht.</translation>
+    </message>
+    <message>
+        <source>The monitors stay lent even if you turn these off.</source>
+        <translation>Die Monitore bleiben verliehen, auch wenn du das ausschaltest.</translation>
+    </message>
+    <message>
+        <source>Your mouse and keyboard come first: when you use them, the other computer can&apos;t move anything until 3 seconds have passed.</source>
+        <translation>Deine Maus und Tastatur haben Vorrang: Wenn du sie benutzt, kann der andere Computer 3 Sekunden lang nichts bewegen.</translation>
+    </message>
+    <message>
+        <source>You keep the monitors even if you turn these off.</source>
+        <translation>Du behältst die Monitore, auch wenn du das ausschaltest.</translation>
+    </message>
+    <message>
+        <source>Switch to “%1”</source>
+        <translation>Zu „%1“ wechseln</translation>
+    </message>
+    <message>
+        <source>The connection was lost</source>
+        <translation>Die Verbindung wurde unterbrochen</translation>
+    </message>
+    <message>
+        <source>Reconnecting to “%1”…</source>
+        <translation>Verbinde wieder mit „%1“…</translation>
+    </message>
+    <message>
+        <source>Back to start</source>
+        <translation>Zurück zum Start</translation>
+    </message>
+    <message>
+        <source>The connection was closed</source>
+        <translation>Die Verbindung wurde getrennt</translation>
+    </message>
+    <message>
+        <source>Could not connect</source>
+        <translation>Verbindung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>The computers could not be paired</source>
+        <translation>Die Computer konnten nicht gekoppelt werden</translation>
+    </message>
+    <message>
+        <source>The connection did not go ahead</source>
+        <translation>Die Verbindung kam nicht zustande</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>the other computer</source>
+        <translation>der andere Computer</translation>
+    </message>
+    <message>
+        <source>The connection was not accepted on %1.</source>
+        <translation>Die Verbindung wurde auf %1 nicht angenommen.</translation>
+    </message>
+    <message>
+        <source>%1 is already connected to another computer.</source>
+        <translation>%1 ist bereits mit einem anderen Computer verbunden.</translation>
+    </message>
+    <message>
+        <source>%1 no longer remembers this computer. Forget it here and pair them again.</source>
+        <translation>%1 kennt diesen Computer nicht mehr. Vergiss ihn hier und kopple beide erneut.</translation>
+    </message>
+    <message>
+        <source>A different computer answered at the address of %1. No connection was made.</source>
+        <translation>Unter der Adresse von %1 hat ein anderer Computer geantwortet. Es wurde keine Verbindung hergestellt.</translation>
+    </message>
+    <message>
+        <source>That is this computer&apos;s own address.</source>
+        <translation>Das ist die eigene Adresse dieses Computers.</translation>
+    </message>
+    <message>
+        <source>The Pontella versions don&apos;t match. Update both computers.</source>
+        <translation>Die Pontella-Versionen stimmen nicht überein. Aktualisiere beide Computer.</translation>
+    </message>
+    <message>
+        <source>%1 did not answer in time.</source>
+        <translation>%1 hat nicht rechtzeitig geantwortet.</translation>
+    </message>
+    <message>
+        <source>No connection to %1. Check that Pontella is open and that the firewall allows it.</source>
+        <translation>Keine Verbindung zu %1. Prüfe, ob Pontella geöffnet ist und die Firewall es zulässt.</translation>
+    </message>
+    <message>
+        <source>%1 can&apos;t do that part on its system yet.</source>
+        <translation>%1 kann diesen Teil auf seinem System noch nicht ausführen.</translation>
+    </message>
+    <message>
+        <source>The connection to %1 failed: something unexpected was received.</source>
+        <translation>Die Verbindung zu %1 ist fehlgeschlagen: Es wurde etwas Unerwartetes empfangen.</translation>
+    </message>
+</context>
+</TS>

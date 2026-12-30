@@ -60,7 +60,7 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 }
 
 // Text that always fits: wraps wherever needed, even mid-word for very long words.
-// Peer names come from the other computer: always plain text, never HTML. Text inside «» is highlighted
+// Peer names come from the other computer: always plain text, never HTML. Quoted names are highlighted
 class Label : public QLabel
 {
 public:
@@ -101,7 +101,9 @@ private:
         o.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
         l.setTextOption(o);
         QList<QTextLayout::FormatRange> f;
-        for (qsizetype a = t.indexOf(QChar(0xab)), b; a >= 0 && (b = t.indexOf(QChar(0xbb), a)) > 0; a = t.indexOf(QChar(0xab), b)) {
+        const QString qm = Window::tr("“%1”");
+        const QChar open = qm.size() >= 2 ? qm.front() : QChar(0x201c), close = qm.size() >= 2 ? qm.back() : QChar(0x201d);
+        for (qsizetype a = t.indexOf(open), b; a >= 0 && (b = t.indexOf(close, a + 1)) > 0; a = t.indexOf(open, b + 1)) {
             QTextCharFormat q;
             q.setFontWeight(QFont::Bold);
             if (m_color == &Colors::muted) q.setForeground(colors().text);
@@ -1263,7 +1265,10 @@ void Window::refreshConnected()
     m_displaysCard.detail->setText(!n ? QString() : mirrors && extras ? r + " + " + x : mirrors ? r : x);
     QString t = lending ? tr("This computer lends %1.").arg(monitorCountText(n)) : tr("This computer uses %1 from the other one.").arg(monitorCountText(n));
     if (mode == Mode::Mirror) t = lending ? tr("The other computer's screen is shown here, on %1.").arg(monitorCountText(n)) : tr("This computer's screen is shown on %1 of the other one.").arg(monitorCountText(n));
-    if (mode == Mode::Mixed) t = (lending ? tr("The other computer's screen is shown here") : tr("This computer's screen is shown on the other one")) + (n > 1 ? tr(", plus %1 extending it.").arg(monitorCountText(n - 1)) : QStringLiteral("."));
+    if (mode == Mode::Mixed) t = n > 1
+        ? (lending ? tr("The other computer's screen is shown here, plus %1 extending it.").arg(monitorCountText(n - 1))
+                   : tr("This computer's screen is shown on the other one, plus %1 extending it.").arg(monitorCountText(n - 1)))
+        : (lending ? tr("The other computer's screen is shown here.") : tr("This computer's screen is shown on the other one."));
     m_layoutBox->setVisible(n);
     m_activeDesk->showActive(m_session->role(), mode, n);
     m_activeDesk->setAccessibleName(t);

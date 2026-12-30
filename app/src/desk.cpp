@@ -194,8 +194,9 @@ void Desk::paintEvent(QPaintEvent *)
         // The ending says which computer it is: if it doesn't fit, elide the name
         const auto sep = label.lastIndexOf(" · ");
         const QFontMetricsF m(f);
-        const QString suffix = label.mid(sep);
-        p.drawText(QRectF(r.x(), r.y() + 7, r.width(), 18), Qt::AlignCenter, m.elidedText(label.left(sep), Qt::ElideRight, r.width() - 20 - m.horizontalAdvance(suffix)) + suffix);
+        const QString drawn = sep < 0 ? m.elidedText(label, Qt::ElideRight, r.width() - 20)
+            : m.elidedText(label.left(sep), Qt::ElideRight, r.width() - 20 - m.horizontalAdvance(label.mid(sep))) + label.mid(sep);
+        p.drawText(QRectF(r.x(), r.y() + 7, r.width(), 18), Qt::AlignCenter, drawn);
     };
     const qreal topW = qMin(w - 2, qMax<qreal>(250, m_top.size() * 90 + 20));
     const QRectF topRect((w - topW) / 2, 4, topW, 70), botRect(1, 120, w - 2, 114);
@@ -208,25 +209,29 @@ void Desk::paintEvent(QPaintEvent *)
     p.drawPolyline(QPolygonF({{x - 7, 106}, {x, 115}, {x + 7, 106}}));
     const QString t = m_role == Role::Lend ? tr("Shown on your monitors") : tr("Shown on its monitors");
     const QFont f = makeFont(font(), 12, true);
-    const QRectF note(x + 13, 84, qMin(w / 2 - 14, QFontMetricsF(f).horizontalAdvance(t) + 18), 24);
+    const QFontMetricsF fm(f);
+    const QRectF note(x + 13, 84, qMin(w / 2 - 14, fm.horizontalAdvance(t) + 18), 24);
     p.setPen(QPen(c.accentBorder, 1));
     p.setBrush(c.accentSoft);
     p.drawRoundedRect(note, 5, 5);
     p.setFont(f);
     p.setPen(c.accentText);
-    p.drawText(note, Qt::AlignCenter, t);
+    p.drawText(note, Qt::AlignCenter, fm.elidedText(t, Qt::ElideRight, note.width() - 8));
     box(botRect, m_bottomLabel, true);
     drawRow(p, {botRect.x() + 10, botRect.y() + 30, botRect.width() - 20, 48}, m_bottom, m_bottom.size() == 1 ? 230 : 160);
     const QString badges[] = {m_role == Role::Lend ? tr("Your keyboard") : tr("Its keyboard"), m_role == Role::Lend ? tr("Your mouse") : tr("Its mouse")};
-    qreal px = x - 96;
+    const QFont bf = makeFont(font(), 12, false);
+    const QFontMetricsF bm(bf);
+    const qreal bw[2] = {qMax<qreal>(106, bm.horizontalAdvance(badges[0]) + 18), qMax<qreal>(78, bm.horizontalAdvance(badges[1]) + 18)};
+    qreal px = x - (bw[0] + 8 + bw[1]) / 2;
+    p.setFont(bf);
     for (int i = 0; i < 2; ++i) {
-        const QRectF r(px, botRect.y() + 86, i ? 78 : 106, 20);
+        const QRectF r(px, botRect.y() + 86, bw[i], 20);
         p.setPen(QPen(c.borderStrong, 1));
         p.setBrush(c.raised);
         p.drawRoundedRect(r, i ? 10 : 4, i ? 10 : 4);
-        p.setFont(makeFont(font(), 12, false));
         p.setPen(c.text);
         p.drawText(r, Qt::AlignCenter, badges[i]);
-        px += 114;
+        px += bw[i] + 8;
     }
 }

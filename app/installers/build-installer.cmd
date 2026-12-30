@@ -1,6 +1,6 @@
 @echo off
 rem Builds the Windows installer. Usage: build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <build> <output>
-rem Places the staged files in <output>\package and, if Inno Setup 6.3 or later is present, the installer in <output>.
+rem Places the staged files in <output>\package and, if Inno Setup 7.0.2 or later is present, the installer in <output>.
 setlocal
 if "%~5"=="" echo Usage: build-installer.cmd ^<Qt^> ^<OpenSSL^> ^<FFmpeg^> ^<build^> ^<output^>& exit /b 1
 set "P=%~f5\package"
@@ -22,6 +22,6 @@ copy /y "%~dp0controlador\LICENSE" "%P%\licencias\Virtual-Display-Driver.txt" >n
 copy /y "%~3\LICENSE.txt" "%P%\licencias\FFmpeg.txt" >nul || exit /b 1
 
 set ISCC=
-for %%i in ("%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" "%LocalAppData%\Programs\Inno Setup 6\ISCC.exe" "%ProgramFiles%\Inno Setup 7\ISCC.exe") do if exist %%i set "ISCC=%%~i"
+for %%i in ("%ProgramFiles%\Inno Setup 7\ISCC.exe" "%LocalAppData%\Programs\Inno Setup 7\ISCC.exe") do if exist %%i set "ISCC=%%~i"
 if not defined ISCC echo Missing Inno Setup ^(jrsoftware.org^). Staged files are in "%P%".& exit /b 1
 "%ISCC%" /Qp "/DVersion=%V%" "/DPackage=%P%" "/O%~f5" "%~dp0pontella.iss"

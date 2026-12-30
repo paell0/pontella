@@ -7,6 +7,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 ### Added
 
 - A menu bar. From Help you can check for updates whenever you want, report a problem and see which version you have.
+- Seven more interface languages: Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian (also in the Windows installer and Linux desktop entry).
 
 ### Changed
 

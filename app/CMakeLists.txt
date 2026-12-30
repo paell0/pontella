@@ -82,7 +82,9 @@ else()
 endif()
 # Host doesn't matter: only packages signed with src/signature.h are accepted
 set(PONTELLA_RELEASES_URL "https://github.com/paell0/pontella/releases" CACHE STRING "Where to check for new versions")
-qt_add_resources(base i18n PREFIX / FILES i18n/pontella_es.qm)
+qt_add_resources(base i18n PREFIX / FILES
+  i18n/pontella_es.qm i18n/pontella_pt_BR.qm i18n/pontella_zh_CN.qm i18n/pontella_zh_TW.qm
+  i18n/pontella_ja.qm i18n/pontella_de.qm i18n/pontella_fr.qm i18n/pontella_ru.qm)
 qt_add_resources(base icons PREFIX / FILES icons/pontella-256.png)
 target_include_directories(base PUBLIC src)
 target_compile_definitions(base PUBLIC PONTELLA_VERSION="${PROJECT_VERSION}" PONTELLA_RELEASES_URL="${PONTELLA_RELEASES_URL}")

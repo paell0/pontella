@@ -90,7 +90,7 @@ You choose one each time you connect.
 
 </div>
 
-The app follows your system's light or dark theme, and is available in English and Spanish.
+The app follows your system's light or dark theme, and is available in English, Spanish, Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian.
 
 ## What works where
 
@@ -230,7 +230,7 @@ No. On Linux it relies on Wayland, and there is no macOS version.
 | [Security](SECURITY.md) | Report a vulnerability in private |
 | [Changelog](CHANGELOG.md) | What each version brings |
 
-Code, comments and commit messages are in English. To improve the Spanish translation, edit [`app/i18n/pontella_es.ts`](app/i18n/pontella_es.ts).
+Code, comments and commit messages are in English. Interface translations live in [`app/i18n/`](app/i18n).
 
 ## License
 

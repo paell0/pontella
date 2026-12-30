@@ -34,7 +34,7 @@ static int runPontella(QApplication &a)
     const QCommandLineOption portOpt({"port", "puerto"}, Strings::tr("Testing: port to listen on."), "n", QString::number(Network::Port));
     const QCommandLineOption hiddenOpt({"hidden", "oculto"}, Strings::tr("Testing: keep windows out of sight and leave the keyboard and mouse alone."));
     const QCommandLineOption checkOpt({"check", "comprobar"}, Strings::tr("Says what this computer can do and exits."));
-    const QCommandLineOption langOpt({"lang", "idioma"}, Strings::tr("Application language, instead of the system's: es or en."), "es|en");
+    const QCommandLineOption langOpt({"lang", "idioma"}, Strings::tr("Application language, instead of the system's: en, es, pt_BR, zh_CN, zh_TW, ja, de, fr or ru."), "lang");
     p.addOptions({dirOpt, portOpt, hiddenOpt, checkOpt, langOpt});
     p.process(a);
 

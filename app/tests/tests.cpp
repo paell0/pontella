@@ -38,6 +38,8 @@
 #include <QScopeGuard>
 #include <QScrollArea>
 #include <QUrl>
+#include <QTextStream>
+#include <QXmlStreamReader>
 #include <QTcpServer>
 #include <QNetworkReply>
 #include "updater.h"
@@ -2053,7 +2055,7 @@ private:
         for (auto *w = v.nextInFocusChain(); w != &v; w = w->nextInFocusChain()) if (w->isVisible() && w->isEnabled() && w->focusPolicy() & Qt::TabFocus) l << (w->accessibleName().isEmpty() ? w->property("text").toString() : w->accessibleName());
         return l;
     }
-    void snapshot(Window &v, const QString &name)
+    void snapshot(Window &v, const QString &name, const QString &lang = {})
     {
         const auto dir = qEnvironmentVariable("PONTELLA_SCREENSHOTS");
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
@@ -2062,13 +2064,115 @@ private:
             for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible()) QVERIFY2(r->widget()->width() <= r->viewport()->width(), qPrintable(QString("%1 at %2: %3 in %4").arg(name).arg(t.width()).arg(r->widget()->width()).arg(r->viewport()->width())));
             for (auto *w : v.findChildren<QWidget *>()) if (w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w))) {
                 QVERIFY2(w->parentWidget()->rect().contains(w->geometry()), qPrintable(QString("%1 at %2: overflows \"%3\"").arg(name).arg(t.width()).arg(w->accessibleName())));
-                if (!name.startsWith("es-")) QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
+                if (lang.isEmpty()) QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
                 QVERIFY2(!w->hasHeightForWidth() || w->height() >= w->heightForWidth(w->width()), qPrintable(QString("%1 at %2: clipped \"%3\"").arg(name).arg(t.width()).arg(w->property("text").toString())));
             }
             if (!dir.isEmpty()) for (const bool dark : {false, true}) { v.applyTheme(dark); QTest::qWait(10); v.grab().save(QString("%1/%2-%3-%4.png").arg(dir, name, dark ? "dark" : "light").arg(t.width())); }
         }
     }
 private Q_SLOTS:
+    void languageChoice()
+    {
+        QCOMPARE(Language::choose({}), QString());
+        QCOMPARE(Language::choose({"it-IT"}), QString());
+        QCOMPARE(Language::choose({"en-US", "es-ES"}), QString());
+        QCOMPARE(Language::choose({"en-GB", "de-DE"}), QString());
+        QCOMPARE(Language::choose({"es-ES"}), QString("es"));
+        QCOMPARE(Language::choose({"es-MX"}), QString("es"));
+        QCOMPARE(Language::choose({"it-IT", "es-ES"}), QString("es"));
+        QCOMPARE(Language::choose({"fr-FR", "es-ES"}), QString("fr"));
+        QCOMPARE(Language::choose({"fr-CA"}), QString("fr"));
+        QCOMPARE(Language::choose({"pt-BR"}), QString("pt_BR"));
+        QCOMPARE(Language::choose({"pt-PT"}), QString("pt_BR"));
+        QCOMPARE(Language::choose({"pt"}), QString("pt_BR"));
+        QCOMPARE(Language::choose({"zh-Hant-TW"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh-Hant-HK"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh-Hant"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh-TW"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh_TW"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh-HK"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh-MO"}), QString("zh_TW"));
+        QCOMPARE(Language::choose({"zh-Hans-CN"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"zh-Hans-SG"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"zh-Hans"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"zh-CN"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"zh_CN"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"zh-SG"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"zh"}), QString("zh_CN"));
+        QCOMPARE(Language::choose({"ja-JP"}), QString("ja"));
+        QCOMPARE(Language::choose({"ja"}), QString("ja"));
+        QCOMPARE(Language::choose({"de-DE"}), QString("de"));
+        QCOMPARE(Language::choose({"de-AT"}), QString("de"));
+        QCOMPARE(Language::choose({"de-CH"}), QString("de"));
+        QCOMPARE(Language::choose({"ru-RU"}), QString("ru"));
+        QCOMPARE(Language::choose({"ru"}), QString("ru"));
+        QCOMPARE(Language::choose({"pl-PL", "de-DE", "fr-FR"}), QString("de"));
+        QCOMPARE(Language::choose({"", "ja-JP"}), QString("ja"));
+        for (const char *code : Language::All) {
+            QTranslator t;
+            QVERIFY2(t.load(QStringLiteral(":/i18n/pontella_%1.qm").arg(QLatin1String(code))), code);
+            QVERIFY2(!t.translate("Window", "Connect").isEmpty(), code);
+        }
+    }
+    void translations()
+    {
+        const QDir i18nDir(QFileInfo(QFINDTESTDATA("color.h264")).dir().filePath("../i18n"));
+        const auto extract = [](const QString &s, const QRegularExpression &re) {
+            QStringList out;
+            for (auto it = re.globalMatch(s); it.hasNext();) out << it.next().captured(0);
+            return out;
+        };
+        const QRegularExpression placeholderRe(QStringLiteral("%\\d+")), htmlRe(QStringLiteral("<[^>]+>"));
+        QSet<QPair<QString, QString>> baseline;
+        for (const char *raw : Language::All) {
+            const QString code = QString::fromLatin1(raw);
+            QFile f(i18nDir.filePath(QStringLiteral("pontella_%1.ts").arg(code)));
+            QVERIFY2(f.open(QIODevice::ReadOnly), qPrintable(f.fileName()));
+            QTranslator qm;
+            QVERIFY2(qm.load(QStringLiteral(":/i18n/pontella_%1.qm").arg(code)), raw);
+            QXmlStreamReader xml(&f);
+            QString ctx, src, trText, trType;
+            bool inMessage = false;
+            QSet<QPair<QString, QString>> seen;
+            while (!xml.atEnd()) {
+                xml.readNext();
+                if (xml.isStartElement()) {
+                    const auto name = xml.name();
+                    if (name == u"name" && !inMessage) ctx = xml.readElementText();
+                    else if (name == u"message") { inMessage = true; src.clear(); trText.clear(); trType.clear(); }
+                    else if (name == u"source" && inMessage) src = xml.readElementText();
+                    else if (name == u"translation" && inMessage) {
+                        trType = xml.attributes().value("type").toString();
+                        trText = xml.readElementText();
+                    }
+                } else if (xml.isEndElement() && xml.name() == u"message") {
+                    inMessage = false;
+                    const QByteArray label = QStringLiteral("%1 [%2] %3").arg(code, ctx, src).toUtf8();
+                    QVERIFY2(trType.isEmpty(), label.constData());
+                    QVERIFY2(!trText.trimmed().isEmpty(), label.constData());
+                    QStringList sp = extract(src, placeholderRe), tp = extract(trText, placeholderRe);
+                    sp.sort();
+                    tp.sort();
+                    QVERIFY2(sp == tp, label.constData());
+                    QVERIFY2(extract(src, htmlRe) == extract(trText, htmlRe), label.constData());
+                    QVERIFY2(src.count('\n') == trText.count('\n'), label.constData());
+                    const bool srcEllipsis = src.endsWith(QChar(0x2026)) || src.endsWith("...");
+                    const bool trEllipsis = trText.endsWith(QChar(0x2026)) || trText.endsWith("...");
+                    QVERIFY2(srcEllipsis == trEllipsis, label.constData());
+                    const bool srcColon = src.trimmed().endsWith(':');
+                    const bool trColon = trText.trimmed().endsWith(':') || trText.trimmed().endsWith(QChar(0xff1a));
+                    QVERIFY2(srcColon == trColon, label.constData());
+                    if (ctx == "Desk" && src.contains(" · ")) QVERIFY2(trText.contains(" · "), label.constData());
+                    QVERIFY2(!qm.translate(ctx.toUtf8().constData(), src.toUtf8().constData()).isEmpty(), label.constData());
+                    seen.insert({ctx, src});
+                }
+            }
+            QVERIFY2(!xml.hasError(), qPrintable(code + ": " + xml.errorString()));
+            if (baseline.isEmpty()) baseline = seen;
+            else QCOMPARE(seen, baseline);
+        }
+        QVERIFY(baseline.size() >= 280);
+    }
     void windowsAfterDrop()
     {
         PeerSide a, b;
@@ -2143,11 +2247,20 @@ private Q_SLOTS:
     {
         QTest::addColumn<QString>("nameA");
         QTest::addColumn<QString>("nameB");
-        QTest::addColumn<bool>("spanish");
-        QTest::newRow("normal") << "Ana's laptop" << "Living room PC" << false;
-        QTest::newRow("long") << "LAPTOP-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" << "The <b>big</b> & old computer in the office" << false;
-        QTest::newRow("es") << "Portátil de Ana" << "PC del salón" << true;
-        QTest::newRow("es-long") << "PORTATIL-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" << "<b>El & ordenador</b> grande del despacho" << true;
+        QTest::addColumn<QString>("lang");
+        QTest::newRow("normal") << "Ana's laptop" << "Living room PC" << "";
+        QTest::newRow("long") << "LAPTOP-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" << "The <b>big</b> & old computer in the office" << "";
+        QTest::newRow("es") << "Portátil de Ana" << "PC del salón" << "es";
+        QTest::newRow("es-long") << "PORTATIL-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" << "<b>El & ordenador</b> grande del despacho" << "es";
+        QTest::newRow("pt_BR") << "Notebook da Ana" << "PC da sala" << "pt_BR";
+        QTest::newRow("zh_CN") << "小安的笔记本" << "客厅台式机" << "zh_CN";
+        QTest::newRow("zh_TW") << "小安的筆電" << "客廳桌機" << "zh_TW";
+        QTest::newRow("ja") << "アンのノート PC" << "リビングの PC" << "ja";
+        QTest::newRow("de") << "Anas Laptop" << "Wohnzimmer-PC" << "de";
+        QTest::newRow("de-long") << "LAPTOP-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" << "Der <b>große</b> & sehr alte Computer im Büro" << "de";
+        QTest::newRow("fr") << "Portable d'Ana" << "PC du salon" << "fr";
+        QTest::newRow("ru") << "Ноутбук Анны" << "Компьютер в гостиной" << "ru";
+        QTest::newRow("ru-long") << "НОУТБУК-ЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩЩ" << "<b>Большой</b> & старый компьютер в офисе" << "ru";
     }
     void windows()
     {
@@ -2156,13 +2269,15 @@ private Q_SLOTS:
 #endif
         QFETCH(QString, nameA);
         QFETCH(QString, nameB);
-        QFETCH(bool, spanish);
+        QFETCH(QString, lang);
         const QString prefix = QString(QTest::currentDataTag()) == "normal" ? "" : QString(QTest::currentDataTag()) + "-";
         const bool isShort = !prefix.contains("long");
-        QVERIFY(Language::isSpanish({"es-ES"}) && Language::isSpanish({"fr-FR", "es-ES"}) && !Language::isSpanish({"en-US", "es-ES"}) && !Language::isSpanish({"fr-FR"}));
-        if (spanish) Language::apply("es");
-        const auto removeTr = qScopeGuard([] { delete qApp->findChild<QTranslator *>(); });
-        QCOMPARE(Window::tr("Connect"), QString(spanish ? "Conectar" : "Connect"));
+        const QLocale prevLocale;
+        if (!lang.isEmpty()) Language::apply(lang);
+        const auto removeTr = qScopeGuard([prevLocale] { delete qApp->findChild<QTranslator *>(); QLocale::setDefault(prevLocale); });
+        if (lang.isEmpty()) QCOMPARE(Window::tr("Connect"), QString("Connect"));
+        else QVERIFY(Window::tr("Connect") != QString("Connect"));
+        const auto snap = [&](Window &v, const QString &name) { snapshot(v, name, lang); };
         const auto t = [](const char *x) { return Window::tr(x); };
         PeerSide a, b;
         a.self.m_name = nameA;
@@ -2199,7 +2314,7 @@ private Q_SLOTS:
             v->show();
         }
         QVERIFY(va.m_empty->isVisible() && !va.m_pairedBox->isVisible());
-        snapshot(va, prefix + "6-empty");
+        snap(va, prefix + "6-empty");
         const auto see = [&](PeerSide &on, const QByteArray &fp, const QString &name, quint16 port) { on.net.record(QJsonDocument(QJsonObject{{"pontella", 1}, {"id", Network::idOf(fp)}, {"nombre", name}, {"sistema", "linux"}, {"puerto", port}}).toJson(), QHostAddress("127.0.0.1")); };
         see(a, b.self.fingerprint(), nameB, b.net.port());
         QVERIFY(!va.m_empty->isVisible() && va.m_nearbyBox->isVisible());
@@ -2208,22 +2323,22 @@ private Q_SLOTS:
         upd.m_totalBytes = 100;
         upd.setState(Updater::State::Available);
         QVERIFY(va.m_updateRow.box->isVisible() && va.m_updateRow.button->isVisible());
-        snapshot(va, prefix + "0-update");
+        snap(va, prefix + "0-update");
         upd.m_received = 40;
         upd.setState(Updater::State::Downloading);
         QCOMPARE(va.m_updateRow.bar->value(), 400);
-        snapshot(va, prefix + "0-downloading");
+        snap(va, prefix + "0-downloading");
         upd.setState(Updater::State::Installing);
         QVERIFY(!va.m_pairBtn->isEnabled() && !va.m_updateRow.button->isVisible() && a.net.m_busy);
-        snapshot(va, prefix + "0-installing");
+        snap(va, prefix + "0-installing");
         upd.fail(Updater::Error::Install);
         QVERIFY(va.m_pairBtn->isEnabled() && !a.net.m_busy);
-        snapshot(va, prefix + "0-failed");
+        snap(va, prefix + "0-failed");
         upd.setState(Updater::State::Idle);
         QVERIFY(!va.m_updateRow.box->isVisible());
         Q_EMIT upd.checked(Updater::CheckResult::UpToDate);
         QVERIFY(va.m_banner->isVisible() && va.m_bannerTimer.isActive());
-        snapshot(va, prefix + "0-up-to-date");
+        snap(va, prefix + "0-up-to-date");
         va.m_bannerTimer.start(1);
         QTRY_VERIFY(!va.m_banner->isVisible());
         Q_EMIT upd.checked(Updater::CheckResult::Failed);
@@ -2234,7 +2349,7 @@ private Q_SLOTS:
         va.m_addrEdit->setText("not an ip");
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with that IP address")));
         QVERIFY(va.m_banner->isVisible() && !a.net.link());
-        snapshot(va, prefix + "1b-home-banner");
+        snap(va, prefix + "1b-home-banner");
         va.m_addrEdit->clear();
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with “%1”").arg(Identity::sanitize(nameB))));
         QVERIFY(va.m_pages->currentIndex() == Window::Message && va.m_kind == Window::Kind::Calling);
@@ -2244,16 +2359,16 @@ private Q_SLOTS:
         QVERIFY(va.focusWidget() == va.m_noBtn);
         QVERIFY(vb.focusWidget() == vb.m_noBtn);
         QCOMPARE(va.m_msgText->textFormat(), Qt::PlainText);
-        snapshot(va, prefix + "3-pair");
+        snap(va, prefix + "3-pair");
         QVERIFY(clickBtn(va, t("Yes, it matches")));
         QVERIFY(!va.m_yesBtn->isEnabled());
-        snapshot(va, prefix + "3b-waiting");
+        snap(va, prefix + "3b-waiting");
         QVERIFY(clickBtn(vb, t("Yes, it matches")));
         QTRY_VERIFY(a.paired && b.paired);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-        see(a, QByteArray(32, 'x'), isShort ? spanish ? "Portátil del estudio" : "Studio laptop" : nameA, 1234);
-        a.self.save({QByteArray(32, 'y'), isShort ? spanish ? "Sobremesa de Marta" : "Marta's desktop" : nameB, "windows", "127.0.0.1", 1});
-        snapshot(va, prefix + "1-home");
+        see(a, QByteArray(32, 'x'), isShort ? lang == "es" ? "Portátil del estudio" : "Studio laptop" : nameA, 1234);
+        a.self.save({QByteArray(32, 'y'), isShort ? lang == "es" ? "Sobremesa de Marta" : "Marta's desktop" : nameB, "windows", "127.0.0.1", 1});
+        snap(va, prefix + "1-home");
         {
             const QString first = a.self.peers()[0].name, second = a.self.peers()[1].name, third = a.net.discovered()[0].id == Network::idOf(QByteArray(32, 'x')) ? a.net.discovered()[0].name : a.net.discovered()[1].name;
             const QStringList ip{t("IP address of the other computer"), t("Pair with that IP address")}, list{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first), t("Forget “%1”").arg(second), t("Connect to “%1”").arg(second), t("Pair with “%1”").arg(third)};
@@ -2275,7 +2390,7 @@ private Q_SLOTS:
         QVERIFY(clickBtn(va, t("Forget"), t("Forget “%1”").arg(a.self.peers()[1].name)));
         QVERIFY(va.focusWidget() == va.m_noBtn);
         QCOMPARE(a.self.peers().size(), 2);
-        snapshot(va, prefix + "8-forget");
+        snap(va, prefix + "8-forget");
         QVERIFY(clickBtn(va, t("Forget")));
         QCOMPARE(a.self.peers().size(), 1);
         QCOMPARE(va.m_pages->currentIndex(), int(Window::Home));
@@ -2294,27 +2409,27 @@ private Q_SLOTS:
             va.m_dirRadio[d]->click();
             va.m_modeRadio[m]->click();
             QVERIFY(va.m_dirRadio[d]->isChecked() && va.m_modeRadio[m]->isChecked());
-            snapshot(va, prefix + "2-" + (d ? "lend-" : "use-") + modeNames[m]);
+            snap(va, prefix + "2-" + (d ? "lend-" : "use-") + modeNames[m]);
         }
         monCount = 1;
         va.refreshDesk();
-        QVERIFY(va.m_explain->text().contains(spanish ? "Solo tienes un monitor" : "You only have one monitor"));
-        snapshot(va, prefix + "2-lend-mixed-1");
+        QVERIFY(va.m_explain->text().contains(t("You only have one monitor: it shows the screen of %1 and there is none left to extend it.").arg(t("“%1”").arg(a.self.peers()[0].name))));
+        snap(va, prefix + "2-lend-mixed-1");
         monCount = 4;
         va.refreshDesk();
-        snapshot(va, prefix + "2-lend-mixed-4");
+        snap(va, prefix + "2-lend-mixed-4");
         va.m_dirRadio[0]->click();
-        snapshot(va, prefix + "2-use-mixed-4");
+        snap(va, prefix + "2-use-mixed-4");
         monCount = 2;
         QVERIFY(clickBtn(va, t("Connect now")));
         QCOMPARE(va.m_kind, Window::Kind::Calling);
-        snapshot(va, prefix + "7c-calling");
+        snap(va, prefix + "7c-calling");
         QTRY_VERIFY(b.requested);
         QCOMPARE(b.net.link()->mode(), Mode::Mixed);
         QCOMPARE(b.net.link()->role(), Role::Lend);
         QVERIFY(vb.focusWidget() == vb.m_noBtn && !vb.m_yesBtn->isEnabled()); // cannot be accepted right after appearing
         QTRY_VERIFY(vb.m_yesBtn->isEnabled());
-        snapshot(vb, prefix + "4-request");
+        snap(vb, prefix + "4-request");
         vb.m_rememberCheck->setChecked(true);
         QVERIFY(clickBtn(vb, t("Accept")));
         QTRY_VERIFY(a.opened && b.opened);
@@ -2325,7 +2440,7 @@ private Q_SLOTS:
         QVERIFY(!va.m_inUseBox->isVisible() && !vb.m_inUseBox->isVisible());
         QTRY_VERIFY(vb.m_session->remoteControl());
         QVERIFY(!vb.m_switchBtn->isVisible() && !va.m_switchBtn->isVisible());
-        snapshot(va, prefix + "5-use");
+        snap(va, prefix + "5-use");
         QVERIFY(va.m_mouseCheck->isVisible() && va.m_mouseCheck->isChecked() && va.m_keyboardCheck->isChecked());
         va.m_mouseCheck->click();
         QVERIFY(!va.m_session->allowMouse() && va.m_session->allowKeyboard());
@@ -2334,13 +2449,13 @@ private Q_SLOTS:
         QTRY_VERIFY(!vb.m_session->peerAllowsKeyboard());
         vb.m_clipCheck->click();
         QTRY_VERIFY(!va.m_session->peerSharesClipboard() && va.m_clipNote->isVisible());
-        snapshot(vb, prefix + "5-lend-off");
-        snapshot(va, prefix + "5-use-noclip");
+        snap(vb, prefix + "5-lend-off");
+        snap(va, prefix + "5-use-noclip");
         vb.m_clipCheck->click();
         QTRY_VERIFY(va.m_session->peerSharesClipboard() && !va.m_clipNote->isVisible() && !vb.m_clipNote->isVisible());
         {
             QVERIFY(!va.m_filesBox->isVisible());
-            const QString first = copied.path() + (spanish ? "/Vídeo de las vacaciones.mkv" : "/Holiday video.mkv"), second = copied.path() + (isShort ? "/Photos" : "/" + QString(120, 'W'));
+            const QString first = copied.path() + (lang == "es" ? "/Vídeo de las vacaciones.mkv" : "/Holiday video.mkv"), second = copied.path() + (isShort ? "/Photos" : "/" + QString(120, 'W'));
             QVERIFY(writeFile(first, "x") && QFile::resize(first, 130 << 20) && writeFile(second + "/a.txt", "hello"));
             // Each send pauses at 100 MB until allowed to continue: on a fast machine it would finish before being checked
             struct Brake { std::atomic<int> released = 0; int sendNum = 0; quint32 id = 0; qint64 read = 0; };
@@ -2355,14 +2470,14 @@ private Q_SLOTS:
             ca.setFiles({first, second});
             QTRY_VERIFY(va.m_pendingRow.button->isVisible());
             QVERIFY(!vb.m_filesBox->isVisible());
-            snapshot(va, prefix + "9-pending");
+            snap(va, prefix + "9-pending");
             QVERIFY(clickBtn(va, t("Send")));
             QTRY_VERIFY(va.m_sendingRow.bar->value() > 50 && vb.m_recvRow.bar->value() > 50);
             QVERIFY(va.m_sendingRow.box->isVisible() && !va.m_pendingRow.box->isVisible() && vb.m_recvRow.box->isVisible());
             QVERIFY(clickBtn(vb, t("Cancel")));
             brake->released = 1;
             QTRY_VERIFY(!vb.m_recvRow.box->isVisible() && va.m_noticeRow.box->isVisible() && va.m_pendingRow.box->isVisible());
-            snapshot(va, prefix + "9-canceled");
+            snap(va, prefix + "9-canceled");
             QVERIFY(clickBtn(va, t("Send")));
             QTRY_VERIFY(vb.m_session->fileTransfer()->receiving().done > 50 << 20); // the bar may still hold progress from the canceled transfer
             // Paused progress for screenshots
@@ -2374,7 +2489,7 @@ private Q_SLOTS:
                 x.done = 74 << 20;
                 x.bytesPerSec = 48 << 20;
                 v->refreshFiles();
-                snapshot(*v, prefix + (s.active ? "9-sending" : "9-receiving"));
+                snap(*v, prefix + (s.active ? "9-sending" : "9-receiving"));
                 q->m_sending = s;
                 q->m_receiving = r;
                 q->blockSignals(false);
@@ -2384,12 +2499,12 @@ private Q_SLOTS:
             QTRY_VERIFY(vb.m_session->fileTransfer()->clipboardSeq() != seq); // takes a moment to report it
             brake->released = 2;
             QTRY_VERIFY_WITH_TIMEOUT(vb.m_noticeRow.button->isVisible(), 30000);
-            snapshot(vb, prefix + "9-aside");
+            snap(vb, prefix + "9-aside");
             QVERIFY(clickBtn(vb, t("Put on clipboard")));
             QCOMPARE(cb.paths().size(), 2);
             QVERIFY(vb.m_noticeRow.box->isVisible() && !vb.m_noticeRow.button->isVisible());
             QTRY_VERIFY(va.m_session->fileTransfer()->notice() == FileTransfer::Notice::Sent || !va.m_noticeRow.box->isVisible());
-            snapshot(vb, prefix + "9-ready");
+            snap(vb, prefix + "9-ready");
             notices.clear();
             auto *q = vb.m_session->fileTransfer();
             q->m_slow = false;
@@ -2404,16 +2519,16 @@ private Q_SLOTS:
         va.m_keyboardCheck->click();
         Q_EMIT local->used();
         QCOMPARE(va.m_controlLabel->text(), t("You're in control: the other computer can't move anything."));
-        snapshot(va, prefix + "5-use-local");
+        snap(va, prefix + "5-use-local");
         QTRY_VERIFY(!va.m_session->localInputActive());
         QTRY_VERIFY(vb.m_session->peerAllowsMouse());
         // Retries until its channel is open
         QTRY_VERIFY((Q_EMIT camera->needed(true), vb.m_camRow->isVisible() && va.m_camRow->isVisible() && !vb.m_micRow->isVisible()));
         QTRY_VERIFY((Q_EMIT audio->micActive(true), vb.m_micRow->isVisible() && va.m_micRow->isVisible()));
-        snapshot(va, prefix + "5-use-camera");
+        snap(va, prefix + "5-use-camera");
         vb.m_session->switchControl(false);
         QTRY_VERIFY(vb.m_switchBtn->isVisible());
-        snapshot(vb, prefix + "5-lend");
+        snap(vb, prefix + "5-lend");
         vb.m_switchBtn->click();
         QTRY_VERIFY(vb.m_session->remoteControl() && !vb.m_switchBtn->isVisible());
         Q_EMIT camera->needed(false);
@@ -2423,7 +2538,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!a.net.link());
         QTRY_COMPARE(va.m_pages->currentIndex(), 0);
         QTRY_COMPARE(vb.m_pages->currentIndex(), 0);
-        snapshot(vb, prefix + "8-permission");
+        snap(vb, prefix + "8-permission");
         QVERIFY(clickBtn(vb, t("Ask again")));
         QVERIFY(!b.self.autoAccept(a.self.fingerprint(), Role::Lend));
         QVERIFY(!clickBtn(vb, t("Ask again")));
@@ -2438,11 +2553,11 @@ private Q_SLOTS:
         va.m_retryTimer.stop();
         va.m_progressTimer.stop();
         va.m_retryBar->setValue(13000);
-        snapshot(va, prefix + "7-reconnecting");
+        snap(va, prefix + "7-reconnecting");
         va.m_dropClock.invalidate();
         va.onClosed(Link::CloseReason::Dropped);
         QCOMPARE(va.m_kind, Window::Kind::Failed);
-        snapshot(va, prefix + "7b-error");
+        snap(va, prefix + "7b-error");
         QVERIFY(clickBtn(va, t("Back to start")));
         QCOMPARE(va.m_pages->currentIndex(), int(Window::Home));
     }

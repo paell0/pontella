@@ -240,8 +240,8 @@
         <translation>Dice qué puede hacer este equipo y termina.</translation>
     </message>
     <message>
-        <source>Application language, instead of the system&apos;s: es or en.</source>
-        <translation>Idioma de la aplicación, en vez del idioma del sistema: es o en.</translation>
+        <source>Application language, instead of the system&apos;s: en, es, pt_BR, zh_CN, zh_TW, ja, de, fr or ru.</source>
+        <translation>Idioma de la aplicación, en vez del idioma del sistema: en, es, pt_BR, zh_CN, zh_TW, ja, de, fr o ru.</translation>
     </message>
     <message>
         <source>encryption: </source>
@@ -996,16 +996,20 @@
         <translation>La pantalla de este equipo se ve en %1 del otro.</translation>
     </message>
     <message>
-        <source>The other computer&apos;s screen is shown here</source>
-        <translation>Aquí se ve la pantalla del otro equipo</translation>
+        <source>The other computer&apos;s screen is shown here, plus %1 extending it.</source>
+        <translation>Aquí se ve la pantalla del otro equipo y se amplía con %1 más.</translation>
     </message>
     <message>
-        <source>This computer&apos;s screen is shown on the other one</source>
-        <translation>La pantalla de este equipo se ve en el otro</translation>
+        <source>This computer&apos;s screen is shown on the other one, plus %1 extending it.</source>
+        <translation>La pantalla de este equipo se ve en el otro y se amplía con %1 más.</translation>
     </message>
     <message>
-        <source>, plus %1 extending it.</source>
-        <translation> y se amplía con %1 más.</translation>
+        <source>The other computer&apos;s screen is shown here.</source>
+        <translation>Aquí se ve la pantalla del otro equipo.</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s screen is shown on the other one.</source>
+        <translation>La pantalla de este equipo se ve en el otro.</translation>
     </message>
     <message>
         <source>Camera on</source>
