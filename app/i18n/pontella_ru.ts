@@ -481,7 +481,7 @@
     </message>
     <message>
         <source>How your desk will look</source>
-        <translation>Как будет устроен стол</translation>
+        <translation>Как будет выглядеть ваш стол</translation>
     </message>
     <message>
         <source>Preview</source>
@@ -513,7 +513,7 @@
     </message>
     <message>
         <source>Disconnect</source>
-        <translation>Отключить</translation>
+        <translation>Отключиться</translation>
     </message>
     <message>
         <source>Connected to</source>
@@ -649,11 +649,11 @@
     </message>
     <message>
         <source>Connect</source>
-        <translation>Подключить</translation>
+        <translation>Подключиться</translation>
     </message>
     <message>
         <source>Connect to “%1”</source>
-        <translation>Подключить «%1»</translation>
+        <translation>Подключиться к «%1»</translation>
     </message>
     <message>
         <source>This computer can&apos;t lend its monitors or use another one&apos;s yet.</source>
@@ -793,7 +793,7 @@
     </message>
     <message>
         <source>You work on %1 from here, with your keyboard and mouse. </source>
-        <translation>Вы работаете за %1 отсюда, со своей клавиатуры и мыши. </translation>
+        <translation>Вы работаете на %1 отсюда, со своей клавиатурой и мышью. </translation>
     </message>
     <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
@@ -809,7 +809,7 @@
     </message>
     <message>
         <source>Here you see and control the same screen %1 already has.</source>
-        <translation>Здесь вы видите и управляете тем же экраном, который уже есть у %1.</translation>
+        <translation>Здесь вы видите тот же экран, который уже есть у %1, и управляете им.</translation>
     </message>
     <message>
         <source>Its monitors show the same as this computer&apos;s screen.</source>
@@ -897,11 +897,11 @@
     </message>
     <message>
         <source>%1 has arrived, but something else was copied in the meantime.</source>
-        <translation>%1 получено, но за это время было скопировано что-то другое.</translation>
+        <translation>Получено: %1. Но за это время было скопировано что-то другое.</translation>
     </message>
     <message>
         <source>The transfer of %1 was cancelled.</source>
-        <translation>Передача %1 отменена.</translation>
+        <translation>Передача отменена: %1.</translation>
     </message>
     <message>
         <source>%1 doesn&apos;t fit on %2&apos;s disk.</source>
@@ -913,7 +913,7 @@
     </message>
     <message>
         <source>%2 couldn&apos;t save %1.</source>
-        <translation>%2 не удалось сохранить %1.</translation>
+        <translation>%2 не может сохранить %1.</translation>
     </message>
     <message>
         <source>Couldn&apos;t save %1.</source>
@@ -925,7 +925,7 @@
     </message>
     <message>
         <source>The transfer of %1 was interrupted.</source>
-        <translation>Передача %1 прервана.</translation>
+        <translation>Передача прервана: %1.</translation>
     </message>
     <message>
         <source>%1 isn&apos;t sharing the clipboard right now.</source>
@@ -933,7 +933,7 @@
     </message>
     <message>
         <source>There are more than a million files in %1: it can&apos;t be sent in one go.</source>
-        <translation>В %1 больше миллиона файлов: отправить всё за один раз нельзя.</translation>
+        <translation>%1 содержит больше миллиона файлов: отправить всё за один раз нельзя.</translation>
     </message>
     <message>
         <source>Ready to paste</source>
@@ -981,27 +981,27 @@
     </message>
     <message>
         <source>This computer lends %1.</source>
-        <translation>Этот компьютер предоставляет экраны (%1).</translation>
+        <translation>Этот компьютер предоставляет свои экраны. %1.</translation>
     </message>
     <message>
         <source>This computer uses %1 from the other one.</source>
-        <translation>Этот компьютер использует экраны другого (%1).</translation>
+        <translation>Этот компьютер использует экраны другого. %1.</translation>
     </message>
     <message>
         <source>The other computer&apos;s screen is shown here, on %1.</source>
-        <translation>Экран другого компьютера показан здесь (%1).</translation>
+        <translation>Экран другого компьютера показан здесь. %1.</translation>
     </message>
     <message>
         <source>This computer&apos;s screen is shown on %1 of the other one.</source>
-        <translation>Экран этого компьютера показан на другом (%1).</translation>
+        <translation>Экран этого компьютера показан на другом. %1.</translation>
     </message>
     <message>
         <source>The other computer&apos;s screen is shown here, plus %1 extending it.</source>
-        <translation>Экран другого компьютера показан здесь, плюс расширение (%1).</translation>
+        <translation>Экран другого компьютера показан здесь и расширен на дополнительные экраны. %1.</translation>
     </message>
     <message>
         <source>This computer&apos;s screen is shown on the other one, plus %1 extending it.</source>
-        <translation>Экран этого компьютера показан на другом, плюс расширение (%1).</translation>
+        <translation>Экран этого компьютера показан на другом и расширен на дополнительные экраны. %1.</translation>
     </message>
     <message>
         <source>The other computer&apos;s screen is shown here.</source>
@@ -1085,11 +1085,11 @@
     </message>
     <message>
         <source>The monitors stay lent even if you turn these off.</source>
-        <translation>Мониторы останутся предоставлены, даже если это отключить.</translation>
+        <translation>Мониторы по-прежнему будут предоставлены, даже если это отключить.</translation>
     </message>
     <message>
         <source>Your mouse and keyboard come first: when you use them, the other computer can&apos;t move anything until 3 seconds have passed.</source>
-        <translation>У вашей мыши и клавиатуры приоритет: пока вы ими пользуетесь, другой компьютер ничего не может сдвинуть в течение 3 секунд.</translation>
+        <translation>У вашей мыши и клавиатуры приоритет: когда вы ими пользуетесь, другой компьютер ничего не может сдвинуть, пока не пройдёт 3 секунды.</translation>
     </message>
     <message>
         <source>You keep the monitors even if you turn these off.</source>
@@ -1137,7 +1137,7 @@
     </message>
     <message>
         <source>The connection was not accepted on %1.</source>
-        <translation>На %1 не приняли подключение.</translation>
+        <translation>%1 не принял подключение.</translation>
     </message>
     <message>
         <source>%1 is already connected to another computer.</source>
@@ -1165,7 +1165,7 @@
     </message>
     <message>
         <source>No connection to %1. Check that Pontella is open and that the firewall allows it.</source>
-        <translation>Нет связи с %1. Проверьте, что Pontella открыто и брандмауэр разрешает подключение.</translation>
+        <translation>Нет связи: %1 недоступен. Проверьте, что приложение Pontella открыто, а брандмауэр разрешает подключение.</translation>
     </message>
     <message>
         <source>%1 can&apos;t do that part on its system yet.</source>
@@ -1173,7 +1173,7 @@
     </message>
     <message>
         <source>The connection to %1 failed: something unexpected was received.</source>
-        <translation>Сбой подключения к %1: получены неожиданные данные.</translation>
+        <translation>Сбой подключения: %1 прислал неожиданные данные.</translation>
     </message>
 </context>
 </TS>

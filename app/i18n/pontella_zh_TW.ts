@@ -1125,7 +1125,7 @@
     </message>
     <message>
         <source>The connection did not go ahead</source>
-        <translation>連線未能繼續</translation>
+        <translation>連線未完成</translation>
     </message>
     <message>
         <source>Try again</source>

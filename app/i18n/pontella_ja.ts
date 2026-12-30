@@ -469,7 +469,7 @@
     </message>
     <message>
         <source>Lend it mine</source>
-        <translation>自分のを貸し出す</translation>
+        <translation>自分のモニターを貸し出す</translation>
     </message>
     <message>
         <source>Display mode</source>
@@ -517,7 +517,7 @@
     </message>
     <message>
         <source>Connected to</source>
-        <translation>接続先</translation>
+        <translation>接続中</translation>
     </message>
     <message>
         <source>Mode and direction</source>
@@ -765,7 +765,7 @@
     </message>
     <message>
         <source>“%1” wants to lend you its monitors</source>
-        <translation>「%1」がモニターを貸し出そうとしています</translation>
+        <translation>「%1」があなたにモニターを貸し出そうとしています</translation>
     </message>
     <message>
         <source>Also this computer&apos;s keyboard, mouse, camera, sound and clipboard.</source>
@@ -1097,7 +1097,7 @@
     </message>
     <message>
         <source>Switch to “%1”</source>
-        <translation>「%1」に切り替え</translation>
+        <translation>「%1」に切替</translation>
     </message>
     <message>
         <source>The connection was lost</source>

@@ -206,7 +206,7 @@
     </message>
     <message>
         <source>This computer has no active screen to mirror. Try Extend.</source>
-        <translation>Este computador não tem nenhuma tela ativa para duplicar. Tente Estender.</translation>
+        <translation>Este computador não tem nenhuma tela ativa para duplicar. Tente “Estender”.</translation>
     </message>
     <message>
         <source>The screen being mirrored was disconnected.</source>
@@ -314,7 +314,7 @@
     <name>WinTarget</name>
     <message>
         <source>The virtual display driver is missing. Reinstall Pontella, or choose Mirror.</source>
-        <translation>O driver de tela virtual não está instalado. Reinstale o Pontella ou escolha Duplicar.</translation>
+        <translation>O driver de tela virtual não está instalado. Reinstale o Pontella ou escolha “Duplicar”.</translation>
     </message>
     <message>
         <source>Windows did not create the displays.</source>
@@ -353,7 +353,7 @@
     </message>
     <message>
         <source>You can now connect to “%1” from My computers.</source>
-        <translation>Agora você pode conectar a “%1” em Meus computadores.</translation>
+        <translation>Agora você pode se conectar a “%1” em “Meus computadores”.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -581,7 +581,7 @@
     </message>
     <message>
         <source>Put on clipboard</source>
-        <translation>Colocar para colar</translation>
+        <translation>Colocar na área de transferência</translation>
     </message>
     <message>
         <source>A new version is available: Pontella %1</source>
@@ -765,7 +765,7 @@
     </message>
     <message>
         <source>“%1” wants to lend you its monitors</source>
-        <translation>“%1” quer emprestar os monitores dele</translation>
+        <translation>“%1” quer emprestar os monitores dele para você</translation>
     </message>
     <message>
         <source>Also this computer&apos;s keyboard, mouse, camera, sound and clipboard.</source>
@@ -817,7 +817,7 @@
     </message>
     <message>
         <source>You only have one monitor: it shows the screen of %1 and there is none left to extend it.</source>
-        <translation>Você só tem um monitor: ele mostra a tela de %1 e não sobra nenhum para estender.</translation>
+        <translation>Você só tem um monitor: ele mostra a tela de %1 e não sobra nenhum para estendê-la.</translation>
     </message>
     <message>
         <source>Your main monitor shows the screen of %1 and the rest extend it.</source>
@@ -933,7 +933,7 @@
     </message>
     <message>
         <source>There are more than a million files in %1: it can&apos;t be sent in one go.</source>
-        <translation>Há mais de um milhão de arquivos em %1: não é possível enviar tudo de uma vez.</translation>
+        <translation>%1 contém mais de um milhão de arquivos: não é possível enviar tudo de uma vez.</translation>
     </message>
     <message>
         <source>Ready to paste</source>
@@ -1137,7 +1137,7 @@
     </message>
     <message>
         <source>The connection was not accepted on %1.</source>
-        <translation>A conexão não foi aceita em %1.</translation>
+        <translation>%1 não aceitou a conexão.</translation>
     </message>
     <message>
         <source>%1 is already connected to another computer.</source>

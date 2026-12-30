@@ -206,7 +206,7 @@
     </message>
     <message>
         <source>This computer has no active screen to mirror. Try Extend.</source>
-        <translation>Cet ordinateur n&apos;a aucun écran actif à dupliquer. Essayez Étendre.</translation>
+        <translation>Cet ordinateur n&apos;a aucun écran actif à dupliquer. Essayez «&#xa0;Étendre&#xa0;».</translation>
     </message>
     <message>
         <source>The screen being mirrored was disconnected.</source>
@@ -314,7 +314,7 @@
     <name>WinTarget</name>
     <message>
         <source>The virtual display driver is missing. Reinstall Pontella, or choose Mirror.</source>
-        <translation>Le pilote d&apos;écrans virtuels est absent. Réinstallez Pontella ou choisissez Dupliquer.</translation>
+        <translation>Le pilote d&apos;écrans virtuels est absent. Réinstallez Pontella ou choisissez «&#xa0;Dupliquer&#xa0;».</translation>
     </message>
     <message>
         <source>Windows did not create the displays.</source>
@@ -353,7 +353,7 @@
     </message>
     <message>
         <source>You can now connect to “%1” from My computers.</source>
-        <translation>Vous pouvez maintenant vous connecter à «&#xa0;%1&#xa0;» depuis Mes ordinateurs.</translation>
+        <translation>Vous pouvez maintenant vous connecter à «&#xa0;%1&#xa0;» depuis «&#xa0;Mes ordinateurs&#xa0;».</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -457,7 +457,7 @@
     </message>
     <message>
         <source>Connect to</source>
-        <translation>Connecter à</translation>
+        <translation>Se connecter à</translation>
     </message>
     <message>
         <source>Direction</source>
@@ -477,7 +477,7 @@
     </message>
     <message>
         <source>Connect now</source>
-        <translation>Connecter maintenant</translation>
+        <translation>Se connecter maintenant</translation>
     </message>
     <message>
         <source>How your desk will look</source>
@@ -513,7 +513,7 @@
     </message>
     <message>
         <source>Disconnect</source>
-        <translation>Déconnecter</translation>
+        <translation>Se déconnecter</translation>
     </message>
     <message>
         <source>Connected to</source>
@@ -601,7 +601,7 @@
     </message>
     <message>
         <source>Your system will ask for permission. Pontella will reopen on its own when it finishes.</source>
-        <translation>Votre système va demander votre autorisation. Pontella se rouvrira tout seul une fois terminé.</translation>
+        <translation>Votre système va demander votre autorisation. Pontella se rouvrira tout seul une fois l&apos;installation terminée.</translation>
     </message>
     <message>
         <source>It could not be downloaded. Check the internet connection.</source>
@@ -649,11 +649,11 @@
     </message>
     <message>
         <source>Connect</source>
-        <translation>Connecter</translation>
+        <translation>Se connecter</translation>
     </message>
     <message>
         <source>Connect to “%1”</source>
-        <translation>Connecter à «&#xa0;%1&#xa0;»</translation>
+        <translation>Se connecter à «&#xa0;%1&#xa0;»</translation>
     </message>
     <message>
         <source>This computer can&apos;t lend its monitors or use another one&apos;s yet.</source>
@@ -1065,7 +1065,7 @@
     </message>
     <message>
         <source>Nothing you copy now will be sent, not even when you turn it back on.</source>
-        <translation>Rien de ce que vous copiez maintenant ne sera envoyé, même en le réactivant.</translation>
+        <translation>Rien de ce que vous copiez maintenant ne sera envoyé, même si vous le réactivez ensuite.</translation>
     </message>
     <message>
         <source>Right now %1 isn&apos;t sharing the clipboard.</source>
@@ -1073,15 +1073,15 @@
     </message>
     <message>
         <source>Right now %1 won&apos;t let you use your mouse or keyboard there.</source>
-        <translation>En ce moment, %1 ne vous laisse utiliser ni la souris ni le clavier.</translation>
+        <translation>En ce moment, %1 ne vous laisse y utiliser ni votre souris ni votre clavier.</translation>
     </message>
     <message>
         <source>Right now %1 won&apos;t let you use your mouse there.</source>
-        <translation>En ce moment, %1 ne vous laisse pas utiliser la souris.</translation>
+        <translation>En ce moment, %1 ne vous laisse pas y utiliser votre souris.</translation>
     </message>
     <message>
         <source>Right now %1 won&apos;t let you use your keyboard there.</source>
-        <translation>En ce moment, %1 ne vous laisse pas utiliser le clavier.</translation>
+        <translation>En ce moment, %1 ne vous laisse pas y utiliser votre clavier.</translation>
     </message>
     <message>
         <source>The monitors stay lent even if you turn these off.</source>

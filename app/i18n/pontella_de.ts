@@ -81,7 +81,7 @@
     </message>
     <message>
         <source>Extra</source>
-        <translation>Zusatz</translation>
+        <translation>Extra</translation>
     </message>
     <message>
         <source>Shown on your monitors</source>
@@ -206,7 +206,7 @@
     </message>
     <message>
         <source>This computer has no active screen to mirror. Try Extend.</source>
-        <translation>Dieser Computer hat keinen aktiven Bildschirm zum Spiegeln. Versuche Erweitern.</translation>
+        <translation>Dieser Computer hat keinen aktiven Bildschirm zum Spiegeln. Versuche es mit „Erweitern“.</translation>
     </message>
     <message>
         <source>The screen being mirrored was disconnected.</source>
@@ -314,7 +314,7 @@
     <name>WinTarget</name>
     <message>
         <source>The virtual display driver is missing. Reinstall Pontella, or choose Mirror.</source>
-        <translation>Der Treiber für virtuelle Bildschirme fehlt. Installiere Pontella neu oder wähle Spiegeln.</translation>
+        <translation>Der Treiber für virtuelle Bildschirme fehlt. Installiere Pontella neu oder wähle „Spiegeln“.</translation>
     </message>
     <message>
         <source>Windows did not create the displays.</source>
@@ -353,7 +353,7 @@
     </message>
     <message>
         <source>You can now connect to “%1” from My computers.</source>
-        <translation>Du kannst dich jetzt unter Meine Computer mit „%1“ verbinden.</translation>
+        <translation>Du kannst dich jetzt unter „Meine Computer“ mit „%1“ verbinden.</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -533,11 +533,11 @@
     </message>
     <message>
         <source>Left Ctrl</source>
-        <translation>Linke Strg</translation>
+        <translation>Strg links</translation>
     </message>
     <message>
         <source>Right Ctrl</source>
-        <translation>Rechte Strg</translation>
+        <translation>Strg rechts</translation>
     </message>
     <message>
         <source>Mouse</source>
@@ -553,7 +553,7 @@
     </message>
     <message>
         <source>Not seen now</source>
-        <translation>Gerade nicht sichtbar</translation>
+        <translation>Nicht gefunden</translation>
     </message>
     <message>
         <source>Forget</source>
@@ -729,7 +729,7 @@
     </message>
     <message>
         <source>Is this same number on the screen of “%1”? Accept on both only if it is identical.</source>
-        <translation>Steht dieselbe Zahl auf dem Bildschirm von „%1“? Bestätige auf beiden nur, wenn sie identisch ist.</translation>
+        <translation>Steht dieselbe Zahl auf dem Bildschirm von „%1“? Bestätige nur dann auf beiden, wenn sie identisch ist.</translation>
     </message>
     <message>
         <source>Yes, it matches</source>
@@ -753,7 +753,7 @@
     </message>
     <message>
         <source>It will be controlled with this computer&apos;s keyboard and mouse. This computer also lends it the camera, sound and clipboard.</source>
-        <translation>Er wird mit Tastatur und Maus dieses Computers gesteuert. Dieser Computer verleiht ihm auch Kamera, Ton und Zwischenablage.</translation>
+        <translation>Er wird mit Tastatur und Maus dieses Computers gesteuert. Dieser Computer leiht ihm auch Kamera, Ton und Zwischenablage.</translation>
     </message>
     <message>
         <source>It will see the same as you on this screen and control it with its keyboard and mouse. Its camera, its sound and the clipboard are shared too.</source>
@@ -765,7 +765,7 @@
     </message>
     <message>
         <source>“%1” wants to lend you its monitors</source>
-        <translation>„%1“ möchte dir seine Monitore verleihen</translation>
+        <translation>„%1“ möchte dir seine Monitore leihen</translation>
     </message>
     <message>
         <source>Also this computer&apos;s keyboard, mouse, camera, sound and clipboard.</source>
@@ -857,11 +857,11 @@
     </message>
     <message>
         <source>Receiving %1</source>
-        <translation>Empfange %1</translation>
+        <translation>Wird empfangen: %1</translation>
     </message>
     <message>
         <source>Sending %1</source>
-        <translation>Sende %1</translation>
+        <translation>Wird gesendet: %1</translation>
     </message>
     <message>
         <source>Send %1?</source>
@@ -869,7 +869,7 @@
     </message>
     <message>
         <source>Looking at what you copied…</source>
-        <translation>Prüfe das Kopierte…</translation>
+        <translation>Das Kopierte wird geprüft…</translation>
     </message>
     <message>
         <source>Size: %1. Anything over 100 MB is only sent when you say so.</source>
@@ -901,7 +901,7 @@
     </message>
     <message>
         <source>The transfer of %1 was cancelled.</source>
-        <translation>Die Übertragung von %1 wurde abgebrochen.</translation>
+        <translation>Übertragung abgebrochen: %1.</translation>
     </message>
     <message>
         <source>%1 doesn&apos;t fit on %2&apos;s disk.</source>
@@ -925,7 +925,7 @@
     </message>
     <message>
         <source>The transfer of %1 was interrupted.</source>
-        <translation>Die Übertragung von %1 wurde unterbrochen.</translation>
+        <translation>Übertragung unterbrochen: %1.</translation>
     </message>
     <message>
         <source>%1 isn&apos;t sharing the clipboard right now.</source>
@@ -933,7 +933,7 @@
     </message>
     <message>
         <source>There are more than a million files in %1: it can&apos;t be sent in one go.</source>
-        <translation>In %1 sind mehr als eine Million Dateien: Das kann nicht auf einmal gesendet werden.</translation>
+        <translation>%1 enthält mehr als eine Million Dateien: Das kann nicht auf einmal gesendet werden.</translation>
     </message>
     <message>
         <source>Ready to paste</source>
@@ -973,11 +973,11 @@
     </message>
     <message>
         <source>1 extra</source>
-        <translation>1 Zusatz</translation>
+        <translation>1 Extra</translation>
     </message>
     <message>
         <source>%1 extras</source>
-        <translation>%1 Zusatz</translation>
+        <translation>%1 Extra</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>
@@ -1029,11 +1029,11 @@
     </message>
     <message>
         <source>Press Left Ctrl and Right Ctrl together to switch computers.</source>
-        <translation>Drücke Linke Strg und Rechte Strg gleichzeitig, um den Computer zu wechseln.</translation>
+        <translation>Drücke Strg links und Strg rechts gleichzeitig, um den Computer zu wechseln.</translation>
     </message>
     <message>
         <source>To come back, press Left Ctrl and Right Ctrl together.</source>
-        <translation>Drücke zum Zurückwechseln Linke Strg und Rechte Strg gleichzeitig.</translation>
+        <translation>Drücke zum Zurückwechseln Strg links und Strg rechts gleichzeitig.</translation>
     </message>
     <message>
         <source>Your keyboard and mouse are controlling %1.</source>
@@ -1137,7 +1137,7 @@
     </message>
     <message>
         <source>The connection was not accepted on %1.</source>
-        <translation>Die Verbindung wurde auf %1 nicht angenommen.</translation>
+        <translation>%1 hat die Verbindung nicht angenommen.</translation>
     </message>
     <message>
         <source>%1 is already connected to another computer.</source>
@@ -1165,7 +1165,7 @@
     </message>
     <message>
         <source>No connection to %1. Check that Pontella is open and that the firewall allows it.</source>
-        <translation>Keine Verbindung zu %1. Prüfe, ob Pontella geöffnet ist und die Firewall es zulässt.</translation>
+        <translation>Keine Verbindung: %1 ist nicht erreichbar. Prüfe, ob Pontella geöffnet ist und die Firewall es zulässt.</translation>
     </message>
     <message>
         <source>%1 can&apos;t do that part on its system yet.</source>
@@ -1173,7 +1173,7 @@
     </message>
     <message>
         <source>The connection to %1 failed: something unexpected was received.</source>
-        <translation>Die Verbindung zu %1 ist fehlgeschlagen: Es wurde etwas Unerwartetes empfangen.</translation>
+        <translation>Die Verbindung ist fehlgeschlagen: %1 hat etwas Unerwartetes gesendet.</translation>
     </message>
 </context>
 </TS>
