@@ -12,6 +12,7 @@ class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QMenu;
 class QProgressBar;
 class QPushButton;
 class QRadioButton;
@@ -24,6 +25,9 @@ class Window : public QWidget
 public:
     struct StatusRow { QWidget *box; QLabel *text, *detail; QProgressBar *bar; QPushButton *button; };
     Window(Identity *self, Network *net, const Session::Parts &parts, Updater *updater = nullptr);
+
+Q_SIGNALS:
+    void languageChosen(); // already saved; whoever owns the window has to build it again
 
 protected:
     void resizeEvent(QResizeEvent *) override;
@@ -80,6 +84,7 @@ private:
     QPushButton *m_pairBtn;
     Updater *m_updater;
     QAction *m_checkNow = nullptr, *m_autoCheck = nullptr;
+    QMenu *m_languages;
     QTimer m_bannerTimer;
     QByteArray m_selected;
     QLabel *m_setupPeer, *m_lastUsed, *m_explain;

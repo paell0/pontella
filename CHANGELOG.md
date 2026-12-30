@@ -8,10 +8,11 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 - A Help menu, where you can check for updates whenever you want, report a problem and see which version you have.
 - Seven more interface languages: Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian (also in the Windows installer and Linux desktop entry).
+- A Settings menu, where you can choose the language instead of using your system's.
 
 ### Changed
 
-- Pontella also checks for a new version when a session ends, not just when it opens and once a day. The switch to turn the automatic checks off is now in the Help menu.
+- Pontella also checks for a new version when a session ends, not just when it opens and once a day. The switch to turn the automatic checks off is now in the Settings menu.
 
 ### Fixed
 

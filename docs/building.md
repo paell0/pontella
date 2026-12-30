@@ -101,7 +101,7 @@ By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `
 
 Source strings are in English. Translations live in [`app/i18n/`](../app/i18n) (`pontella_<lang>.ts`), which you can edit with Qt Linguist. After changing any text, run `i18n/update.sh` (needs the Qt tools, `qt6-tools` on Arch). The compiled `.qm` files are kept in the repository so that building needs nothing else.
 
-Pontella uses the first language in your system's list that it knows, or English if it knows none. `pontella --lang <code>` forces one (`en`, `es`, `pt_BR`, `zh_CN`, `zh_TW`, `ja`, `de`, `fr` or `ru`).
+Pontella uses the first language in your system's list that it knows, or English if it knows none. You can choose another in Settings → Language, and `pontella --lang <code>` forces one (`en`, `es`, `pt_BR`, `zh_CN`, `zh_TW`, `ja`, `de`, `fr` or `ru`).
 
 ## Code map
 

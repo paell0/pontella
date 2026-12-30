@@ -90,7 +90,7 @@ Eliges uno cada vez que conectas.
 
 </div>
 
-La aplicación sigue el tema claro u oscuro del sistema y está disponible en español, inglés, portugués de Brasil, chino simplificado, chino tradicional (Taiwán), japonés, alemán, francés y ruso.
+La aplicación sigue el tema claro u oscuro del sistema y está disponible en español, inglés, portugués de Brasil, chino simplificado, chino tradicional (Taiwán), japonés, alemán, francés y ruso. Usa el idioma del sistema, y puedes elegir otro en Ajustes.
 
 ## Qué funciona en cada sistema
 

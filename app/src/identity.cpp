@@ -104,6 +104,7 @@ bool Identity::prepare(QString *error)
         const auto o = QJsonDocument::fromJson(s.readAll()).object();
         m_camera = o["camara"].toString();
         m_checkUpdates = o["actualizar"].toBool(true);
+        m_language = o["idioma"].toString();
     }
     QFile l(m_dir + "/equipos.json");
     if (l.open(QIODevice::ReadOnly)) {
@@ -120,7 +121,7 @@ bool Identity::prepare(QString *error)
 
 void Identity::saveSettings() const
 {
-    if (!writeFile("ajustes.json", QJsonDocument(QJsonObject{{"camara", m_camera}, {"actualizar", m_checkUpdates}}).toJson())) qWarning("could not save settings");
+    if (!writeFile("ajustes.json", QJsonDocument(QJsonObject{{"camara", m_camera}, {"actualizar", m_checkUpdates}, {"idioma", m_language}}).toJson())) qWarning("could not save settings");
 }
 
 const Peer *Identity::peer(const QByteArray &fingerprint) const

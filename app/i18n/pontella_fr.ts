@@ -368,10 +368,6 @@
         <translation>Recherche de mises à jour…</translation>
     </message>
     <message>
-        <source>Check &amp;automatically</source>
-        <translation>Rechercher &amp;automatiquement</translation>
-    </message>
-    <message>
         <source>Could not check for updates. Check the internet connection.</source>
         <translation>Impossible de rechercher des mises à jour. Vérifiez la connexion Internet.</translation>
     </message>
@@ -562,6 +558,22 @@
     <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>&amp;Settings</source>
+        <translation>&amp;Paramètres</translation>
+    </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation>&amp;Langue</translation>
+    </message>
+    <message>
+        <source>Automatic (system language)</source>
+        <translation>Automatique (langue du système)</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates automatically</source>
+        <translation>Rechercher les &amp;mises à jour automatiquement</translation>
     </message>
     <message>
         <source>Clipboard</source>

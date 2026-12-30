@@ -35,6 +35,8 @@ public:
     void selectCamera(const QString &id) { m_camera = id; saveSettings(); }
     bool checkUpdates() const { return m_checkUpdates; }
     void setCheckUpdates(bool on) { m_checkUpdates = on; saveSettings(); }
+    QString language() const { return m_language; } // empty: the system's
+    void setLanguage(const QString &code) { m_language = code; saveSettings(); }
     QString name() const { return m_name; }
     bool autoAccept(const QByteArray &fingerprint, Role r) const { const auto *p = peer(fingerprint); return p && p->autoAccept[int(r)]; }
     static QString system();
@@ -54,6 +56,7 @@ private:
     void saveSettings() const;
     QString m_dir, m_name, m_camera;
     bool m_checkUpdates = true;
+    QString m_language;
     QSslCertificate m_cert;
     QSslKey m_key;
     QByteArray m_fingerprint;

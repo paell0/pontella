@@ -11,6 +11,8 @@
 #include <QTextStream>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
+#include <memory>
 
 struct Strings { Q_DECLARE_TR_FUNCTIONS(Strings) };
 
@@ -52,6 +54,7 @@ static int runPontella(QApplication &a)
     }
     QString error;
     if (!self.prepare(&error)) { QMessageBox::critical(nullptr, "Pontella", error); return 1; }
+    if (lang.isEmpty() && !self.language().isEmpty()) Language::apply(self.language());
     Network net(&self);
     if (!net.listen(p.value(portOpt).toUShort())) {
         QMessageBox::critical(nullptr, "Pontella", Strings::tr("Pontella is already open, or another program is using port %1.").arg(p.value(portOpt)));
@@ -74,9 +77,17 @@ static int runPontella(QApplication &a)
     }
     if (parts.hidden) parts.capture = [] { return std::make_unique<NullCapture>(); };
     Updater updater(parts.hidden ? QString() : Updater::installedPackage());
-    Window w(&self, &net, parts, &updater);
+    // Changing the language replaces the window: its texts are set when it is built
+    std::unique_ptr<Window> w;
+    std::function<void()> open = [&] {
+        auto next = std::make_unique<Window>(&self, &net, parts, &updater);
+        QObject::connect(next.get(), &Window::languageChosen, &a, [&] { Language::apply(self.language()); open(); }, Qt::QueuedConnection);
+        if (w) next->restoreGeometry(w->saveGeometry());
+        next->show();
+        w = std::move(next);
+    };
+    open();
     updater.setEnabled(self.checkUpdates());
-    w.show();
     return a.exec();
 }
 

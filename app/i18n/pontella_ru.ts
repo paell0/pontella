@@ -368,10 +368,6 @@
         <translation>Проверка обновлений…</translation>
     </message>
     <message>
-        <source>Check &amp;automatically</source>
-        <translation>Проверять &amp;автоматически</translation>
-    </message>
-    <message>
         <source>Could not check for updates. Check the internet connection.</source>
         <translation>Не удалось проверить обновления. Проверьте подключение к интернету.</translation>
     </message>
@@ -562,6 +558,22 @@
     <message>
         <source>Cancel</source>
         <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>&amp;Settings</source>
+        <translation>&amp;Настройки</translation>
+    </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation>&amp;Язык</translation>
+    </message>
+    <message>
+        <source>Automatic (system language)</source>
+        <translation>Автоматически (язык системы)</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates automatically</source>
+        <translation>Автоматически проверять &amp;обновления</translation>
     </message>
     <message>
         <source>Clipboard</source>

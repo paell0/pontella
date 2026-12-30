@@ -368,10 +368,6 @@
         <translation>Suche nach Updates…</translation>
     </message>
     <message>
-        <source>Check &amp;automatically</source>
-        <translation>&amp;Automatisch suchen</translation>
-    </message>
-    <message>
         <source>Could not check for updates. Check the internet connection.</source>
         <translation>Nach Updates konnte nicht gesucht werden. Prüfe die Internetverbindung.</translation>
     </message>
@@ -562,6 +558,22 @@
     <message>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>&amp;Settings</source>
+        <translation>&amp;Einstellungen</translation>
+    </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation>&amp;Sprache</translation>
+    </message>
+    <message>
+        <source>Automatic (system language)</source>
+        <translation>Automatisch (Systemsprache)</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates automatically</source>
+        <translation>Automatisch nach &amp;Updates suchen</translation>
     </message>
     <message>
         <source>Clipboard</source>

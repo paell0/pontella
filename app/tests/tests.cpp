@@ -35,6 +35,7 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QProgressBar>
+#include <QMenu>
 #include <QScopeGuard>
 #include <QScrollArea>
 #include <QUrl>
@@ -2061,6 +2062,8 @@ private:
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
             QTest::qWait(30);
+            // On a busy machine the scroll bar can take longer to make room
+            (void)QTest::qWaitFor([&] { for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width()) return false; return true; }, 2000);
             for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible()) QVERIFY2(r->widget()->width() <= r->viewport()->width(), qPrintable(QString("%1 at %2: %3 in %4").arg(name).arg(t.width()).arg(r->widget()->width()).arg(r->viewport()->width())));
             for (auto *w : v.findChildren<QWidget *>()) if (w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w))) {
                 QVERIFY2(w->parentWidget()->rect().contains(w->geometry()), qPrintable(QString("%1 at %2: overflows \"%3\"").arg(name).arg(t.width()).arg(w->accessibleName())));
@@ -2113,6 +2116,40 @@ private Q_SLOTS:
             QVERIFY2(t.load(QStringLiteral(":/i18n/pontella_%1.qm").arg(QLatin1String(code))), code);
             QVERIFY2(!t.translate("Window", "Connect").isEmpty(), code);
         }
+    }
+    void languageMenu()
+    {
+        const QLocale prevLocale;
+        const auto restore = qScopeGuard([prevLocale] { delete qApp->findChild<QTranslator *>(); QLocale::setDefault(prevLocale); });
+        PeerSide a;
+        Window v(&a.self, &a.net, {});
+        QSignalSpy chosen(&v, &Window::languageChosen);
+        const auto l = v.m_languages->actions();
+        QCOMPARE(l.size(), qsizetype(std::size(Language::All)) + 3); // plus automatic, the separator and English
+        QVERIFY(l[0]->isChecked());
+        for (const auto &n : Language::Names) {
+            const auto it = std::find_if(l.begin(), l.end(), [&](QAction *x) { return x->text() == QString::fromUtf8(n.name); });
+            QVERIFY(it != l.end());
+            (*it)->trigger();
+            QVERIFY((*it)->isChecked() && !l[0]->isChecked());
+            QCOMPARE(a.self.language(), QString(n.code));
+            QString error;
+            Identity reopened(a.self.dir());
+            QVERIFY(reopened.prepare(&error));
+            QCOMPARE(reopened.language(), QString(n.code));
+            Language::apply(a.self.language());
+            QCOMPARE(Window::tr("Connect") == QString("Connect"), QString(n.code) == "en");
+            QCOMPARE(qApp->findChildren<QTranslator *>().size(), QString(n.code) == "en" ? 0 : 1);
+        }
+        QCOMPARE(chosen.size(), int(std::size(Language::Names)));
+        l.last()->trigger();
+        QCOMPARE(chosen.size(), int(std::size(Language::Names))); // already chosen
+        l[0]->trigger();
+        QVERIFY(a.self.language().isEmpty() && chosen.size() == int(std::size(Language::Names)) + 1);
+        v.m_pages->setCurrentIndex(Window::Message);
+        QVERIFY(!v.m_languages->isEnabled());
+        v.m_pages->setCurrentIndex(Window::Home);
+        QVERIFY(v.m_languages->isEnabled());
     }
     void translations()
     {

@@ -90,7 +90,7 @@ You choose one each time you connect.
 
 </div>
 
-The app follows your system's light or dark theme, and is available in English, Spanish, Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian.
+The app follows your system's light or dark theme, and is available in English, Spanish, Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian. It uses your system's language, and you can choose another in Settings.
 
 ## What works where
 

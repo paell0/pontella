@@ -1,6 +1,8 @@
 #include "window.h"
 #include "desk.h"
+#include "language.h"
 #include <QAction>
+#include <QActionGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDesktopServices>
@@ -524,6 +526,21 @@ void Window::buildMenu()
     auto *bar = new QMenuBar(this);
     bar->setFont(makeFont(font(), 13, false));
     layout()->setMenuBar(bar);
+    auto *settings = bar->addMenu(tr("&Settings"));
+    settings->setFont(bar->font());
+    m_languages = settings->addMenu(tr("&Language"));
+    m_languages->setFont(bar->font());
+    auto *group = new QActionGroup(this);
+    const auto addLanguage = [&](const QString &name, const QString &code) {
+        auto *l = group->addAction(m_languages->addAction(name));
+        l->setCheckable(true);
+        l->setChecked(m_self->language() == code);
+        connect(l, &QAction::triggered, this, [this, code] { if (m_self->language() != code) { m_self->setLanguage(code); Q_EMIT languageChosen(); } });
+    };
+    addLanguage(tr("Automatic (system language)"), {});
+    m_languages->addSeparator();
+    for (const auto &l : Language::Names) addLanguage(QString::fromUtf8(l.name), QString::fromLatin1(l.code));
+    connect(m_pages, &QStackedWidget::currentChanged, this, &Window::refreshMenu);
     auto *help = bar->addMenu(tr("&Help"));
     help->setFont(bar->font());
     if (m_updater && m_updater->available()) {
@@ -531,7 +548,7 @@ void Window::buildMenu()
             showHome(tr("Checking for updates…"));
             m_updater->checkNow();
         });
-        m_autoCheck = help->addAction(tr("Check &automatically"));
+        m_autoCheck = settings->addAction(tr("Check for &updates automatically"));
         m_autoCheck->setCheckable(true);
         m_autoCheck->setChecked(m_self->checkUpdates());
         help->addSeparator();
@@ -543,7 +560,6 @@ void Window::buildMenu()
             m_bannerTimer.start();
         });
         connect(m_updater, &Updater::changed, this, &Window::refreshMenu);
-        connect(m_pages, &QStackedWidget::currentChanged, this, &Window::refreshMenu);
         m_bannerTimer.setSingleShot(true);
         m_bannerTimer.setInterval(8000);
         connect(&m_bannerTimer, &QTimer::timeout, m_pages, [this] { m_banner->hide(); });
@@ -563,6 +579,7 @@ void Window::buildMenu()
 // Never during a session or while pairing: it would leave that screen
 void Window::refreshMenu()
 {
+    m_languages->setEnabled(m_pages->currentIndex() == Home);
     if (m_checkNow) m_checkNow->setEnabled(m_pages->currentIndex() == Home && m_updater->state() != Updater::State::Downloading && m_updater->state() != Updater::State::Installing);
 }
 
@@ -596,7 +613,7 @@ void Window::buildHome()
         h->bodyLayout->addWidget(t);
         connect(m_updateRow.button, &QPushButton::clicked, this, [this] { if (m_updater->state() == Updater::State::Downloading) m_updater->cancel(); else if (!m_net->link()) m_updater->install(); });
         connect(m_updater, &Updater::changed, this, &Window::refreshUpdate);
-        connect(m_net, &Network::opened, m_updater, &Updater::cancel); // never during a session
+        connect(m_net, &Network::opened, m_updater, &Updater::cancel, Qt::UniqueConnection); // never during a session
         refreshUpdate();
     }
     const auto addSection = [h](QWidget *&box, const QString &t, QLabel *&count, QVBoxLayout *&list) {

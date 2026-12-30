@@ -368,10 +368,6 @@
         <translation>更新を確認しています…</translation>
     </message>
     <message>
-        <source>Check &amp;automatically</source>
-        <translation>自動的に確認(&amp;A)</translation>
-    </message>
-    <message>
         <source>Could not check for updates. Check the internet connection.</source>
         <translation>更新を確認できませんでした。インターネット接続を確認してください。</translation>
     </message>
@@ -562,6 +558,22 @@
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>&amp;Settings</source>
+        <translation>設定(&amp;S)</translation>
+    </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation>言語(&amp;L)</translation>
+    </message>
+    <message>
+        <source>Automatic (system language)</source>
+        <translation>自動（システムの言語）</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates automatically</source>
+        <translation>更新を自動的に確認(&amp;U)</translation>
     </message>
     <message>
         <source>Clipboard</source>

@@ -368,10 +368,6 @@
         <translation>正在檢查更新…</translation>
     </message>
     <message>
-        <source>Check &amp;automatically</source>
-        <translation>自動檢查(&amp;A)</translation>
-    </message>
-    <message>
         <source>Could not check for updates. Check the internet connection.</source>
         <translation>無法檢查更新。請檢查網際網路連線。</translation>
     </message>
@@ -562,6 +558,22 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>&amp;Settings</source>
+        <translation>設定(&amp;S)</translation>
+    </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation>語言(&amp;L)</translation>
+    </message>
+    <message>
+        <source>Automatic (system language)</source>
+        <translation>自動（依系統設定）</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates automatically</source>
+        <translation>自動檢查更新(&amp;U)</translation>
     </message>
     <message>
         <source>Clipboard</source>
