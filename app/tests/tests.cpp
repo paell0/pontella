@@ -2098,6 +2098,43 @@ private Q_SLOTS:
         QCOMPARE(n, 1);
         QCOMPARE(f.move(0, 500, &n).y(), 49.);
     }
+    void hyprlandLayout()
+    {
+        // Extending: new displays start right of the local desktop, keeping their relative offsets
+        const QList<Monitor> peers{Monitor{0, 0, 1280, 720}, Monitor{1280, -200, 1920, 1080}};
+        const QList<QRect> local{QRect(0, 0, 1600, 1000)};
+        const auto placed = Layouts::extendPositions(peers, local);
+        QCOMPARE(placed, (QList<QPoint>{{1600, 200}, {2880, 0}}));
+        const QRect virtualRect(placed[0], QSize(1280, 720));
+        QCOMPARE(virtualRect.left(), local[0].right() + 1);
+        QVERIFY(!virtualRect.intersects(local[0])); // zero overlap, touching edges
+        // The whole bounding box of local monitors counts, including negative coordinates
+        const QList<QRect> desktop{QRect(-1600, 100, 1000, 800), QRect(0, 50, 1600, 1000)};
+        QCOMPARE(Layouts::extendPositions({Monitor{500, 200, 640, 480}}, desktop), (QList<QPoint>{{1600, 50}}));
+        QVERIFY(Layouts::extendPositions({Monitor{0, 0, 640, 480, "eDP-2"}}, desktop).isEmpty());
+        // Mirror/Mixed: the first monitor already exists and is not placed again; unnamed ones go beside it
+        const Monitor mirror{0, 0, 1600, 1000, "eDP-2"};
+        const Monitor extra{1600, 0, 1280, 720};
+        QCOMPARE(Layouts::placeBeside({mirror, extra}, QRect(0, 0, 1600, 1000), {QRect(0, 0, 1600, 1000)}), (QList<QPoint>{{1600, 0}}));
+        QCOMPARE(Layouts::placeBeside({mirror, extra}, QRect(0, 0, 1600, 1000), {QRect(0, 0, 1600, 1000), QRect(1600, 0, 800, 600)}), (QList<QPoint>{{2400, 0}}));
+        // PointerFence keeps the pointer inside the mirrored rectangles, including an offset one
+        PointerFence f;
+        int n = -1;
+        f.setBounds({QRectF(1600, 0, 1600, 1000)});
+        QVERIFY(f.active());
+        QCOMPARE(f.move(-4000, -4000, &n), QPointF(1600, 0));
+        QCOMPARE(n, 0);
+        QCOMPARE(f.move(9000, 9000, &n), QPointF(3199, 999));
+        f.setBounds({QRectF(0, 0, 1600, 1000), QRectF(1600, 0, 1280, 720)});
+        QCOMPARE(f.move(-4000, 0, &n), QPointF(0, 500));
+        QCOMPARE(n, 0);
+        QCOMPARE(f.move(1600, 0, &n), QPointF(1600, 500));
+        QCOMPARE(n, 1);
+        QCOMPARE(f.move(5000, 5000, &n), QPointF(2879, 719));
+        QCOMPARE(n, 1);
+        f.setBounds({});
+        QVERIFY(!f.active());
+    }
     void modes_data()
     {
         QTest::addColumn<int>("mode");

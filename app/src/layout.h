@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
+#include <climits>
 
 // Where the user placed each display, for each set of peer monitors
 class Layouts
@@ -34,6 +35,22 @@ public:
             for (const auto &q : local) overlaps = overlaps || q.intersects(r);
         }
         if (overlaps) for (auto &q : p) q += QPoint(bounds.right() + 1 - added.left(), to.top() - added.top()); // that spot is already taken
+        return p;
+    }
+    // Where unnamed displays go when extending: to the right of the local monitors, keeping their relative placement
+    static QList<QPoint> extendPositions(const QList<Monitor> &l, const QList<QRect> &local)
+    {
+        QPoint minPeer(INT_MAX, INT_MAX);
+        for (const auto &m : l) if (m.name.isEmpty()) {
+            minPeer.setX(std::min(minPeer.x(), m.x));
+            minPeer.setY(std::min(minPeer.y(), m.y));
+        }
+        if (minPeer.x() == INT_MAX) return {};
+        QRect bounds;
+        for (const auto &r : local) if (!r.isEmpty()) bounds |= r;
+        const QPoint origin = bounds.isEmpty() ? QPoint(0, 0) : QPoint(bounds.right() + 1, bounds.top());
+        QList<QPoint> p;
+        for (const auto &m : l) if (m.name.isEmpty()) p << origin + QPoint(m.x - minPeer.x(), m.y - minPeer.y());
         return p;
     }
 private:
