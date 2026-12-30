@@ -131,6 +131,73 @@
     </message>
 </context>
 <context>
+    <name>HyprTarget</name>
+    <message>
+        <source>No displays were requested.</source>
+        <translation>ディスプレイが要求されていません。</translation>
+    </message>
+    <message>
+        <source>Hyprland&apos;s monitors could not be listed.</source>
+        <translation>Hyprland のモニターを列挙できませんでした。</translation>
+    </message>
+    <message>
+        <source>Invalid display size.</source>
+        <translation>ディスプレイのサイズが無効です。</translation>
+    </message>
+    <message>
+        <source>Display %1 was not found.</source>
+        <translation>ディスプレイ %1 が見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>The displays sent by the other computer were not found.</source>
+        <translation>相手のコンピューターから送信されたディスプレイが見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>Hyprland could not start the display backend.</source>
+        <translation>Hyprland がディスプレイのバックエンドを開始できませんでした。</translation>
+    </message>
+    <message>
+        <source>Hyprland still has display %1 after cleanup.</source>
+        <translation>クリーンアップ後も Hyprland にディスプレイ %1 が残っています。</translation>
+    </message>
+    <message>
+        <source>Hyprland could not create display %1: %2</source>
+        <translation>Hyprland がディスプレイ %1 を作成できませんでした：%2</translation>
+    </message>
+    <message>
+        <source>no response</source>
+        <translation>応答なし</translation>
+    </message>
+    <message>
+        <source>Hyprland did not create display %1: output create did not take effect.</source>
+        <translation>Hyprland がディスプレイ %1 を作成しませんでした：出力の作成が反映されていません。</translation>
+    </message>
+    <message>
+        <source>Hyprland did not move display %1: %2</source>
+        <translation>Hyprland がディスプレイ %1 を移動できませんでした：%2</translation>
+    </message>
+    <message>
+        <source>Hyprland did not configure display %1: %2</source>
+        <translation>Hyprland がディスプレイ %1 を設定できませんでした：%2</translation>
+    </message>
+    <message>
+        <source>Hyprland did not apply the display layout.</source>
+        <translation>Hyprland がディスプレイ配置を適用しませんでした。</translation>
+    </message>
+    <message>
+        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
+        <translation>Hyprland がディスプレイ %1 を %2x%3 のままにしました：eval hl.monitor が反映されていません。</translation>
+    </message>
+    <message>
+        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
+        <translation>Hyprland がディスプレイ %1 を無効のままにしました：eval hl.monitor が反映されていません。</translation>
+    </message>
+    <message>
+        <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
+        <translation>Hyprland がディスプレイ %1 を要求された %4x%5 ではなく %2x%3 に設定しました。</translation>
+    </message>
+</context>
+<context>
     <name>Identity</name>
     <message>
         <source>Unnamed computer</source>
@@ -293,6 +360,86 @@
     <message>
         <source>no, the service is missing; mirror only</source>
         <translation>いいえ（サービスがありません。複製のみ）</translation>
+    </message>
+    <message>
+        <source>fix: </source>
+        <translation>修正方法：</translation>
+    </message>
+    <message>
+        <source>hyprland session: </source>
+        <translation>Hyprland セッション：</translation>
+    </message>
+    <message>
+        <source>start Pontella from inside the Hyprland session</source>
+        <translation>Hyprland セッション内から Pontella を起動してください</translation>
+    </message>
+    <message>
+        <source>hyprland socket: </source>
+        <translation>Hyprland ソケット：</translation>
+    </message>
+    <message>
+        <source>HYPRLAND_INSTANCE_SIGNATURE is not set</source>
+        <translation>HYPRLAND_INSTANCE_SIGNATURE が設定されていません</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation>見つかりません</translation>
+    </message>
+    <message>
+        <source>start Hyprland or set HYPRLAND_INSTANCE_SIGNATURE to the running instance</source>
+        <translation>Hyprland を起動するか、実行中のインスタンスに HYPRLAND_INSTANCE_SIGNATURE を設定してください</translation>
+    </message>
+    <message>
+        <source>hyprland version: </source>
+        <translation>Hyprland バージョン：</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>応答なし</translation>
+    </message>
+    <message>
+        <source>check that the Hyprland socket above exists and is reachable</source>
+        <translation>上記の Hyprland ソケットが存在し、接続できるか確認してください</translation>
+    </message>
+    <message>
+        <source>hyprland eval: </source>
+        <translation>Hyprland eval：</translation>
+    </message>
+    <message>
+        <source>did not answer ok</source>
+        <translation>ok と応答しませんでした</translation>
+    </message>
+    <message>
+        <source>use Hyprland 0.57.2 with Lua eval available, or repair the IPC socket</source>
+        <translation>Lua eval が利用できる Hyprland 0.57.2 を使用するか、IPC ソケットを修復してください</translation>
+    </message>
+    <message>
+        <source>hyprland support: </source>
+        <translation>Hyprland サポート：</translation>
+    </message>
+    <message>
+        <source>built without PONTELLA_HYPRLAND</source>
+        <translation>PONTELLA_HYPRLAND なしでビルドされています</translation>
+    </message>
+    <message>
+        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
+        <translation>wlr-protocols をインストールし、-DPONTELLA_HYPRLAND=ON を付けて再ビルドしてください</translation>
+    </message>
+    <message>
+        <source>wlr-protocols: </source>
+        <translation>wlr-protocols：</translation>
+    </message>
+    <message>
+        <source>/dev/input: </source>
+        <translation>/dev/input：</translation>
+    </message>
+    <message>
+        <source>check that /dev/input exists and has event devices</source>
+        <translation>/dev/input が存在し、イベントデバイスがあるか確認してください</translation>
+    </message>
+    <message>
+        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
+        <translation>ユーザーを input グループに追加してログアウト・再ログインするか、Pontella を再インストールして setgid pontella-dosctrl ヘルパーを復元してください</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

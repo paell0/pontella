@@ -1322,6 +1322,46 @@ private Q_SLOTS:
         QVERIFY(server.listen(dir + "/.socket.sock"));
         QVERIFY(hasHyprland());
     }
+    void hyprlandOutputValidation()
+    {
+        HyprOutputCheck missing;
+        missing.name = QStringLiteral("Pontella-1");
+        missing.requestedWidth = 1280;
+        missing.requestedHeight = 720;
+        const QString missingError = QCoreApplication::translate("HyprTarget", "Hyprland did not create display %1: output create did not take effect.").arg(missing.name);
+        QCOMPARE(hyprlandOutputError(missing), missingError);
+
+        HyprOutputCheck zero = missing;
+        zero.present = true;
+        const QString zeroError = QCoreApplication::translate("HyprTarget", "Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.")
+            .arg(zero.name).arg(0).arg(0);
+        QCOMPARE(hyprlandOutputError(zero), zeroError);
+        QVERIFY(zeroError != missingError);
+
+        HyprOutputCheck wrong = missing;
+        wrong.present = true;
+        wrong.width = 800;
+        wrong.height = 600;
+        const QString wrongError = QCoreApplication::translate("HyprTarget", "Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.")
+            .arg(wrong.name).arg(wrong.width).arg(wrong.height).arg(wrong.requestedWidth).arg(wrong.requestedHeight);
+        QCOMPARE(hyprlandOutputError(wrong), wrongError);
+        QVERIFY(wrongError != zeroError);
+        QVERIFY(wrongError != missingError);
+
+        HyprOutputCheck disabled = missing;
+        disabled.present = true;
+        disabled.width = 1280;
+        disabled.height = 720;
+        disabled.disabled = true;
+        QCOMPARE(hyprlandOutputError(disabled),
+                 QCoreApplication::translate("HyprTarget", "Hyprland left display %1 disabled: eval hl.monitor did not apply.").arg(disabled.name));
+
+        HyprOutputCheck ok = missing;
+        ok.present = true;
+        ok.width = 1280;
+        ok.height = 720;
+        QVERIFY(hyprlandOutputError(ok).isEmpty());
+    }
     void hyprlandDisabledOrphan()
     {
         if (!hasHyprland()) QSKIP("needs a live Hyprland session");

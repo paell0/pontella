@@ -19,7 +19,7 @@
 
 - **macOS 14+:** `../macos/package.sh [output]` after [setup and build](../../docs/building.md#macos). The DMG includes the self-contained app, a link to Applications and bilingual instructions. Replace it manually to update.
 - **Windows:** `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compiled> <output>`, after `..\build.cmd`. The installer is not signed, so SmartScreen will warn.
-- **Ubuntu:** `./build-deb.sh [output]`, once per release (the 24.04 package does not work on 26.04). Needs the build dependencies listed in `../../docs/building.md`. On 26.04, for Plasma *using* support, also install `extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols`. Install with `sudo apt install ./pontella_*.deb`.
+- **Ubuntu:** `./build-deb.sh [output]`, once per release (the 24.04 package does not work on 26.04). Needs the build dependencies listed in `../../docs/building.md`. On 26.04, for Plasma *using* support, also install `extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols`. For Hyprland support, install `wlr-protocols` and run `PONTELLA_HYPRLAND=ON ./build-deb.sh [output]`. Install with `sudo apt install ./pontella_*.deb`.
 - **Arch Linux:** `BUILDDIR=/tmp/pontella makepkg -s`, then `sudo pacman -U pontella-*.pkg.tar.zst`. The virtual camera is optional: install `v4l2loopback-dkms` and your kernel headers.
 
 If you previously installed with `../install.sh`, delete `~/.local/bin/pontella` and `~/.local/share/applications/io.github.paell0.Pontella.desktop` first: they shadow the packaged files, and KWin would refuse permission. If you installed when the app was called Puente, remove `~/.local/bin/puente` and `org.puente.Puente.desktop`, and pair your computers again.

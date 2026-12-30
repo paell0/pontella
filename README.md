@@ -97,20 +97,22 @@ The app follows your system's light or dark theme, and is available in English, 
 
 ## What works where
 
-| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
-|---|:---:|:---:|:---:|:---:|
-| Lend monitors, keyboard and mouse | ✅ | ✅ | ✅ | ✅ |
-| Use another computer's, as new displays | ✅ | ✅ | ✅ | ✅ |
-| Mirror | ✅ | ✅ | ✅ | ✅ |
-| Speakers | ✅ | ✅ | ✅ | ✅ |
-| Virtual microphone | ✅ ¹ | ✅ | ✅ | — |
-| Virtual camera | ✅ | ✅ ² | ✅ ² | Viewer only |
-| Clipboard | ✅ | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS | Hyprland |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Lend monitors, keyboard and mouse | ✅ | ✅ | ✅ | ✅ | — ⁴ |
+| Use another computer's, as new displays | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mirror | ✅ | ✅ | ✅ | ✅ | ✅ ³ |
+| Speakers | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Virtual microphone | ✅ ¹ | ✅ | ✅ | — | ✅ |
+| Virtual camera | ✅ | ✅ ² | ✅ ² | Viewer only | ✅ ² |
+| Clipboard | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Microphone on Windows:** needs [VB-CABLE](https://vb-audio.com/Cable/), a free driver you install separately.</sub><br>
-<sub>² **Camera on Linux:** needs the `v4l2loopback` module. On Ubuntu, the `.deb` package recommends it, so `apt` normally installs it too. On Arch it is optional: install `v4l2loopback-dkms`.</sub>
+<sub>² **Camera on Linux:** needs the `v4l2loopback` module. On Ubuntu, the `.deb` package recommends it, so `apt` normally installs it too. On Arch it is optional: install `v4l2loopback-dkms`.</sub><br>
+<sub>³ **Mirroring on Hyprland:** depends on screencopy (`zwlr_screencopy_manager_v1`).</sub><br>
+<sub>⁴ **Lending on Hyprland:** Hyprland is supported as the using side; to lend displays use Windows, KWin or GNOME.</sub>
 
-Developed on Arch Linux with Plasma 6, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
+Developed on Arch Linux with Plasma 6 and Hyprland 0.57.2, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. Hyprland 0.57.2 is the tested minimum; mirroring there depends on screencopy (`zwlr_screencopy_manager_v1`). On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
 
 ## Pontella or a KVM switch?
 
@@ -181,7 +183,7 @@ flowchart LR
     L <-- "clipboard" --> U
 ```
 
-Each heavy stream has its own TLS connection, so a large file doesn't hold up the mouse. Displays are created with KWin and Mutter on Linux, and with [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) on Windows. The Mac uses ScreenCaptureKit for capture and VideoToolbox for H.264. The details are in the [protocol](docs/protocol.md).
+Each heavy stream has its own TLS connection, so a large file doesn't hold up the mouse. Displays are created with KWin, Mutter and Hyprland on Linux, and with [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) on Windows. The Mac uses ScreenCaptureKit for capture and VideoToolbox for H.264. The details are in the [protocol](docs/protocol.md).
 
 ## Security and privacy
 

@@ -131,6 +131,73 @@
     </message>
 </context>
 <context>
+    <name>HyprTarget</name>
+    <message>
+        <source>No displays were requested.</source>
+        <translation>No se solicitó ninguna pantalla.</translation>
+    </message>
+    <message>
+        <source>Hyprland&apos;s monitors could not be listed.</source>
+        <translation>No se han podido enumerar los monitores de Hyprland.</translation>
+    </message>
+    <message>
+        <source>Invalid display size.</source>
+        <translation>Tamaño de pantalla no válido.</translation>
+    </message>
+    <message>
+        <source>Display %1 was not found.</source>
+        <translation>No se encuentra la pantalla %1.</translation>
+    </message>
+    <message>
+        <source>The displays sent by the other computer were not found.</source>
+        <translation>No se han encontrado las pantallas enviadas por el otro equipo.</translation>
+    </message>
+    <message>
+        <source>Hyprland could not start the display backend.</source>
+        <translation>Hyprland no ha podido iniciar el backend de pantallas.</translation>
+    </message>
+    <message>
+        <source>Hyprland still has display %1 after cleanup.</source>
+        <translation>Hyprland sigue teniendo la pantalla %1 después de la limpieza.</translation>
+    </message>
+    <message>
+        <source>Hyprland could not create display %1: %2</source>
+        <translation>Hyprland no ha podido crear la pantalla %1: %2</translation>
+    </message>
+    <message>
+        <source>no response</source>
+        <translation>sin respuesta</translation>
+    </message>
+    <message>
+        <source>Hyprland did not create display %1: output create did not take effect.</source>
+        <translation>Hyprland no ha creado la pantalla %1: la creación de la salida no ha surtido efecto.</translation>
+    </message>
+    <message>
+        <source>Hyprland did not move display %1: %2</source>
+        <translation>Hyprland no ha movido la pantalla %1: %2</translation>
+    </message>
+    <message>
+        <source>Hyprland did not configure display %1: %2</source>
+        <translation>Hyprland no ha configurado la pantalla %1: %2</translation>
+    </message>
+    <message>
+        <source>Hyprland did not apply the display layout.</source>
+        <translation>Hyprland no ha aplicado la disposición de las pantallas.</translation>
+    </message>
+    <message>
+        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
+        <translation>Hyprland dejó la pantalla %1 en %2x%3: eval hl.monitor no ha surtido efecto.</translation>
+    </message>
+    <message>
+        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
+        <translation>Hyprland dejó la pantalla %1 desactivada: eval hl.monitor no ha surtido efecto.</translation>
+    </message>
+    <message>
+        <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
+        <translation>Hyprland ha configurado la pantalla %1 a %2x%3 en lugar de la solicitada %4x%5.</translation>
+    </message>
+</context>
+<context>
     <name>Identity</name>
     <message>
         <source>Unnamed computer</source>
@@ -293,6 +360,86 @@
     <message>
         <source>no, the service is missing; mirror only</source>
         <translation>no, falta el servicio; solo replicar</translation>
+    </message>
+    <message>
+        <source>fix: </source>
+        <translation>solución: </translation>
+    </message>
+    <message>
+        <source>hyprland session: </source>
+        <translation>sesión de Hyprland: </translation>
+    </message>
+    <message>
+        <source>start Pontella from inside the Hyprland session</source>
+        <translation>inicia Pontella desde dentro de la sesión de Hyprland</translation>
+    </message>
+    <message>
+        <source>hyprland socket: </source>
+        <translation>socket de Hyprland: </translation>
+    </message>
+    <message>
+        <source>HYPRLAND_INSTANCE_SIGNATURE is not set</source>
+        <translation>HYPRLAND_INSTANCE_SIGNATURE no está definida</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation>no encontrado</translation>
+    </message>
+    <message>
+        <source>start Hyprland or set HYPRLAND_INSTANCE_SIGNATURE to the running instance</source>
+        <translation>inicia Hyprland o define HYPRLAND_INSTANCE_SIGNATURE con la instancia en ejecución</translation>
+    </message>
+    <message>
+        <source>hyprland version: </source>
+        <translation>versión de Hyprland: </translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>sin respuesta</translation>
+    </message>
+    <message>
+        <source>check that the Hyprland socket above exists and is reachable</source>
+        <translation>comprueba que el socket de Hyprland indicado arriba existe y es accesible</translation>
+    </message>
+    <message>
+        <source>hyprland eval: </source>
+        <translation>eval de Hyprland: </translation>
+    </message>
+    <message>
+        <source>did not answer ok</source>
+        <translation>no ha respondido ok</translation>
+    </message>
+    <message>
+        <source>use Hyprland 0.57.2 with Lua eval available, or repair the IPC socket</source>
+        <translation>usa Hyprland 0.57.2 con eval de Lua disponible o repara el socket IPC</translation>
+    </message>
+    <message>
+        <source>hyprland support: </source>
+        <translation>compatibilidad con Hyprland: </translation>
+    </message>
+    <message>
+        <source>built without PONTELLA_HYPRLAND</source>
+        <translation>compilado sin PONTELLA_HYPRLAND</translation>
+    </message>
+    <message>
+        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
+        <translation>instala wlr-protocols y vuelve a compilar con -DPONTELLA_HYPRLAND=ON</translation>
+    </message>
+    <message>
+        <source>wlr-protocols: </source>
+        <translation>wlr-protocols: </translation>
+    </message>
+    <message>
+        <source>/dev/input: </source>
+        <translation>/dev/input: </translation>
+    </message>
+    <message>
+        <source>check that /dev/input exists and has event devices</source>
+        <translation>comprueba que /dev/input existe y tiene dispositivos de eventos</translation>
+    </message>
+    <message>
+        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
+        <translation>añade tu usuario al grupo input y cierra y vuelve a iniciar sesión, o reinstala Pontella para restaurar su ayudante setgid pontella-dosctrl</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

@@ -4,6 +4,10 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- Hyprland: use another computer's displays on Hyprland 0.57.2 or later, built with `-DPONTELLA_HYPRLAND=ON`. Virtual and mirrored displays, pointer and keyboard input, clipboard through data-control, layout restoration, and a `--check` diagnostic are included.
+
 ## [0.3.2] - 2026-12-30
 
 It still connects to 0.3.1, 0.3.0 and 0.2.x.

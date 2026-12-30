@@ -17,6 +17,15 @@ virtual pointer and data control. Virtual keyboard XML is taken from
 wayland-protocols when present; otherwise CMake uses
 `app/protocols/virtual-keyboard-unstable-v1.xml`.
 
+For the Ubuntu and Debian packages, pass the option through the environment:
+
+```bash
+PONTELLA_HYPRLAND=ON ./build-deb.sh [output]
+```
+
+The Arch PKGBUILD builds with Hyprland support enabled and lists
+`wlr-protocols` as a build dependency.
+
 ## How it differs from the GNOME backend
 
 | | GNOME | Hyprland |
@@ -25,6 +34,7 @@ wayland-protocols when present; otherwise CMake uses
 | Capture | PipeWire stream per display | `zwlr_screencopy_manager_v1` with `wl_shm` XRGB8888, two rotating buffers, `Y_INVERT` handled, cursor overlay included |
 | Encoding | `PwVideo`/`FrameEncoder` | `FrameEncoder` on an `EncodeWorker` thread per display, with one pending frame |
 | Pointer and keyboard | Mutter RemoteDesktop D-Bus methods | `zwlr_virtual_pointer_v1`, output-bound virtual pointers, and `zwp_virtual_keyboard_v1` on a dedicated Wayland thread and event queue |
+| Clipboard | Mutter RemoteDesktop clipboard over D-Bus | `zwlr_data_control_v1` selection and primary with MIME offers, `x-kde-passwordManagerHint` secret marking, `Clipboard::MaxSize` cap and unfocused reads; falls back to `wl-clipboard` only when the data-control global is missing |
 | Layout | Temporary `ApplyMonitorsConfig`; local monitors stay where they are when mirroring | Hyprland IPC monitor configuration; virtual displays go right of the local bounding box, saved layout is reused and moved local monitors are restored on normal close, destruction and `lost`. Mirrored outputs are never created, removed, moved, reconfigured or mode-changed |
 | Mirroring | Re-records the PipeWire stream on changes | Captures the existing output through screencopy; a capture failure re-reads `monitors -j`, updates geometry, scale and pointer fence, then retries with a new keyframe instead of failing the session |
 | Monitoring | Qt screen signals | Polls `monitors all -j` every 250 ms; manual moves and scale/transform changes update geometry and the pointer fence, and a disabled slot fails only that slot. If the socket drops or a created `Pontella-N` output disappears, it makes one recreation attempt; a failed or repeated loss closes cleanly with one `lost("Hyprland closed the displays")` and no retry loop |
@@ -42,7 +52,30 @@ disabled ones; disabled outputs are briefly re-enabled only for removal).
 Other outputs with similar names, physical connectors and mirrored outputs are
 never touched. Disabling/unavailable slots are tracked separately.
 
-Clipboard support on Hyprland is scheduled for a later phase.
+## Clipboard
+
+On Hyprland, Pontella's clipboard uses `zwlr_data_control_manager_v1` for both
+the using and lending sides. It covers the `selection` and `primary`
+clipboards, MIME offers, unfocused reads, and the
+`x-kde-passwordManagerHint=secret` marking so password managers' secrets stay
+out of clipboard history. Reads are capped at `Clipboard::MaxSize` (100 MB)
+and all requested MIME pipes are drained concurrently. Pontella's own offers
+include `application/x-pontella`, which prevents its own selection from
+bouncing back.
+
+The backend tests the Wayland global at runtime. It invokes `wl-copy` and
+`wl-paste` only when `zwlr_data_control_manager_v1` is absent and the
+`wl-clipboard` tools are installed; it never runs them while data control is
+available.
+
+## Diagnostics
+
+`pontella --check` reports the Hyprland session and socket, the compositor
+version, whether Lua `eval` responds, whether the build has
+`PONTELLA_HYPRLAND` and `wlr-protocols`, and whether `/dev/input/event*` is
+readable directly or through the setgid `pontella-dosctrl` helper. Every
+failure includes a one-line remedy and makes the command exit nonzero. It
+does not create displays or change outputs.
 
 ## Hyprland 0.57.2 workarounds
 

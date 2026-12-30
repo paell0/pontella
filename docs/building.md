@@ -21,7 +21,7 @@ The application lives in [`app/`](../app). `arch/` and `windows/` hold the origi
 | Qt | 6.4 or later | 6.12, `msvc2022_64` |
 | OpenSSL | 3 | 3.5 LTS |
 | FFmpeg | libavcodec, libavutil, libswscale | shared LGPL build |
-| Also | PipeWire, wayland-protocols, CMake, Ninja | CMake, Ninja (both come with Visual Studio) |
+| Also | PipeWire, wayland-protocols, CMake, Ninja; `wlr-protocols` for Hyprland | CMake, Ninja (both come with Visual Studio) |
 
 On Ubuntu:
 
@@ -30,6 +30,10 @@ sudo apt install build-essential cmake ninja-build pkg-config qt6-base-dev \
   qt6-base-private-dev libqt6opengl6-dev qt6-wayland libssl-dev libavcodec-dev \
   libswscale-dev libpipewire-0.3-dev libwayland-dev wayland-protocols
 ```
+
+For Hyprland support on Linux, pass `-DPONTELLA_HYPRLAND=ON`; it also needs
+`wlr-protocols` at build time (available as a package on Arch, or from its
+source elsewhere) and is described in [Hyprland](hyprland.md).
 
 To let KDE Plasma *use* another computer's monitors you also need Extra CMake Modules, KGuiAddons, plasma-wayland-protocols and, from Plasma 6.8 on, KPipeWire. On Ubuntu 26.04:
 
@@ -88,7 +92,7 @@ Run these from `app/installers/`. See [app/installers/README.md](../app/installe
 |---|---|---|
 | Windows | `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compiled> <output>` | After `build.cmd`. Needs Inno Setup 7.0.2 or later. Not signed |
 | macOS | `../macos/package.sh [output]` | After [setup and build](#macos). Updates are manual |
-| Ubuntu | `./build-deb.sh [output]` | Once on each release: the 24.04 package doesn't work on 26.04 |
+| Ubuntu | `./build-deb.sh [output]` | Once on each release: the 24.04 package doesn't work on 26.04. `PONTELLA_HYPRLAND=ON` adds Hyprland support |
 | Arch Linux | `BUILDDIR=/tmp/pontella makepkg -s` | The virtual camera needs `v4l2loopback-dkms` and your kernel headers |
 
 If you used `install.sh` before, delete `~/.local/bin/pontella` and `~/.local/share/applications/io.github.paell0.Pontella.desktop` first. They hide the packaged ones, and KWin would refuse permission.
@@ -136,12 +140,13 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/capture*` | Lending side: keyboard, mouse and monitor list |
 | `src/display.*` | Lending side: one FFmpeg decoder thread per monitor, OpenGL on Windows and Linux |
 | `src/macos/` | AppKit input, ScreenCaptureKit, VideoToolbox, AVFoundation, AudioToolbox, NSPasteboard and temporary displays |
-| `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_win`) |
+| `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_hyprland`, `_win`) |
 | `src/video_linux.*`, `src/video_win.*` | Getting each display's picture and compressing it |
 | `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-pantallas`, the Windows service that creates virtual monitors |
 | `src/devices*`, `src/audio_win.*` | Sound and camera, both real and virtual |
 | `src/camera_dll.cpp` | The Windows 11 virtual camera |
-| `src/clipboard.*` | Clipboard text and images |
+| `src/clipboard.*` | Clipboard text and images, size limit and secret marking |
+| `src/clipboard_hyprland.cpp` | Hyprland clipboard through `wlr-data-control`, with a `wl-clipboard` fallback only when the global is missing |
 | `src/files.*` | Copied files and folders: walking, sending in chunks and saving them |
 | `src/notify.*` | System notifications |
 | `src/bothctrl.c`, `src/wifi.c` | Small Linux helpers: both Ctrl keys and whether the local mouse or keyboard is in use, and Wi-Fi power saving |

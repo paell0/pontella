@@ -1,4 +1,5 @@
-// Virtual displays, keyboard and mouse on Hyprland.
+// Virtual displays, keyboard, mouse and clipboard on Hyprland.
+#include "clipboard.h"
 #include "frame_encoder.h"
 #include "target_linux.h"
 #include "wlr-screencopy.h"
@@ -1421,6 +1422,7 @@ public:
     }
     ~HyprTarget() override { close(); }
     bool hasPermission() override { return true; }
+    ClipboardBackend *clipboardBackend() override { return m_clip.get(); }
 
     bool open(const QList<Monitor> &l, QString *error) override
     {
@@ -1488,6 +1490,7 @@ public:
             m_arranged = false;
             m_here = false;
             m_needCenter = false;
+            m_clip.reset();
             m_inhibitFd = QDBusUnixFileDescriptor();
             m_evalAvailable = false;
         };
@@ -1506,6 +1509,7 @@ public:
             m_inhibitFd = inhibitSleep();
             QString werr;
             if (!startWorker(&werr)) return abortOpen(werr.isEmpty() ? tr("Hyprland could not start the display backend.") : werr);
+            m_clip = createHyprClipboard();
             m_monitorTimer.start();
             return true;
         }
@@ -1635,17 +1639,19 @@ public:
         const auto createdOutputError = [&](const QList<HyprMonitor> &all) -> QString {
             for (const auto &sp : m_slots) {
                 if (sp->isMirror()) continue;
-                const HyprMonitor *m = findMonitor(all, sp->outputName);
-                if (!m)
-                    return tr("Hyprland did not create display %1: output create did not take effect.").arg(sp->outputName);
-                if (m->width <= 0 || m->height <= 0)
-                    return tr("Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.").arg(sp->outputName).arg(m->width).arg(m->height);
-                if (m->disabled)
-                    return tr("Hyprland left display %1 disabled: eval hl.monitor did not apply.").arg(sp->outputName);
-                const QSize cap = m->captureSize();
-                if (cap.width() != sp->mon.w || cap.height() != sp->mon.h)
-                    return tr("Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.")
-                        .arg(sp->outputName).arg(cap.width()).arg(cap.height()).arg(sp->mon.w).arg(sp->mon.h);
+                HyprOutputCheck check;
+                check.name = sp->outputName;
+                check.requestedWidth = sp->mon.w;
+                check.requestedHeight = sp->mon.h;
+                if (const HyprMonitor *m = findMonitor(all, sp->outputName)) {
+                    check.present = true;
+                    check.disabled = m->disabled;
+                    const QSize cap = m->captureSize();
+                    check.width = cap.width();
+                    check.height = cap.height();
+                }
+                const QString why = hyprlandOutputError(check);
+                if (!why.isEmpty()) return why;
             }
             return {};
         };
@@ -1699,6 +1705,7 @@ public:
         m_inhibitFd = inhibitSleep();
         QString werr;
         if (!startWorker(&werr)) return abortOpen(werr.isEmpty() ? tr("Hyprland could not start the display backend.") : werr);
+        m_clip = createHyprClipboard();
         m_monitorTimer.start();
         return true;
     }
@@ -1706,6 +1713,7 @@ public:
     void close() override
     {
         ++m_generation;
+        m_clip.reset();
         m_monitorTimer.stop();
         m_centerTimer.stop();
         m_retryTimer.stop();
@@ -2353,6 +2361,7 @@ private:
     const Layouts m_layouts;
     std::vector<std::unique_ptr<Slot>> m_slots;
     std::unique_ptr<WaylandWorker> m_worker;
+    std::unique_ptr<ClipboardBackend> m_clip;
     QList<QRectF> m_rects;
     QList<HyprMonitor> m_restore;
     PointerFence m_fence;
@@ -2366,6 +2375,21 @@ private:
     bool m_recoveryUsed = false, m_recovering = false, m_lostSent = false;
 
 };
+}
+
+QString hyprlandOutputError(const HyprOutputCheck &check)
+{
+    if (!check.present)
+        return QCoreApplication::translate("HyprTarget", "Hyprland did not create display %1: output create did not take effect.").arg(check.name);
+    if (check.width <= 0 || check.height <= 0)
+        return QCoreApplication::translate("HyprTarget", "Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.")
+            .arg(check.name).arg(check.width).arg(check.height);
+    if (check.disabled)
+        return QCoreApplication::translate("HyprTarget", "Hyprland left display %1 disabled: eval hl.monitor did not apply.").arg(check.name);
+    if (check.width != check.requestedWidth || check.height != check.requestedHeight)
+        return QCoreApplication::translate("HyprTarget", "Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.")
+            .arg(check.name).arg(check.width).arg(check.height).arg(check.requestedWidth).arg(check.requestedHeight);
+    return {};
 }
 
 bool hasHyprland()
