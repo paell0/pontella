@@ -4,9 +4,24 @@
 #include <QList>
 #include <QRect>
 #include <algorithm>
+#include <cmath>
 
 // What appears on lent monitors. Mixed: primary mirrors the peer's screen and the rest extend it
 enum class Mode { Extend, Mirror, Mixed };
+
+// Sacred prefix of virtual outputs created by Pontella. Cleanup depends on it: never reuse it for
+// anything else and only remove outputs whose names start with it
+inline const QString kOutputPrefix = QStringLiteral("Pontella-");
+inline bool isPontellaOutput(const QString &name) { return name.startsWith(kOutputPrefix); }
+
+// Logical Hyprland/output geometry: divide by scale first, then swap axes for odd transforms
+inline QSize logicalMonitorSize(int width, int height, double scale, int transform)
+{
+    if (scale <= 0) scale = 1;
+    QSize s(int(std::lround(width / scale)), int(std::lround(height / scale)));
+    if (transform & 1) s.transpose();
+    return s;
+}
 
 // In real pixels, with the primary at 0,0 and first in the list.
 // In the list passed to Target, named ones already exist and are mirrored; unnamed ones are created

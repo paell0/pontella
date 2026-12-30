@@ -33,6 +33,8 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QPushButton>
+#include <QJsonArray>
+#include <QProcess>
 #include <QRadioButton>
 #include <QSignalSpy>
 #include <QStackedWidget>
@@ -1320,6 +1322,60 @@ private Q_SLOTS:
         QVERIFY(server.listen(dir + "/.socket.sock"));
         QVERIFY(hasHyprland());
     }
+    void hyprlandDisabledOrphan()
+    {
+        if (!hasHyprland()) QSKIP("needs a live Hyprland session");
+        const auto hyprctl = [](const QStringList &args) -> QByteArray {
+            QProcess p;
+            p.start("hyprctl", args);
+            if (!p.waitForFinished(4000)) { p.kill(); return {}; }
+            return p.readAllStandardOutput();
+        };
+        const auto monitorsAll = [&] {
+            QList<QJsonObject> l;
+            const auto doc = QJsonDocument::fromJson(hyprctl({"monitors", "all", "-j"}));
+            for (const auto &v : doc.array()) l << v.toObject();
+            return l;
+        };
+        const auto find = [&](const QList<QJsonObject> &l, const QString &name) {
+            for (const auto &o : l) if (o["name"].toString() == name) return o;
+            return QJsonObject();
+        };
+        const auto removeOutput = [&](const QString &name) {
+            const auto o = find(monitorsAll(), name);
+            if (o.isEmpty()) return;
+            if (o["disabled"].toBool()) {
+                const int w = o["width"].toInt() > 0 ? o["width"].toInt() : 640;
+                const int h = o["height"].toInt() > 0 ? o["height"].toInt() : 480;
+                hyprctl({"eval", QStringLiteral("hl.monitor({ output = \"%1\", disabled = false, mode = \"%2x%3@60\", position = \"0x0\", scale = 1, transform = 0 })").arg(name).arg(w).arg(h)});
+                QTest::qWait(200);
+            }
+            hyprctl({"output", "remove", name});
+        };
+        for (const auto &o : monitorsAll()) if (o["name"].toString().startsWith("Pontella-")) QSKIP("live session already has Pontella outputs");
+        const auto cleanup = qScopeGuard([&] { removeOutput("Pontella-1"); });
+        QCOMPARE(hyprctl({"output", "create", "headless", "Pontella-1"}).trimmed(), QByteArray("ok"));
+        QCOMPARE(hyprctl({"eval", "hl.monitor({ output = \"Pontella-1\", disabled = true })"}).trimmed(), QByteArray("ok"));
+        QTRY_VERIFY_WITH_TIMEOUT((find(monitorsAll(), "Pontella-1").value("disabled").toBool()), 3000);
+        qInfo("orphan: Pontella-1 created disabled");
+        QTemporaryDir dir;
+        auto target = Target::create(dir.path());
+        QVERIFY(target);
+        QString err;
+        QVERIFY2(target->open({Monitor{0, 0, 1280, 720}}, &err), qPrintable(err));
+        const auto opened = find(monitorsAll(), "Pontella-1");
+        QVERIFY(!opened.isEmpty());
+        QVERIFY(!opened["disabled"].toBool());
+        QCOMPARE(opened["width"].toInt(), 1280);
+        QCOMPARE(opened["height"].toInt(), 720);
+        QSignalSpy packets(target.get(), &Target::packet);
+        target->startVideo(0);
+        QTRY_VERIFY_WITH_TIMEOUT(packets.size() >= 5, 10000);
+        qInfo("orphan: fresh Pontella-1 is %dx%d and delivered %lld video packets",
+              opened["width"].toInt(), opened["height"].toInt(), (long long)packets.size());
+        target->close();
+        QTRY_VERIFY_WITH_TIMEOUT(find(monitorsAll(), "Pontella-1").isEmpty(), 3000);
+    }
 #endif
 #endif
 #ifdef Q_OS_WIN
@@ -2134,6 +2190,39 @@ private Q_SLOTS:
         QCOMPARE(n, 1);
         f.setBounds({});
         QVERIFY(!f.active());
+        // Empty rectangles keep slot indices stable and are ignored by the fence
+        f.setBounds({QRectF(), QRectF(1600, 0, 360, 640)});
+        QVERIFY(f.active());
+        QCOMPARE(f.move(-4000, -4000, &n), QPointF(1600, 0));
+        QCOMPARE(n, 1);
+        QCOMPARE(f.move(9000, 9000, &n), QPointF(1959, 639));
+        QCOMPARE(n, 1);
+        f.center();
+        QCOMPARE(f.move(0, 0, &n), QPointF(1780, 320));
+        QCOMPARE(n, 1);
+        f.setBounds({QRectF(), QRectF()});
+        QVERIFY(!f.active());
+        QCOMPARE(f.move(10, 20, &n), QPointF(10, 20));
+        QCOMPARE(n, -1);
+        int which = 0;
+        QCOMPARE(PointerFence::clamp({QRectF(), QRectF()}, {0, 0}, {30, 40}, &which), QPointF(30, 40));
+        QCOMPARE(which, -1);
+        // The output prefix is sacred and matched strictly, never as a substring
+        QVERIFY(isPontellaOutput(kOutputPrefix + QStringLiteral("1")));
+        QVERIFY(isPontellaOutput(kOutputPrefix));
+        QVERIFY(!isPontellaOutput(QStringLiteral("XPontella-1")));
+        QVERIFY(!isPontellaOutput(QStringLiteral("pontella-1")));
+        QVERIFY(!isPontellaOutput(QStringLiteral("Pontella2-1")));
+        QVERIFY(!isPontellaOutput(QStringLiteral("eDP-2")));
+        QVERIFY(!isPontellaOutput(QString()));
+        // Logical geometry divides by scale first, then swaps axes for odd transforms
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 0), QSize(1600, 1000));
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 2), QSize(1600, 1000));
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 1), QSize(1000, 1600));
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 3), QSize(1000, 1600));
+        QCOMPARE(logicalMonitorSize(1280, 720, 2, 1), QSize(360, 640));
+        QCOMPARE(logicalMonitorSize(1280, 720, 2, 3), QSize(360, 640));
+        QCOMPARE(logicalMonitorSize(640, 480, 0, 0), QSize(640, 480));
     }
     void modes_data()
     {

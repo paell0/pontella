@@ -58,21 +58,37 @@ private:
     const QString m_file;
 };
 
-// When local monitors aren't shown on the peer, the pointer must not enter them or it would get lost
+// When local monitors aren't shown on the peer, the pointer must not enter them or it would get lost.
+// Empty rectangles are ignored so a failed slot can stay in the list without shifting slot indices.
 class PointerFence
 {
 public:
-    void setBounds(const QList<QRectF> &l) { m_rects = l; if (!l.isEmpty()) m_pos = l[0].center(); }
-    bool active() const { return !m_rects.isEmpty(); }
-    void center() { if (active()) m_pos = m_rects[0].center(); }
+    void setBounds(const QList<QRectF> &l)
+    {
+        m_rects = l;
+        m_pos = {};
+        for (const auto &r : l) if (!r.isEmpty()) { m_pos = r.center(); break; }
+    }
+    bool active() const { for (const auto &r : m_rects) if (!r.isEmpty()) return true; return false; }
+    void center() { for (const auto &r : m_rects) if (!r.isEmpty()) { m_pos = r.center(); return; } }
+    const QList<QRectF> &bounds() const { return m_rects; }
     QPointF move(double dx, double dy, int *which) { return m_pos = clamp(m_rects, m_pos, m_pos + QPointF(dx, dy), which); }
     // From "p" to "q" without leaving: if "q" is empty, clamp to the edge of the current monitor
     static QPointF clamp(const QList<QRectF> &l, const QPointF &p, const QPointF &q, int *which)
     {
-        const auto in = [&l](const QPointF &a) { for (int i = 0; i < l.size(); ++i) if (const auto &r = l[i]; a.x() >= r.left() && a.x() < r.right() && a.y() >= r.top() && a.y() < r.bottom()) return i; return -1; };
+        const auto valid = [&l](int i) { return i >= 0 && i < l.size() && !l[i].isEmpty(); };
+        const auto in = [&l](const QPointF &a) { for (int i = 0; i < l.size(); ++i) if (const auto &r = l[i]; !r.isEmpty() && a.x() >= r.left() && a.x() < r.right() && a.y() >= r.top() && a.y() < r.bottom()) return i; return -1; };
         int i = in(q);
-        if (i < 0) i = std::max(0, in(p));
-        *which = i;
+        if (i < 0) i = in(p);
+        if (!valid(i)) {
+            i = -1;
+            for (int k = 0; k < l.size(); ++k) if (valid(k)) { i = k; break; }
+        }
+        if (i < 0) {
+            if (which) *which = -1;
+            return q;
+        }
+        if (which) *which = i;
         return {std::clamp(q.x(), l[i].left(), l[i].right() - 1), std::clamp(q.y(), l[i].top(), l[i].bottom() - 1)};
     }
 private:

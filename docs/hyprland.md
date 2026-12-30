@@ -25,10 +25,24 @@ wayland-protocols when present; otherwise CMake uses
 | Capture | PipeWire stream per display | `zwlr_screencopy_manager_v1` with `wl_shm` XRGB8888, two rotating buffers, `Y_INVERT` handled, cursor overlay included |
 | Encoding | `PwVideo`/`FrameEncoder` | `FrameEncoder` on an `EncodeWorker` thread per display, with one pending frame |
 | Pointer and keyboard | Mutter RemoteDesktop D-Bus methods | `zwlr_virtual_pointer_v1`, output-bound virtual pointers, and `zwp_virtual_keyboard_v1` on a dedicated Wayland thread and event queue |
-| Layout | Temporary `ApplyMonitorsConfig`; local monitors stay where they are when mirroring | Hyprland IPC monitor configuration; virtual displays go right of the local bounding box, saved layout is reused and moved local monitors are restored on normal close, destruction and `lost` |
+| Layout | Temporary `ApplyMonitorsConfig`; local monitors stay where they are when mirroring | Hyprland IPC monitor configuration; virtual displays go right of the local bounding box, saved layout is reused and moved local monitors are restored on normal close, destruction and `lost`. Mirrored outputs are never created, removed, moved, reconfigured or mode-changed |
+| Mirroring | Re-records the PipeWire stream on changes | Captures the existing output through screencopy; a capture failure re-reads `monitors -j`, updates geometry, scale and pointer fence, then retries with a new keyframe instead of failing the session |
+| Monitoring | Qt screen signals | Polls `monitors all -j` every 250 ms; manual moves and scale/transform changes update geometry and the pointer fence, and a disabled slot fails only that slot. If the socket drops or a created `Pontella-N` output disappears, it makes one recreation attempt; a failed or repeated loss closes cleanly with one `lost("Hyprland closed the displays")` and no retry loop |
+| Sleep inhibition | logind `Inhibit("sleep:idle", ...)` | logind `Inhibit("sleep:idle", ...)` while open; the file descriptor is released in `close()`, rollback and after `lost()` |
 
-Both use logind to inhibit sleep while a session is active. Clipboard support
-on Hyprland is scheduled for a later phase.
+## The sacred output prefix
+
+`kOutputPrefix` is defined once in
+[`app/src/monitor.h`](../app/src/monitor.h) as `"Pontella-"`. It is sacred
+because cleanup depends on it: never reuse the prefix for anything else, and
+only ever remove outputs whose name strictly starts with it. On `open()`,
+before creating anything, the backend removes only outputs starting with that
+prefix that `monitors all -j` still reports (crash leftovers, including
+disabled ones; disabled outputs are briefly re-enabled only for removal).
+Other outputs with similar names, physical connectors and mirrored outputs are
+never touched. Disabling/unavailable slots are tracked separately.
+
+Clipboard support on Hyprland is scheduled for a later phase.
 
 ## Hyprland 0.57.2 workarounds
 
@@ -55,6 +69,23 @@ These behaviours are specific to Hyprland 0.57.2 and are handled explicitly:
    `modifier_map` from the keymap, tracks held keys and sends
    `zwp_virtual_keyboard_v1_modifiers` with depressed/latched/locked/group.
    Lock and Mod2 toggle on press; other modifiers are depressed while held.
+4. **Mirrored capture retried after resolution, scale or transform changes.**
+   A Hyprland 0.57.2 screenshare session updates its buffer constraints when
+   the output mode, scale or transform changes and rejects an in-flight
+   screencopy frame whose buffer no longer matches with `failed`. Instead of
+   treating that as a lost display, the backend destroys the failed frame,
+   re-reads `monitors all -j` for the new geometry, scale and transform,
+   repositions the pointer fence, and retries with a new keyframe. A
+   successful frame at a different size also forces a keyframe and refreshes
+   the geometry. This applies to both mirrored and created extended outputs.
+
+Logical geometry for scale and transforms follows Hyprland: divide the mode
+size by scale first, then swap width and height for odd transforms (1 and 3).
+Hyprland 0.57.2 output-bound `motion_absolute` already accepts fractions of the
+output's logical rectangle for odd transforms and fractional scales, so the
+pointer fence normalizes against the logical rectangle directly without an
+inverse transform. Screencopy frames are logically oriented; the frame `flags`
+event is read before `ready` and `Y_INVERT` flips rows when present.
 
 Other protocol differences, verified against the generated XML and Hyprland
 source:
@@ -62,7 +93,11 @@ source:
 - `zwlr_virtual_pointer_v1.motion_absolute` has no serial or output argument
   (`time`, `x`, `y`, `x_extent`, `y_extent`). Absolute positioning therefore
   uses one pointer created with `create_virtual_pointer_with_output(seat,
-  output)` per display, with clamped local coordinates.
+  output)` per display, with clamped local coordinates. `PointerFence` and
+  those output-bound absolute moves are only used while `setControl(true)`;
+  `setControl(false)` clears the fence and returns the cursor to a local screen
+  with an unbound relative move, so a mirrored output's bound pointer does not
+  clip it.
 - Virtual pointer XML has no `axis_value120`. Wheel steps use `axis`,
   `axis_source(WHEEL)` and `axis_discrete`, followed by `frame()`.
 - Virtual keyboard `key` takes the raw evdev code, not `code + 8` (the `+ 8`
@@ -75,13 +110,30 @@ source:
 handled failure it restores those monitors and removes the outputs it created.
 On normal `close()`, destruction and after `lost()`, it saves the arranged
 layout in `sitio.json`, removes only the `Pontella-N` outputs it created, and
-restores moved local monitors to their original positions.
+restores moved local monitors to their original positions. Mirrored outputs
+are never created, removed, moved, reconfigured, or mode-changed; their
+existing mode and geometry are only read. If a mirrored output changes mode or
+resolution, a failed capture or the recovery after it re-reads `monitors -j`
+and updates the slot geometry, scale and pointer fence.
 
 If the Pontella process is killed or crashes before `close()`, cleanup does not
 run. Hyprland closes the Wayland connection and destroys the virtual keyboard
-and pointer objects owned by it, so injected input stops, but the created
-`Pontella-N` headless outputs remain registered in Hyprland until removed with
-`hyprctl output remove Pontella-N`. Local monitors moved for the arranged
-layout stay where they were placed until moved back or Hyprland is
-restarted/reconfigured, and the pointer may remain at its last position. Layout
-persistence in `sitio.json` is only written on a clean close.
+and pointer objects owned by it, so injected input stops, but the
+created `Pontella-N` headless outputs remain registered in Hyprland until the
+next `open()` removes those crash leftovers (or until `hyprctl output remove
+Pontella-N`). Local monitors moved for the arranged layout stay where they
+were placed until moved back or Hyprland is restarted/reconfigured, and the
+pointer may remain at its last position. A mirrored output is still left in
+its existing mode and position. Layout persistence in `sitio.json` is only
+written on a clean close.
+
+If the session loses the Hyprland socket or a created output disappears, the
+backend closes the old worker and makes one recreation attempt, reusing each
+slot's last recorded geometry/scale/transform and restarting active video
+streams with a new keyframe. If that attempt fails, or a retry was already
+used, the backend closes cleanly, restores moved local monitors when possible,
+removes any of its own outputs when the compositor is still reachable, and
+emits exactly one `lost("Hyprland closed the displays")`. There is no retry
+loop. Manually moving a `Pontella-N` output re-reads its geometry and updates
+the fence/pointer; manually disabling it marks only that slot failed instead
+of losing the session, and re-enabling it restarts the slot's video.

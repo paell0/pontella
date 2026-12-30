@@ -95,20 +95,22 @@ struct HyprMonitor {
     double scale = 1;
     int transform = 0;
     bool disabled = false;
-    QSize logical() const
+    QSize logical() const { return logicalMonitorSize(width, height, scale, transform); }
+    QSize captureSize() const
     {
-        QSize s(int(std::lround(width / scale)), int(std::lround(height / scale)));
-        if (transform % 2) s.transpose();
-        return s;
+        if (transform % 2) return QSize(height, width);
+        return QSize(width, height);
     }
 };
 
-QList<HyprMonitor> fetchMonitors()
+bool hyprMonitors(QList<HyprMonitor> *out, bool all = false)
 {
-    QList<HyprMonitor> l;
-    const auto text = hyprIpc("j/monitors");
-    const auto arr = QJsonDocument::fromJson(text.toUtf8()).array();
-    for (const auto &v : arr) {
+    if (out) out->clear();
+    if (hyprSocketPath().isEmpty()) return false;
+    const auto text = hyprIpc(all ? QByteArrayLiteral("j/monitors all") : QByteArrayLiteral("j/monitors"));
+    const auto doc = QJsonDocument::fromJson(text.toUtf8());
+    if (!doc.isArray()) return false;
+    for (const auto &v : doc.array()) {
         const auto o = v.toObject();
         HyprMonitor m;
         m.name = o["name"].toString();
@@ -121,9 +123,32 @@ QList<HyprMonitor> fetchMonitors()
         m.transform = o["transform"].toInt();
         m.disabled = o["disabled"].toBool(false);
         if (m.scale <= 0) m.scale = 1;
-        if (!m.name.isEmpty() && !m.disabled && m.width > 0 && m.height > 0) l << m;
+        if (!m.name.isEmpty() && out) out->append(m);
     }
+    return true;
+}
+
+QList<HyprMonitor> fetchMonitors()
+{
+    QList<HyprMonitor> all, l;
+    if (!hyprMonitors(&all)) return l;
+    for (const auto &m : all) if (!m.disabled && m.width > 0 && m.height > 0) l << m;
     return l;
+}
+
+const HyprMonitor *findMonitor(const QList<HyprMonitor> &l, const QString &name)
+{
+    for (const auto &m : l) if (m.name == name) return &m;
+    return nullptr;
+}
+
+bool fetchCursorPos(QPointF *out)
+{
+    const auto text = hyprIpc("j/cursorpos");
+    const auto o = QJsonDocument::fromJson(text.toUtf8()).object();
+    if (!o.contains("x") || !o.contains("y")) return false;
+    *out = QPointF(o["x"].toDouble(), o["y"].toDouble());
+    return true;
 }
 
 QString luaQuote(const QString &s)
@@ -176,13 +201,93 @@ void removeOutputIpc(const QString &name)
     if (!name.isEmpty()) hyprIpc(QStringLiteral("output remove %1").arg(name).toUtf8());
 }
 
+// Remove a headless output created by Pontella. Hyprland refuses "output remove" for a disabled
+// output, so re-enable that owned output just long enough to remove it. Never touches other names.
+bool removeCreatedOutput(const QString &name, int timeoutMs = 1500)
+{
+    if (!isPontellaOutput(name)) return false;
+    if (hyprSocketPath().isEmpty()) return true; // compositor gone, so is the output
+    QList<HyprMonitor> ms;
+    if (!hyprMonitors(&ms, true)) return true; // compositor gone or unreachable, so is the output
+    if (!findMonitor(ms, name)) return true;
+    if (const auto *m = findMonitor(ms, name); m && m->disabled) {
+        const int w = m->width > 0 ? m->width : 640;
+        const int h = m->height > 0 ? m->height : 480;
+        const double refresh = m->refresh > 0 ? m->refresh : 60.0;
+        const QString lua = QStringLiteral("eval hl.monitor({ output = %1, disabled = false, mode = \"%2x%3@%4\", position = \"%5x%6\", scale = %7, transform = %8 })")
+            .arg(luaQuote(name)).arg(w).arg(h).arg(hyprRefresh(refresh)).arg(m->x).arg(m->y)
+            .arg(QString::number(m->scale, 'g', 10)).arg(m->transform);
+        hyprIpc(lua.toUtf8());
+        QElapsedTimer enableTimer;
+        enableTimer.start();
+        while (enableTimer.elapsed() < 500) {
+            QList<HyprMonitor> now;
+            if (hyprMonitors(&now, true)) {
+                const auto *cur = findMonitor(now, name);
+                if (!cur || !cur->disabled) break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+    }
+    removeOutputIpc(name);
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < timeoutMs) {
+        if (!hyprMonitors(&ms, true)) return true; // compositor gone, so is the output
+        if (!findMonitor(ms, name)) return true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    return false;
+}
+
+// Every prefix output is a leftover on open: only outputs that start with the sacred kOutputPrefix
+// are removed, and only if monitors all -j reports them (including disabled ones). Nothing else is
+// touched. Removal must be confirmed by listing all monitors again.
+bool removeCrashOutputs(QString *error)
+{
+    QList<HyprMonitor> ms;
+    if (!hyprMonitors(&ms, true)) {
+        if (error) *error = QStringLiteral("Hyprland's monitors could not be listed to remove leftover displays.");
+        return false;
+    }
+    QStringList leftovers;
+    for (const auto &m : ms) if (isPontellaOutput(m.name)) leftovers << m.name;
+    if (leftovers.isEmpty()) return true;
+    for (const auto &name : leftovers) {
+        if (!removeCreatedOutput(name, 2000))
+            qWarning("could not remove leftover display %s", qPrintable(name));
+    }
+    QElapsedTimer timer;
+    timer.start();
+    QStringList remaining = leftovers;
+    bool listed = true;
+    while (timer.elapsed() < 2000) {
+        QList<HyprMonitor> now;
+        if (!hyprMonitors(&now, true)) {
+            listed = false;
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            continue;
+        }
+        listed = true;
+        remaining.clear();
+        for (const auto &m : now) if (isPontellaOutput(m.name)) remaining << m.name;
+        if (remaining.isEmpty()) return true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    if (error) {
+        if (!listed) *error = QStringLiteral("Hyprland could not confirm that leftover displays were removed.");
+        else *error = QStringLiteral("Hyprland could not remove leftover displays: %1").arg(remaining.join(QStringLiteral(", ")));
+    }
+    return false;
+}
+
 uint32_t monotonicMs()
 {
     return uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
 }
 
 struct Command {
-    enum Type { StartVideo, StopVideo, Paused, Rel, Abs, Button, Key, Wheel, CenterSlot, CenterOutput } type = Rel;
+    enum Type { StartVideo, StopVideo, Paused, RetryFrame, Rel, Abs, Button, Key, Wheel, CenterSlot } type = Rel;
     int n = 0;
     bool on = false;
     double x = 0, y = 0;
@@ -274,7 +379,10 @@ private:
 
 struct WorkerSlot {
     WaylandWorker *worker = nullptr;
+    int index = 0; // target slot index
+    int workerIndex = 0;
     QString outputName;
+    bool mirror = false;
     wl_output *output = nullptr;
     zwlr_virtual_pointer_v1 *boundPointer = nullptr;
     FrameEncoder *encoder = nullptr;
@@ -283,6 +391,12 @@ struct WorkerSlot {
     bool paused = false;
     bool keyframe = false;
     bool lost = false;
+    bool retryPending = false;
+    bool hadFrameFailure = false;
+    bool waitingForSize = false;
+    bool sizeConfirmed = false;
+    int expectedW = 0, expectedH = 0;
+    int lastFrameW = 0, lastFrameH = 0;
     zwlr_screencopy_frame_v1 *frame = nullptr;
     bool frameCopied = false;
     bool frameHasBuffer = false;
@@ -300,15 +414,24 @@ struct WorkerSlot {
     std::vector<uint8_t> pixels;
 };
 
+struct WorkerSpec {
+    QString outputName;
+    FrameEncoder *encoder = nullptr;
+    bool mirror = false;
+    int slotIndex = 0; // target slot index
+    int expectedW = 0, expectedH = 0;
+};
+
 // Own Wayland connection on its own thread/event queue. Never touches Qt objects other than queued signals.
 struct WaylandWorker {
-    explicit WaylandWorker(QObject *owner, const QList<QPair<QString, FrameEncoder*>> &specs);
+    explicit WaylandWorker(QObject *owner, const QList<WorkerSpec> &specs, int generation);
     ~WaylandWorker();
     bool ok() const { return m_ok; }
     QString error() const { return m_initError; }
     void enqueue(Command c);
 
     QObject *m_owner = nullptr;
+    int m_generation = 0;
     std::vector<std::unique_ptr<WorkerSlot>> m_slots;
     std::thread m_thread;
     int m_wakeFd = -1;
@@ -336,7 +459,6 @@ struct WaylandWorker {
     zwlr_virtual_pointer_v1 *m_unbound = nullptr;
     std::vector<std::unique_ptr<OutputInfo>> m_outputInfos;
     QHash<QString, wl_output*> m_outputsByName;
-    std::map<wl_output*, zwlr_virtual_pointer_v1*> m_otherPointers;
     QByteArray m_keymapData;
     bool m_hasKeymap = false;
     std::map<uint32_t, uint32_t> m_modifierKeys; // evdev key -> modifier mask
@@ -350,7 +472,11 @@ struct WaylandWorker {
     {
         if (p) wl_proxy_set_queue(reinterpret_cast<wl_proxy*>(p), m_queue);
     }
-    WorkerSlot *slot(int n) { return n >= 0 && n < int(m_slots.size()) ? m_slots[size_t(n)].get() : nullptr; }
+    WorkerSlot *slot(int n)
+    {
+        for (auto &sp : m_slots) if (sp->index == n) return sp.get();
+        return nullptr;
+    }
     void wake()
     {
         if (m_wakeFd >= 0) {
@@ -367,7 +493,8 @@ struct WaylandWorker {
     void reportLost(const QString &reason)
     {
         if (m_lostReported.exchange(true)) return;
-        if (m_owner) QMetaObject::invokeMethod(m_owner, "onWorkerLost", Qt::QueuedConnection, Q_ARG(QString, reason));
+        if (m_owner) QMetaObject::invokeMethod(m_owner, "onWorkerLostForGeneration", Qt::QueuedConnection,
+            Q_ARG(int, m_generation), Q_ARG(QString, reason));
     }
     void run();
     bool initialize(QString *err);
@@ -389,10 +516,9 @@ struct WaylandWorker {
     void failFrame(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, const QString &why);
     bool allocateBuffers(WorkerSlot &s, int w, int h, int stride);
     void destroyBuffers(WorkerSlot &s);
-    zwlr_virtual_pointer_v1 *pointerForOutput(wl_output *out);
 };
 
-WaylandWorker::WaylandWorker(QObject *owner, const QList<QPair<QString, FrameEncoder*>> &specs) : m_owner(owner)
+WaylandWorker::WaylandWorker(QObject *owner, const QList<WorkerSpec> &specs, int generation) : m_owner(owner), m_generation(generation)
 {
     m_wakeFd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
     if (m_wakeFd < 0) {
@@ -401,12 +527,18 @@ WaylandWorker::WaylandWorker(QObject *owner, const QList<QPair<QString, FrameEnc
         m_initDone = true;
         return;
     }
+    int index = 0;
     for (const auto &sp : specs) {
         auto s = std::make_unique<WorkerSlot>();
         s->worker = this;
-        s->outputName = sp.first;
-        s->encoder = sp.second;
-        s->encode = std::make_unique<EncodeWorker>(sp.second);
+        s->index = sp.slotIndex;
+        s->workerIndex = index++;
+        s->outputName = sp.outputName;
+        s->encoder = sp.encoder;
+        s->mirror = sp.mirror;
+        s->expectedW = sp.expectedW;
+        s->expectedH = sp.expectedH;
+        s->encode = std::make_unique<EncodeWorker>(sp.encoder);
         m_slots.push_back(std::move(s));
     }
     m_thread = std::thread([this] { run(); });
@@ -813,6 +945,8 @@ void WaylandWorker::processCommands()
         case Command::StartVideo:
             if (auto *s = slot(c.n)) {
                 s->active = true;
+                s->lost = false;
+                s->retryPending = false;
                 s->keyframe = true;
                 requestFrame(s);
             }
@@ -825,6 +959,12 @@ void WaylandWorker::processCommands()
                 s->paused = c.on;
                 if (s->paused) { if (s->encode) s->encode->clearPending(); }
                 else if (s->active) requestFrame(s);
+            }
+            break;
+        case Command::RetryFrame:
+            if (auto *s = slot(c.n)) {
+                s->retryPending = false;
+                if (s->active && !s->paused && !s->lost) requestFrame(s);
             }
             break;
         case Command::Rel:
@@ -879,17 +1019,9 @@ void WaylandWorker::processCommands()
             }
             break;
         case Command::CenterSlot:
-            if (auto *s = slot(0); s && s->boundPointer) {
+            if (auto *s = slot(c.n); s && s->boundPointer) {
                 zwlr_virtual_pointer_v1_motion_absolute(s->boundPointer, now, 1, 1, 2, 2);
                 touch(s->boundPointer);
-            }
-            break;
-        case Command::CenterOutput:
-            if (auto *out = m_outputsByName.value(c.name, nullptr); out) {
-                if (auto *p = pointerForOutput(out)) {
-                    zwlr_virtual_pointer_v1_motion_absolute(p, now, 1, 1, 2, 2);
-                    touch(p);
-                }
             }
             break;
         }
@@ -897,21 +1029,9 @@ void WaylandWorker::processCommands()
     for (auto *p : touched) zwlr_virtual_pointer_v1_frame(p);
 }
 
-zwlr_virtual_pointer_v1 *WaylandWorker::pointerForOutput(wl_output *out)
-{
-    if (!out || !m_vptrMgr || !m_seat) return nullptr;
-    for (auto &sp : m_slots) if (sp->output == out && sp->boundPointer) return sp->boundPointer;
-    if (auto it = m_otherPointers.find(out); it != m_otherPointers.end()) return it->second;
-    auto *p = zwlr_virtual_pointer_manager_v1_create_virtual_pointer_with_output(m_vptrMgr, m_seat, out);
-    if (!p) return nullptr;
-    setQueue(p);
-    m_otherPointers[out] = p;
-    return p;
-}
-
 void WaylandWorker::requestFrame(WorkerSlot *s)
 {
-    if (!s || !s->active || s->paused || s->lost || s->frame || !m_screencopyMgr || !s->output || m_lostReported.load()) return;
+    if (!s || !s->active || s->paused || s->lost || s->waitingForSize || s->frame || !m_screencopyMgr || !s->output || m_lostReported.load()) return;
     auto *f = zwlr_screencopy_manager_v1_capture_output(m_screencopyMgr, 1, s->output);
     if (!f) return;
     s->frame = f;
@@ -1041,6 +1161,28 @@ void WaylandWorker::onFrameBuffer(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, ui
         failFrame(s, f, QStringLiteral("Hyprland offered an invalid frame size."));
         return;
     }
+    // A transform-only rule update is applied by Hyprland after the monitor JSON changes.
+    // Reject a frame whose dimensions do not match the current transform instead of encoding it;
+    // the owner reconnects to get fresh capture session constraints.
+    if (s->expectedW > 0 && s->expectedH > 0
+        && (int(width) != s->expectedW || int(height) != s->expectedH)) {
+        zwlr_screencopy_frame_v1_destroy(f);
+        s->frame = nullptr;
+        s->frameCopied = false;
+        s->frameHasBuffer = false;
+        s->frameFlags = 0;
+        s->activeBuffer = -1;
+        s->waitingForSize = true;
+        if (m_owner) QMetaObject::invokeMethod(m_owner, "onSlotCaptureSizeMismatch", Qt::QueuedConnection,
+            Q_ARG(int, m_generation), Q_ARG(int, s->index), Q_ARG(int, int(width)), Q_ARG(int, int(height)),
+            Q_ARG(int, s->expectedW), Q_ARG(int, s->expectedH));
+        return;
+    }
+    if (!s->sizeConfirmed) {
+        s->sizeConfirmed = true;
+        if (m_owner) QMetaObject::invokeMethod(m_owner, "onSlotCaptureSizeOk", Qt::QueuedConnection,
+            Q_ARG(int, m_generation), Q_ARG(int, s->index));
+    }
     const uint64_t total = uint64_t(stride) * uint64_t(height);
     if (total > uint64_t(INT_MAX)) {
         failFrame(s, f, QStringLiteral("Hyprland offered a frame that is too large."));
@@ -1053,7 +1195,6 @@ void WaylandWorker::onFrameBuffer(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, ui
     s->frameW = int(width);
     s->frameH = int(height);
     s->frameStride = int(stride);
-    s->frameFlags = 0;
     s->activeBuffer = s->nextBuffer;
     s->nextBuffer = 1 - s->nextBuffer;
     s->frameHasBuffer = true;
@@ -1072,6 +1213,7 @@ void WaylandWorker::onFrameReady(WorkerSlot *s, zwlr_screencopy_frame_v1 *f)
     zwlr_screencopy_frame_v1_destroy(f);
     s->frame = nullptr;
     const bool flip = s->frameFlags & ZWLR_SCREENCOPY_FRAME_V1_FLAGS_Y_INVERT;
+    bool resized = false;
     if (s->active && !s->paused && !s->lost && !m_lostReported.load() && s->frameHasBuffer && s->activeBuffer >= 0 && s->encoder) {
         const auto &b = s->buffers[s->activeBuffer];
         const int w = s->frameW, h = s->frameH, stride = s->frameStride;
@@ -1082,20 +1224,45 @@ void WaylandWorker::onFrameReady(WorkerSlot *s, zwlr_screencopy_frame_v1 *f)
                 const int sy = flip ? (h - 1 - y) : y;
                 std::memcpy(s->pixels.data() + size_t(y) * size_t(w) * 4, src + size_t(sy) * size_t(stride), size_t(w) * 4);
             }
+            const bool sizeChanged = s->lastFrameW > 0 && (w != s->lastFrameW || h != s->lastFrameH);
+            s->lastFrameW = w;
+            s->lastFrameH = h;
+            if (sizeChanged) s->keyframe = true;
             if (s->encode) s->encode->push(s->pixels, QSize(w, h), std::exchange(s->keyframe, false));
+            resized = sizeChanged;
         }
     }
     s->frameCopied = false;
     s->frameHasBuffer = false;
     s->frameFlags = 0;
     s->activeBuffer = -1;
+    if (m_owner && s->hadFrameFailure) {
+        s->hadFrameFailure = false;
+        QMetaObject::invokeMethod(m_owner, "onFrameRecovered", Qt::QueuedConnection, Q_ARG(int, m_generation), Q_ARG(int, s->index));
+    } else if (m_owner && resized) {
+        QMetaObject::invokeMethod(m_owner, "onFrameResized", Qt::QueuedConnection, Q_ARG(int, m_generation), Q_ARG(int, s->index));
+    }
     if (s->active && !s->paused && !s->lost) requestFrame(s);
 }
 
 void WaylandWorker::onFrameFailed(WorkerSlot *s, zwlr_screencopy_frame_v1 *f)
 {
     if (!s || s->frame != f) return;
-    failFrame(s, f, QStringLiteral("Hyprland could not capture the display."));
+    // A mode, scale or transform change fails the frame in progress. Destroy it and let the owner
+    // re-read the monitor layout before retrying; a user-disabled output becomes a slot failure.
+    zwlr_screencopy_frame_v1_destroy(f);
+    s->frame = nullptr;
+    s->frameCopied = false;
+    s->frameHasBuffer = false;
+    s->frameFlags = 0;
+    s->activeBuffer = -1;
+    if (!s->active || s->paused || s->lost) return;
+    s->keyframe = true;
+    s->hadFrameFailure = true;
+    if (s->retryPending) return;
+    s->retryPending = true;
+    if (m_owner) QMetaObject::invokeMethod(m_owner, "onSlotFrameFailed", Qt::QueuedConnection,
+        Q_ARG(int, m_generation), Q_ARG(int, s->index), Q_ARG(QString, QStringLiteral("Hyprland failed to capture the display.")));
 }
 
 void WaylandWorker::releaseHeldInputs()
@@ -1138,8 +1305,6 @@ void WaylandWorker::cleanup()
         }
         s.output = nullptr;
     }
-    for (auto &p : m_otherPointers) if (p.second) zwlr_virtual_pointer_v1_destroy(p.second);
-    m_otherPointers.clear();
     if (m_unbound) {
         zwlr_virtual_pointer_v1_destroy(m_unbound);
         m_unbound = nullptr;
@@ -1212,6 +1377,47 @@ public:
         connect(&m_centerTimer, &QTimer::timeout, this, [this] {
             if (m_needCenter && !m_slots.empty() && m_worker) centerPointer();
         });
+        m_retryTimer.setSingleShot(true);
+        m_retryTimer.setInterval(100);
+        connect(&m_retryTimer, &QTimer::timeout, this, [this] {
+            const auto pending = std::exchange(m_pendingFrameRetries, {});
+            if (!m_worker) return;
+            for (const int n : pending) {
+                if (!slot(n)) continue;
+                Command c;
+                c.type = Command::RetryFrame;
+                c.n = n;
+                send(std::move(c));
+            }
+        });
+        m_transformTimer.setSingleShot(true);
+        m_transformTimer.setInterval(120);
+        connect(&m_transformTimer, &QTimer::timeout, this, [this] {
+            if (!m_worker || m_slots.empty()) return;
+            QList<HyprMonitor> all;
+            if (!hyprMonitors(&all, true)) { requestRecovery(); return; }
+            applyGeometry(all, true, true);
+            bool changed = false;
+            for (const auto &sp : m_slots) {
+                if (sp->inWorker && !sp->failed && sp->hasCurrent && sp->workerTransform != sp->current.transform) {
+                    changed = true;
+                    break;
+                }
+            }
+            if (!changed) return;
+            if (!restartWorker()) requestRecovery();
+        });
+        m_sizeRetryTimer.setSingleShot(true);
+        m_sizeRetryTimer.setInterval(120);
+        connect(&m_sizeRetryTimer, &QTimer::timeout, this, [this] {
+            if (!m_worker || m_slots.empty()) return;
+            QList<HyprMonitor> all;
+            if (!hyprMonitors(&all, true)) { requestRecovery(); return; }
+            applyGeometry(all, true, true);
+            if (!restartWorker()) requestRecovery();
+        });
+        m_monitorTimer.setInterval(250);
+        connect(&m_monitorTimer, &QTimer::timeout, this, [this] { checkMonitors(); });
     }
     ~HyprTarget() override { close(); }
     bool hasPermission() override { return true; }
@@ -1219,6 +1425,14 @@ public:
     bool open(const QList<Monitor> &l, QString *error) override
     {
         close();
+        m_lostSent = false;
+        // Before creating anything, remove every output whose strict name starts with the sacred
+        // prefix (including disabled ones) and confirm none remain. Nothing is reused.
+        QString cleanupError;
+        if (!removeCrashOutputs(&cleanupError)) {
+            if (error) *error = cleanupError;
+            return false;
+        }
         m_evalAvailable = probeHyprEval();
         if (l.isEmpty()) {
             if (error) *error = tr("No displays were requested.");
@@ -1245,17 +1459,28 @@ public:
         for (int i = 0; i < l.size(); ++i) {
             auto s = std::make_unique<Slot>();
             s->mon = l[i];
-            s->outputName = s->isMirror() ? s->mon.name : QStringLiteral("Pontella-%1").arg(i + 1);
+            s->outputName = s->isMirror() ? s->mon.name : kOutputPrefix + QString::number(i + 1);
             s->created = !s->isMirror();
             m_slots.push_back(std::move(s));
         }
 
+        QSet<QString> mirroredOutputs;
+        for (const auto &sp : m_slots) if (sp->isMirror()) mirroredOutputs.insert(sp->outputName);
         QStringList createdOutputs;
         const auto rollback = [&] {
             m_centerTimer.stop();
+            m_retryTimer.stop();
+            m_monitorTimer.stop();
+            m_transformTimer.stop();
+            m_sizeRetryTimer.stop();
+            m_pendingFrameRetries.clear();
+            m_frameFailures.clear();
+            m_sizeMismatches.clear();
+            m_recoveryUsed = false;
+            m_recovering = false;
             m_worker.reset();
             restoreMovedMonitors();
-            for (auto it = createdOutputs.crbegin(); it != createdOutputs.crend(); ++it) removeOutputIpc(*it);
+            for (auto it = createdOutputs.crbegin(); it != createdOutputs.crend(); ++it) removeCreatedOutput(*it, 1000);
             m_slots.clear();
             m_rects.clear();
             m_fence = {};
@@ -1281,6 +1506,7 @@ public:
             m_inhibitFd = inhibitSleep();
             QString werr;
             if (!startWorker(&werr)) return abortOpen(werr.isEmpty() ? tr("Hyprland could not start the display backend.") : werr);
+            m_monitorTimer.start();
             return true;
         }
 
@@ -1299,7 +1525,7 @@ public:
         for (const auto &m : before) desired.insert(m.name, QPoint(m.x, m.y));
         QList<QRect> localRects;
         for (const auto &m : before) {
-            if (m.name.contains("Pontella-")) continue;
+            if (isPontellaOutput(m.name)) continue;
             const QSize ls = m.logical();
             const QRect r(m.x, m.y, ls.width(), ls.height());
             if (r.width() > 0 && r.height() > 0) localRects << r;
@@ -1338,70 +1564,53 @@ public:
                 if (QPoint p; savedPoint(sp->outputName, &p)) desired.insert(sp->outputName, p);
             }
             for (const auto &m : before) {
+                if (mirroredOutputs.contains(m.name)) continue;
                 if (QPoint p; savedPoint(m.name, &p)) desired.insert(m.name, p);
             }
         }
         int minX = INT_MAX, minY = INT_MAX;
-        for (const auto &p : desired) {
-            minX = std::min(minX, p.x());
-            minY = std::min(minY, p.y());
+        for (auto it = desired.cbegin(); it != desired.cend(); ++it) {
+            if (mirroredOutputs.contains(it.key())) continue;
+            minX = std::min(minX, it.value().x());
+            minY = std::min(minY, it.value().y());
         }
         const QPoint shift(minX < 0 ? -minX : 0, minY < 0 ? -minY : 0);
-        if (!shift.isNull()) for (auto &p : desired) p += shift;
+        if (!shift.isNull()) for (auto it = desired.begin(); it != desired.end(); ++it) {
+            if (!mirroredOutputs.contains(it.key())) it.value() += shift;
+        }
 
-        QSet<QString> knownNames;
-        for (const auto &m : before) knownNames.insert(m.name);
         for (auto &sp : m_slots) {
             if (sp->isMirror()) continue;
             const QString requested = sp->outputName;
+            {
+                QList<HyprMonitor> pre;
+                if (!hyprMonitors(&pre, true)) return abortOpen(tr("Hyprland's monitors could not be listed."));
+                if (findMonitor(pre, requested))
+                    return abortOpen(tr("Hyprland still has display %1 after cleanup.").arg(requested));
+            }
             const QString response = hyprIpc(QStringLiteral("output create headless %1").arg(requested).toUtf8()).trimmed();
             if (response != QStringLiteral("ok")) {
                 return abortOpen(tr("Hyprland could not create display %1: %2").arg(requested, response.isEmpty() ? tr("no response") : response));
             }
             createdOutputs << requested;
-            knownNames.insert(requested);
-            QString actual = requested;
             bool found = false;
             QElapsedTimer timer;
             timer.start();
             while (timer.elapsed() < 2000) {
-                const auto ms = fetchMonitors();
-                bool exact = false;
-                QString candidate;
-                for (const auto &m : ms) {
-                    if (m.name == requested) {
-                        exact = true;
-                        break;
-                    }
-                    if (!knownNames.contains(m.name) && candidate.isEmpty()) candidate = m.name;
-                }
-                if (exact) {
-                    actual = requested;
-                    found = true;
-                    break;
-                }
-                if (!candidate.isEmpty()) {
-                    actual = candidate;
+                QList<HyprMonitor> ms;
+                if (hyprMonitors(&ms, true) && findMonitor(ms, requested)) {
                     found = true;
                     break;
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
-            if (!found) return abortOpen(tr("Hyprland did not create display %1.").arg(requested));
-            if (actual != requested) {
-                if (desired.contains(requested)) {
-                    const QPoint p = desired.take(requested);
-                    desired.insert(actual, p);
-                }
-                sp->outputName = actual;
-                createdOutputs.last() = actual;
-                knownNames.remove(requested);
-            }
-            knownNames.insert(actual);
+            if (!found)
+                return abortOpen(tr("Hyprland did not create display %1: output create did not take effect.").arg(requested));
         }
 
         QList<QPair<HyprMonitor, QPoint>> moves;
         for (const auto &m : before) {
+            if (mirroredOutputs.contains(m.name)) continue;
             const QPoint target = desired.value(m.name, QPoint(m.x, m.y));
             if (target != QPoint(m.x, m.y)) moves.append({m, target});
         }
@@ -1423,19 +1632,42 @@ public:
             }
         }
 
-        QList<HyprMonitor> finalMs;
-        bool verified = false;
+        const auto createdOutputError = [&](const QList<HyprMonitor> &all) -> QString {
+            for (const auto &sp : m_slots) {
+                if (sp->isMirror()) continue;
+                const HyprMonitor *m = findMonitor(all, sp->outputName);
+                if (!m)
+                    return tr("Hyprland did not create display %1: output create did not take effect.").arg(sp->outputName);
+                if (m->width <= 0 || m->height <= 0)
+                    return tr("Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.").arg(sp->outputName).arg(m->width).arg(m->height);
+                if (m->disabled)
+                    return tr("Hyprland left display %1 disabled: eval hl.monitor did not apply.").arg(sp->outputName);
+                const QSize cap = m->captureSize();
+                if (cap.width() != sp->mon.w || cap.height() != sp->mon.h)
+                    return tr("Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.")
+                        .arg(sp->outputName).arg(cap.width()).arg(cap.height()).arg(sp->mon.w).arg(sp->mon.h);
+            }
+            return {};
+        };
+        QList<HyprMonitor> finalAll;
+        bool listed = false, verified = false;
         QElapsedTimer verifyTimer;
         verifyTimer.start();
         while (verifyTimer.elapsed() < 2000) {
-            finalMs = fetchMonitors();
+            if (!hyprMonitors(&finalAll, true)) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                continue;
+            }
+            listed = true;
             bool all = true;
             for (const auto &sp : m_slots) {
                 if (sp->isMirror()) continue;
                 const QPoint p = desired.value(sp->outputName);
-                const HyprMonitor *found = nullptr;
-                for (const auto &m : finalMs) if (m.name == sp->outputName) { found = &m; break; }
-                if (!found || found->width != sp->mon.w || found->height != sp->mon.h || found->x != p.x() || found->y != p.y()
+                const HyprMonitor *found = findMonitor(finalAll, sp->outputName);
+                if (!found || found->disabled || found->width <= 0 || found->height <= 0
+                    || found->width != sp->mon.w || found->height != sp->mon.h
+                    || found->captureSize() != QSize(sp->mon.w, sp->mon.h)
+                    || found->x != p.x() || found->y != p.y()
                     || found->transform != 0 || std::abs(found->scale - 1.0) > 0.001) {
                     all = false;
                     break;
@@ -1447,7 +1679,19 @@ public:
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-        if (!verified || !updateGeometry(finalMs)) return abortOpen(tr("Hyprland did not apply the display layout."));
+        if (!verified) {
+            if (!listed) return abortOpen(tr("Hyprland's monitors could not be listed."));
+            const QString why = createdOutputError(finalAll);
+            return abortOpen(why.isEmpty() ? tr("Hyprland did not apply the display layout.") : why);
+        }
+        if (!updateGeometry(finalAll)) return abortOpen(tr("Hyprland did not apply the display layout."));
+        for (const auto &sp : m_slots) {
+            if (sp->isMirror()) continue;
+            const QSize cap = sp->current.captureSize();
+            if (!sp->hasCurrent || sp->current.disabled || sp->current.width <= 0 || sp->current.height <= 0
+                || cap.width() != sp->mon.w || cap.height() != sp->mon.h)
+                return abortOpen(createdOutputError(finalAll));
+        }
 
         m_arranged = true;
         m_here = false;
@@ -1455,17 +1699,34 @@ public:
         m_inhibitFd = inhibitSleep();
         QString werr;
         if (!startWorker(&werr)) return abortOpen(werr.isEmpty() ? tr("Hyprland could not start the display backend.") : werr);
+        m_monitorTimer.start();
         return true;
     }
 
     void close() override
     {
-        if (m_slots.empty() && !m_worker && m_restore.isEmpty()) return;
-        saveLayout();
+        ++m_generation;
+        m_monitorTimer.stop();
         m_centerTimer.stop();
+        m_retryTimer.stop();
+        m_transformTimer.stop();
+        m_sizeRetryTimer.stop();
+        m_pendingFrameRetries.clear();
+        m_frameFailures.clear();
+        m_sizeMismatches.clear();
+        m_recoveryUsed = false;
+        m_recovering = false;
+        if (m_slots.empty() && !m_worker && m_restore.isEmpty()) {
+            m_inhibitFd = QDBusUnixFileDescriptor();
+            return;
+        }
+        saveLayout();
         m_worker.reset();
         restoreMovedMonitors();
-        for (const auto &sp : m_slots) if (sp->created) removeOutputIpc(sp->outputName);
+        for (const auto &sp : m_slots) {
+            if (sp->created && !removeCreatedOutput(sp->outputName, 1000))
+                qWarning("could not remove display %s", qPrintable(sp->outputName));
+        }
         m_slots.clear();
         m_rects.clear();
         m_fence = {};
@@ -1481,6 +1742,7 @@ public:
     {
         if (auto *s = slot(n)) {
             s->active = true;
+            if (s->failed) return;
             Command c;
             c.type = Command::StartVideo;
             c.n = n;
@@ -1570,15 +1832,76 @@ public:
     {
         if (m_slots.empty() || m_here == here) return;
         m_here = here;
+        updateFence();
         centerPointer();
     }
 
 public Q_SLOTS:
+    // Kept for explicit simulated loss in tests; real worker loss goes through the generation check below
     void onWorkerLost(const QString &reason)
     {
         if (m_slots.empty() && !m_worker) return;
-        close();
-        Q_EMIT lost(reason);
+        finishWithLoss(reason);
+    }
+    void onWorkerLostForGeneration(int generation, const QString &reason)
+    {
+        if (generation != m_generation || !m_worker) return;
+        qWarning("Hyprland backend connection lost: %s", qPrintable(reason));
+        requestRecovery();
+    }
+    void onSlotFrameFailed(int generation, int n, const QString &why)
+    {
+        if (generation != m_generation || !m_worker) return;
+        auto *s = slot(n);
+        if (!s) return;
+        checkMonitors();
+        if (generation != m_generation || !m_worker) return;
+        s = slot(n);
+        if (!s || s->failed) return; // disabled slot is a slot failure, not a session loss
+        const int failures = ++m_frameFailures[n];
+        if (failures == 1) qWarning("display %d: %s", n, qPrintable(why));
+        if (failures > 30) {
+            const QString name = s->outputName;
+            finishWithLoss(tr("Display %1 was not found.").arg(name));
+            return;
+        }
+        m_pendingFrameRetries.insert(n);
+        if (!m_retryTimer.isActive()) m_retryTimer.start();
+    }
+    void onSlotCaptureSizeMismatch(int generation, int n, int gotW, int gotH, int wantW, int wantH)
+    {
+        if (generation != m_generation || !m_worker) return;
+        auto *s = slot(n);
+        if (!s) return;
+        m_pendingFrameRetries.remove(n);
+        m_frameFailures.remove(n);
+        const int attempts = ++m_sizeMismatches[n];
+        if (attempts == 1)
+            qWarning("display %d: Hyprland offered a %dx%d capture while %dx%d was expected; reconnecting",
+                     n, gotW, gotH, wantW, wantH);
+        if (attempts > 25) {
+            finishWithLoss(QStringLiteral("Hyprland closed the displays"));
+            return;
+        }
+        if (!m_sizeRetryTimer.isActive()) m_sizeRetryTimer.start();
+    }
+    void onSlotCaptureSizeOk(int generation, int n)
+    {
+        if (generation != m_generation) return;
+        m_sizeMismatches.remove(n);
+    }
+    void onFrameRecovered(int generation, int n)
+    {
+        if (generation != m_generation) return;
+        m_frameFailures.remove(n);
+        // The capture may have succeeded with the new mode even if the first monitors -j read was still old
+        checkMonitors();
+    }
+    void onFrameResized(int generation, int n)
+    {
+        Q_UNUSED(n);
+        if (generation != m_generation) return;
+        checkMonitors();
     }
 
 private:
@@ -1588,6 +1911,14 @@ private:
         bool created = false;
         bool active = false;
         bool paused = false;
+        bool failed = false;
+        bool inWorker = false;
+        int workerTransform = -1;
+        HyprMonitor current;
+        HyprMonitor lastGeometry;
+        bool hasCurrent = false;
+        bool hasLastGeometry = false;
+        QRectF rect;
         std::unique_ptr<FrameEncoder> encoder;
         bool isMirror() const { return !mon.name.isEmpty(); }
     };
@@ -1603,43 +1934,159 @@ private:
     {
         if (m_worker) m_worker->enqueue(std::move(c));
     }
-
-    bool updateGeometry(const QList<HyprMonitor> &ms)
+    int firstValidSlot() const
     {
+        for (int i = 0; i < int(m_rects.size()); ++i) if (!m_rects[i].isEmpty()) return i;
+        return -1;
+    }
+
+    bool updateGeometry(const QList<HyprMonitor> &ms, bool requireAll = true)
+    {
+        if (m_slots.empty()) return false;
         QList<QRectF> rects;
-        for (const auto &sp : m_slots) {
-            const HyprMonitor *found = nullptr;
-            for (const auto &m : ms) if (m.name == sp->outputName) { found = &m; break; }
-            if (!found) {
-                m_rects.clear();
-                m_fence = {};
-                return false;
+        bool allValid = true, any = false;
+        double firstScale = 1;
+        for (size_t i = 0; i < m_slots.size(); ++i) {
+            auto &sp = *m_slots[i];
+            const HyprMonitor *found = findMonitor(ms, sp.outputName);
+            bool active = false;
+            if (found && !found->disabled && found->width > 0 && found->height > 0) {
+                const QSize ls = found->logical();
+                if (ls.width() > 0 && ls.height() > 0) {
+                    sp.current = *found;
+                    sp.hasCurrent = true;
+                    if (sp.created) {
+                        sp.lastGeometry = *found;
+                        sp.hasLastGeometry = true;
+                    }
+                    sp.rect = QRectF(found->x, found->y, ls.width(), ls.height());
+                    sp.failed = false;
+                    rects << sp.rect;
+                    any = true;
+                    if (i == 0 && sp.isMirror()) firstScale = found->scale > 0 ? found->scale : 1;
+                    active = true;
+                }
             }
-            const QSize ls = found->logical();
-            if (ls.width() <= 0 || ls.height() <= 0) {
-                m_rects.clear();
-                m_fence = {};
-                return false;
+            if (!active) {
+                if (found) {
+                    sp.current = *found;
+                    sp.hasCurrent = true;
+                }
+                sp.rect = QRectF();
+                sp.failed = true;
+                rects << QRectF();
+                allValid = false;
             }
-            rects << QRectF(found->x, found->y, ls.width(), ls.height());
-        }
-        if (rects.isEmpty()) {
-            m_rects.clear();
-            m_fence = {};
-            return false;
         }
         m_rects = rects;
-        m_scale = double(m_slots[0]->mon.w) / m_rects[0].width();
-        if (m_scale <= 0) m_scale = 1;
-        m_fence = {};
-        if (m_slots[0]->isMirror() && m_rects.size() < ms.size()) m_fence.setBounds(m_rects);
-        return true;
+        if (!any || (requireAll && !allValid)) {
+            m_rects = rects;
+            m_fence = {};
+            m_scale = 1;
+            return false;
+        }
+        m_scale = (m_slots[0]->isMirror() && firstScale > 0) ? firstScale : 1;
+        updateFence();
+        return allValid || !requireAll;
     }
+
+    void applyGeometry(const QList<HyprMonitor> &ms, bool allowFailed, bool notifyWorker)
+    {
+        QList<bool> wasFailed;
+        wasFailed.reserve(int(m_slots.size()));
+        for (const auto &sp : m_slots) wasFailed << sp->failed;
+        const auto oldRects = m_rects;
+        updateGeometry(ms, !allowFailed);
+        if (!notifyWorker || !m_worker) return;
+        for (int i = 0; i < int(m_slots.size()); ++i) {
+            if (wasFailed[i] == m_slots[size_t(i)]->failed) continue;
+            if (m_slots[size_t(i)]->failed) {
+                m_frameFailures.remove(i);
+                m_pendingFrameRetries.remove(i);
+                Command c;
+                c.type = Command::StopVideo;
+                c.n = i;
+                send(std::move(c));
+                qWarning("display %d: output %s is disabled or unavailable (slot failure)", i, qPrintable(m_slots[size_t(i)]->outputName));
+            } else if (m_slots[size_t(i)]->active && m_slots[size_t(i)]->inWorker) {
+                Command c;
+                c.type = Command::StartVideo;
+                c.n = i;
+                send(std::move(c));
+            }
+        }
+        if (m_rects != oldRects && m_here) centerPointer();
+    }
+
+    void updateFence()
+    {
+        if (m_slots.empty() || !m_slots[0]->isMirror() || !m_here || m_rects.isEmpty()) { m_fence = {}; return; }
+        if (m_fence.active() && m_fence.bounds() == m_rects) return; // polling must not reset the pointer position
+        m_fence = {};
+        m_fence.setBounds(m_rects);
+    }
+
+    bool hasMissingCreated(const QList<HyprMonitor> &all) const
+    {
+        for (const auto &sp : m_slots) {
+            if (sp->created && !findMonitor(all, sp->outputName)) return true;
+        }
+        return false;
+    }
+
+    void checkMonitors()
+    {
+        if (m_slots.empty() || m_recovering) return;
+        if (!m_worker) {
+            requestRecovery();
+            return;
+        }
+        QList<HyprMonitor> all;
+        if (!hyprMonitors(&all, true)) {
+            requestRecovery();
+            return;
+        }
+        if (hasMissingCreated(all)) {
+            requestRecovery();
+            return;
+        }
+        applyGeometry(all, true, true);
+        bool needRestart = false;
+        bool transformChange = false;
+        for (const auto &sp : m_slots) {
+            const bool shouldInclude = !sp->failed && sp->hasCurrent;
+            if (sp->inWorker != shouldInclude) {
+                needRestart = true;
+                break;
+            }
+            if (shouldInclude && sp->workerTransform != sp->current.transform) transformChange = true;
+        }
+        if (needRestart) {
+            m_transformTimer.stop();
+            if (!restartWorker()) requestRecovery();
+        } else if (transformChange) {
+            // Stop capturing on the old connection while Hyprland applies the soft transform rule.
+            for (int i = 0; i < int(m_slots.size()); ++i) {
+                const auto &sp = *m_slots[size_t(i)];
+                if (!sp.inWorker || sp.failed || !sp.hasCurrent || sp.workerTransform == sp.current.transform) continue;
+                Command c;
+                c.type = Command::StopVideo;
+                c.n = i;
+                send(std::move(c));
+            }
+            m_transformTimer.start();
+        }
+    }
+
+    void refreshMirrorGeometry() { checkMonitors(); }
 
     bool startWorker(QString *error)
     {
+        for (auto &sp : m_slots) { sp->inWorker = false; sp->workerTransform = -1; }
+        QList<WorkerSpec> specs;
         for (size_t i = 0; i < m_slots.size(); ++i) {
             auto &s = *m_slots[i];
+            if (s.failed || !s.hasCurrent) continue; // unavailable/disabled slots are left out of the connection
             s.encoder = std::make_unique<FrameEncoder>();
             connect(s.encoder.get(), &FrameEncoder::packet, this, [this, n = int(i)](bool keyframe, const QByteArray &data) {
                 Q_EMIT packet(n, keyframe, data);
@@ -1647,52 +2094,231 @@ private:
             connect(s.encoder.get(), &FrameEncoder::failed, this, [n = int(i)](const QString &why) {
                 qWarning("display %d: %s", n, qPrintable(why));
             }, Qt::QueuedConnection);
+            const QSize cap = s.current.captureSize();
+            specs.append({s.outputName, s.encoder.get(), s.isMirror(), int(i), cap.width(), cap.height()});
         }
-        QList<QPair<QString, FrameEncoder*>> specs;
-        for (const auto &sp : m_slots) specs.append({sp->outputName, sp->encoder.get()});
-        auto w = std::make_unique<WaylandWorker>(this, specs);
+        const int generation = ++m_generation;
+        auto w = std::make_unique<WaylandWorker>(this, specs, generation);
         if (!w->ok()) {
             if (error) *error = w->error();
             return false;
+        }
+        for (auto &sp : m_slots) {
+            if (sp->failed || !sp->hasCurrent) continue;
+            sp->inWorker = true;
+            sp->workerTransform = sp->current.transform;
         }
         m_worker = std::move(w);
         return true;
     }
 
+    // Hyprland keeps the old screencopy session constraints when an output transform changes
+    // (scale and mode changes update it, transforms do not). A fresh Wayland connection gets a
+    // fresh session with the swapped buffer dimensions. Input devices are recreated too.
+    bool restartWorker()
+    {
+        m_worker.reset();
+        m_retryTimer.stop();
+        m_transformTimer.stop();
+        m_sizeRetryTimer.stop();
+        m_pendingFrameRetries.clear();
+        m_frameFailures.clear();
+        QString error;
+        if (!startWorker(&error)) {
+            qWarning("Hyprland could not restart the display backend: %s", qPrintable(error));
+            return false;
+        }
+        for (int i = 0; i < int(m_slots.size()); ++i) {
+            auto &sp = *m_slots[size_t(i)];
+            if (!sp.inWorker || !sp.active) continue;
+            if (sp.paused) {
+                Command p;
+                p.type = Command::Paused;
+                p.n = i;
+                p.on = true;
+                send(std::move(p));
+            }
+            Command c;
+            c.type = Command::StartVideo;
+            c.n = i;
+            send(std::move(c));
+        }
+        if (m_here) centerPointer();
+        return true;
+    }
+
+    void finishWithLoss(const QString &reason)
+    {
+        if (std::exchange(m_lostSent, true)) return;
+        close();
+        Q_EMIT lost(reason);
+    }
+
+    void failClosed() { finishWithLoss(QStringLiteral("Hyprland closed the displays")); }
+
+    bool recreateDisplays()
+    {
+        m_worker.reset();
+        QList<HyprMonitor> all;
+        if (!hyprMonitors(&all, true)) return false;
+        // Remove any of our own remaining headless outputs, then recreate every created slot at its last geometry
+        for (const auto &sp : m_slots) {
+            if (!sp->created) continue;
+            if (findMonitor(all, sp->outputName) && !removeCreatedOutput(sp->outputName, 1500)) return false;
+        }
+        all.clear();
+        if (!hyprMonitors(&all, true)) return false;
+        for (const auto &sp : m_slots) {
+            if (sp->created) continue;
+            const auto *m = findMonitor(all, sp->outputName);
+            if (!m || m->disabled || m->width <= 0 || m->height <= 0) return false;
+        }
+        for (const auto &sp : m_slots) {
+            if (!sp->created) continue;
+            const QString response = hyprIpc(QStringLiteral("output create headless %1").arg(sp->outputName).toUtf8()).trimmed();
+            if (response != QStringLiteral("ok")) return false;
+            bool appeared = false;
+            QElapsedTimer timer;
+            timer.start();
+            while (timer.elapsed() < 2000) {
+                QList<HyprMonitor> active;
+                if (!hyprMonitors(&active)) return false;
+                if (const auto *m = findMonitor(active, sp->outputName); m && !m->disabled && m->width > 0 && m->height > 0) {
+                    appeared = true;
+                    break;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
+            if (!appeared) return false;
+            int w = sp->mon.w, h = sp->mon.h, x = 0, y = 0, transform = 0;
+            double scale = 1, refresh = 60;
+            if (sp->hasLastGeometry) {
+                w = sp->lastGeometry.width > 0 ? sp->lastGeometry.width : w;
+                h = sp->lastGeometry.height > 0 ? sp->lastGeometry.height : h;
+                x = sp->lastGeometry.x;
+                y = sp->lastGeometry.y;
+                scale = sp->lastGeometry.scale > 0 ? sp->lastGeometry.scale : 1;
+                transform = sp->lastGeometry.transform;
+                refresh = sp->lastGeometry.refresh > 0 ? sp->lastGeometry.refresh : 60;
+            }
+            QString merr;
+            if (!setHyprMonitor(sp->outputName, w, h, refresh, x, y, scale, transform, m_evalAvailable, &merr)) return false;
+        }
+        QElapsedTimer verifyTimer;
+        verifyTimer.start();
+        bool verified = false;
+        while (verifyTimer.elapsed() < 2000) {
+            QList<HyprMonitor> active;
+            if (!hyprMonitors(&active, true)) return false;
+            bool ok = true;
+            for (const auto &sp : m_slots) {
+                const auto *m = findMonitor(active, sp->outputName);
+                if (!m || m->disabled || m->width <= 0 || m->height <= 0) {
+                    ok = false;
+                    break;
+                }
+                if (sp->created && sp->hasLastGeometry
+                    && (m->x != sp->lastGeometry.x || m->y != sp->lastGeometry.y || m->width != sp->lastGeometry.width
+                        || m->height != sp->lastGeometry.height || m->transform != sp->lastGeometry.transform
+                        || std::abs(m->scale - sp->lastGeometry.scale) > 0.001)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) {
+                verified = true;
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        if (!verified) return false;
+        if (!hyprMonitors(&all, true) || !updateGeometry(all, true)) return false;
+        QString werr;
+        if (!startWorker(&werr)) return false;
+        m_frameFailures.clear();
+        m_pendingFrameRetries.clear();
+        for (int i = 0; i < int(m_slots.size()); ++i) {
+            auto &sp = *m_slots[size_t(i)];
+            if (!sp.active) continue;
+            if (sp.paused) {
+                Command p;
+                p.type = Command::Paused;
+                p.n = i;
+                p.on = true;
+                send(std::move(p));
+            }
+            Command c;
+            c.type = Command::StartVideo;
+            c.n = i;
+            send(std::move(c));
+        }
+        return true;
+    }
+
+    void requestRecovery()
+    {
+        if (m_slots.empty() || m_recovering) return;
+        if (m_recoveryUsed) {
+            failClosed();
+            return;
+        }
+        m_recoveryUsed = true;
+        m_recovering = true;
+        m_monitorTimer.stop();
+        m_centerTimer.stop();
+        m_retryTimer.stop();
+        m_pendingFrameRetries.clear();
+        const bool ok = recreateDisplays();
+        m_recovering = false;
+        if (!ok) {
+            failClosed();
+            return;
+        }
+        m_frameFailures.clear();
+        m_monitorTimer.start();
+        if (m_here) centerPointer();
+    }
+
     void centerPointer()
     {
         if (m_slots.empty() || !m_worker) return;
-        if (m_here || m_slots[0]->isMirror()) {
+        if (m_here) {
             m_needCenter = false;
             m_fence.center();
+            const int n = firstValidSlot();
+            if (n < 0) return;
             Command c;
             c.type = Command::CenterSlot;
+            c.n = n;
             send(std::move(c));
             return;
         }
-        // Control is elsewhere and no display is mirrored: return to a screen visible on this computer
-        QString name;
-        for (auto *s : QGuiApplication::screens()) {
-            if (s->name().contains("Pontella-")) continue;
-            name = s->name();
-            break;
+        // Control is elsewhere: return to a screen visible on this computer without using a mirrored output's bound pointer
+        const auto ms = fetchMonitors();
+        const HyprMonitor *target = nullptr;
+        if (!m_slots.empty() && m_slots[0]->isMirror()) {
+            for (const auto &m : ms) if (m.name == m_slots[0]->mon.name) { target = &m; break; }
         }
-        if (name.isEmpty()) {
-            for (const auto &m : fetchMonitors()) {
-                if (m.name.contains("Pontella-")) continue;
-                name = m.name;
+        if (!target) {
+            for (const auto &m : ms) {
+                if (isPontellaOutput(m.name)) continue;
+                target = &m;
                 break;
             }
         }
-        if (name.isEmpty()) {
+        QPointF cursor;
+        if (!target || !fetchCursorPos(&cursor)) {
             m_needCenter = true;
             if (!m_centerTimer.isActive()) m_centerTimer.start();
             return;
         }
         m_needCenter = false;
+        const QSize ls = target->logical();
+        const QPointF center(target->x + ls.width() / 2.0, target->y + ls.height() / 2.0);
         Command c;
-        c.type = Command::CenterOutput;
-        c.name = name;
+        c.type = Command::Rel;
+        c.x = center.x() - cursor.x();
+        c.y = center.y() - cursor.y();
         send(std::move(c));
     }
 
@@ -1700,6 +2326,9 @@ private:
     {
         const auto restore = m_restore;
         m_restore.clear();
+        if (hyprSocketPath().isEmpty()) return; // nothing to restore when Hyprland is gone
+        QList<HyprMonitor> current;
+        if (!hyprMonitors(&current)) return; // socket stale or compositor unreachable: nothing to restore
         for (const auto &m : restore) {
             QString error;
             if (!setHyprMonitor(m.name, m.width, m.height, m.refresh, m.x, m.y, m.scale, m.transform, m_evalAvailable, &error))
@@ -1727,10 +2356,15 @@ private:
     QList<QRectF> m_rects;
     QList<HyprMonitor> m_restore;
     PointerFence m_fence;
-    QTimer m_centerTimer;
+    QTimer m_centerTimer, m_retryTimer, m_monitorTimer, m_transformTimer, m_sizeRetryTimer;
+    QSet<int> m_pendingFrameRetries;
+    QHash<int, int> m_frameFailures, m_sizeMismatches;
     QDBusUnixFileDescriptor m_inhibitFd;
     double m_scale = 1;
+    int m_generation = 0;
     bool m_arranged = false, m_here = false, m_needCenter = false, m_evalAvailable = false;
+    bool m_recoveryUsed = false, m_recovering = false, m_lostSent = false;
+
 };
 }
 
