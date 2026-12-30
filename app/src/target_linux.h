@@ -11,6 +11,10 @@
 bool hasKwin();
 std::unique_ptr<Target> createKwinTarget(const QString &dir);
 #endif
+#ifdef PONTELLA_HYPRLAND
+bool hasHyprland();
+std::unique_ptr<Target> createHyprTarget(const QString &dir);
+#endif
 bool hasGnome();
 std::unique_ptr<Target> createGnomeTarget(const QString &dir);
 std::unique_ptr<ClipboardBackend> createGnomeClipboard(); // for the lending side; null if unavailable

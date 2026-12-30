@@ -12,6 +12,9 @@
 #include <QtGlobal>
 #ifdef Q_OS_LINUX
 #include "video_linux.h"
+#ifdef PONTELLA_HYPRLAND
+#include "target_linux.h"
+#endif
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
 #include "macos/keys.h"
@@ -40,6 +43,7 @@
 #include <QMimeData>
 #include <QComboBox>
 #include <QLineEdit>
+#include <QLocalServer>
 #include <QProgressBar>
 #include <QMenu>
 #include <QScopeGuard>
@@ -1294,6 +1298,29 @@ private Q_SLOTS:
         QVERIFY(q[0] == 200 && q[4] == 100 && q[16] == 100);
         for (const auto &f : {QPoint(3, 2), QPoint(4, 3), QPoint(-1, -1), QPoint(90, -90)}) at(f.x(), f.y());
     }
+#ifdef PONTELLA_HYPRLAND
+    void hyprlandDetection()
+    {
+        QTemporaryDir d;
+        const bool hadRuntime = qEnvironmentVariableIsSet("XDG_RUNTIME_DIR");
+        const QByteArray oldRuntime = qgetenv("XDG_RUNTIME_DIR");
+        const bool hadSig = qEnvironmentVariableIsSet("HYPRLAND_INSTANCE_SIGNATURE");
+        const QByteArray oldSig = qgetenv("HYPRLAND_INSTANCE_SIGNATURE");
+        const auto restore = qScopeGuard([&] {
+            if (hadRuntime) qputenv("XDG_RUNTIME_DIR", oldRuntime); else qunsetenv("XDG_RUNTIME_DIR");
+            if (hadSig) qputenv("HYPRLAND_INSTANCE_SIGNATURE", oldSig); else qunsetenv("HYPRLAND_INSTANCE_SIGNATURE");
+        });
+        const QByteArray sig = QDir(d.path()).dirName().toUtf8();
+        qputenv("XDG_RUNTIME_DIR", d.path().toUtf8());
+        qputenv("HYPRLAND_INSTANCE_SIGNATURE", sig);
+        QVERIFY(!hasHyprland());
+        const QString dir = d.path() + "/hypr/" + QString::fromUtf8(sig);
+        QVERIFY(QDir().mkpath(dir));
+        QLocalServer server;
+        QVERIFY(server.listen(dir + "/.socket.sock"));
+        QVERIFY(hasHyprland());
+    }
+#endif
 #endif
 #ifdef Q_OS_WIN
     void winKeys()
