@@ -26,6 +26,41 @@ PONTELLA_HYPRLAND=ON ./build-deb.sh [output]
 The Arch PKGBUILD builds with Hyprland support enabled and lists
 `wlr-protocols` as a build dependency.
 
+Packages use `https://github.com/paell0/pontella/releases` as their update
+source by default. To build packages whose updater checks another fork's
+releases, set `PONTELLA_RELEASES_URL` in the environment; `build-deb.sh` and
+the Arch `PKGBUILD` pass it to CMake without changing the default:
+
+```bash
+PONTELLA_RELEASES_URL=https://github.com/ikermiranda98/pontella/releases \
+PONTELLA_HYPRLAND=ON ./build-deb.sh [output]
+
+PONTELLA_RELEASES_URL=https://github.com/ikermiranda98/pontella/releases \
+BUILDDIR=/tmp/pontella makepkg -s
+```
+
+The public key stays the upstream key; when the new URL has no signed release,
+the updater finds nothing and does not install updates.
+
+## Installing the fork packages
+
+Packages built with
+`PONTELLA_RELEASES_URL=https://github.com/ikermiranda98/pontella/releases` use
+the fork as their update source instead of upstream, while the default remains
+`https://github.com/paell0/pontella/releases`. They keep the existing Pontella
+release public key. Download the Windows, Ubuntu or Arch package built with
+the fork URL (on the fork's releases page when available) and install it
+normally.
+
+> [!WARNING]
+> Do not accept an update from upstream Pontella while a build still points
+> `PONTELLA_RELEASES_URL` at `paell0/pontella` (for example, a locally built
+> package that did not override the default). Upstream releases do not include
+> this Hyprland backend, so accepting its signed update would replace the
+> Hyprland-capable build. Check that the build uses the fork URL before
+> installing updates: the fork has no matching signed release yet, so the
+> updater finds nothing instead of switching back to upstream.
+
 ## How it differs from the GNOME backend
 
 | | GNOME | Hyprland |
