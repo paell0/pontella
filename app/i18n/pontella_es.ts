@@ -934,6 +934,10 @@
         <translation>El teclado y el ratón de %1 controlan este equipo. </translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>El teclado y el ratón se quedan en este equipo. </translation>
+    </message>
+    <message>
         <source>Your monitors become new displays for %1.</source>
         <translation>Tus monitores son pantallas nuevas de %1.</translation>
     </message>

@@ -40,7 +40,7 @@ public:
     QString name() const { return m_name; }
     bool autoAccept(const QByteArray &fingerprint, Role r) const { const auto *p = peer(fingerprint); return p && p->autoAccept[int(r)]; }
     static QString system();
-    static QString peerSystem(const QString &s) { return s == "windows" || s == "macos" ? s : QStringLiteral("linux"); }
+    static QString peerSystem(const QString &s) { return s == "windows" || s == "macos" || s == "android" ? s : QStringLiteral("linux"); }
     static QString sanitize(const QString &name); // remote name, safe to display
 
     const QList<Peer> &peers() const { return m_peers; }

@@ -10,7 +10,7 @@ class WinVideo : public QObject
 {
     Q_OBJECT
 public:
-    WinVideo(const QString &monitor, QSize size = {}); // "\\.\DISPLAY5"; without size, uses whatever it has at the moment
+    WinVideo(const QString &monitor, QSize size = {}, bool baseline = false); // "\\.\DISPLAY5"; without size, uses whatever it has at the moment
     ~WinVideo() override;
     void setActive(bool on) { m_keyframe = on; m_active = on; }
     void setPaused(bool on) { m_paused = on; }
@@ -20,6 +20,7 @@ private:
     void run();
     const QString m_monitor;
     const QSize m_size;
+    const bool m_baseline;
     std::atomic<bool> m_stop = false, m_active = false, m_paused = false, m_keyframe = false;
     std::thread m_thread;
 };

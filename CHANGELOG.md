@@ -4,6 +4,14 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- An Android viewer that lends its screen so a computer can use it as an extra display. Picture only: no keyboard, mouse, camera, sound or clipboard. Built for Android 4.4 and later.
+
+### Changed
+
+- Discovery and greetings recognize `android`. Windows encodes Constrained Baseline H.264 for that peer and opens only video channels.
+
 ## [0.3.2] - 2026-12-30
 
 It still connects to 0.3.1, 0.3.0 and 0.2.x.

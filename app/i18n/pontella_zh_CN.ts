@@ -930,6 +930,10 @@
         <translation>你将在这里用你的键盘和鼠标操作%1。</translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>键盘和鼠标留在这台电脑上。</translation>
+    </message>
+    <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
         <translation>%1的键盘和鼠标将控制这台电脑。</translation>
     </message>

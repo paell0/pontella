@@ -930,6 +930,10 @@
         <translation>Вы работаете на %1 отсюда, со своей клавиатурой и мышью. </translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>Клавиатура и мышь остаются на этом компьютере. </translation>
+    </message>
+    <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
         <translation>Клавиатура и мышь %1 управляют этим компьютером. </translation>
     </message>

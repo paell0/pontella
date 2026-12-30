@@ -455,7 +455,7 @@ private:
     int m_narrow = -1;
 };
 
-static QString systemLabel(const QString &s) { return s.isEmpty() ? QString() : s == "windows" ? QStringLiteral("Windows") : s == "macos" ? QStringLiteral("macOS") : QStringLiteral("Linux"); }
+static QString systemLabel(const QString &s) { return s.isEmpty() ? QString() : s == "windows" ? QStringLiteral("Windows") : s == "macos" ? QStringLiteral("macOS") : s == "android" ? QStringLiteral("Android") : QStringLiteral("Linux"); }
 static QString localSystem()
 {
 #ifdef Q_OS_MACOS
@@ -1303,8 +1303,10 @@ void Window::openSetup(const QByteArray &fingerprint)
     Role r = q->role == toText(Role::Lend) ? Role::Lend : Role::Use;
     if (!m_net->canDo(r)) r = opposite(r);
     if (!m_net->canDo(r)) return;
+    const bool pictureOnly = q->system == "android";
+    if (pictureOnly) r = Role::Use;
     m_dirRadio[0]->setVisible(m_net->canDo(Role::Use));
-    m_dirRadio[1]->setVisible(m_net->canDo(Role::Lend));
+    m_dirRadio[1]->setVisible(m_net->canDo(Role::Lend) && !pictureOnly);
     m_dirRadio[r == Role::Lend]->setChecked(true);
     m_modeRadio[int(q->mode)]->setChecked(true);
 #ifdef Q_OS_MACOS
@@ -1336,7 +1338,7 @@ void Window::refreshDesk()
     const QString n = quote(q->name);
     m_lastUsed->setVisible(q->role == toText(role) && q->mode == mode);
     m_desk->showPreview(m_self->name(), q->name, role, mode, int(local));
-    QString t = lending ? tr("You work on %1 from here, with your keyboard and mouse. ").arg(n) : tr("The keyboard and mouse of %1 control this computer. ").arg(n);
+    QString t = lending ? tr("You work on %1 from here, with your keyboard and mouse. ").arg(n) : q->system == "android" ? tr("The keyboard and mouse stay on this computer. ") : tr("The keyboard and mouse of %1 control this computer. ").arg(n);
     if (mode == Mode::Extend) t += lending ? tr("Your monitors become new displays for %1.").arg(n) : tr("Its monitors become new displays for this computer.");
     else if (mode == Mode::Mirror) t += lending ? tr("Here you see and control the same screen %1 already has.").arg(n) : tr("Its monitors show the same as this computer's screen.");
     else if (lending && local == 1) t += tr("You only have one monitor: it shows the screen of %1 and there is none left to extend it.").arg(n);
@@ -1359,6 +1361,7 @@ void Window::dialPeer(const QByteArray &fingerprint, Role role, Mode mode)
 #ifdef Q_OS_MACOS
     if (!checkMacPermissions(role)) return;
 #endif
+    if (q->system == "android") { role = Role::Use; mode = Mode::Extend; }
     m_lastPeer = fingerprint;
     m_lastRole = role;
     m_lastMode = mode;

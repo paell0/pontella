@@ -930,6 +930,10 @@
         <translation>Du arbeitest von hier aus mit deiner Tastatur und Maus auf %1. </translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>Tastatur und Maus bleiben an diesem Computer. </translation>
+    </message>
+    <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
         <translation>Tastatur und Maus von %1 steuern diesen Computer. </translation>
     </message>

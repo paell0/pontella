@@ -14,7 +14,9 @@ The first time it runs, each computer creates a P-256 key and a self-signed cert
 
 Every 2 seconds, each computer sends a JSON message to the local network with `pontella` (version), `id` (8 bytes of the fingerprint), `nombre` (name), `sistema` (system) and `puerto` (port). Whoever hears one replies directly to the sender with its own, marked `respuesta: true`, so it is enough for one of the two firewalls to let them in. Announcements are not verified: they only say where to call.
 
-`sistema` is `windows`, `linux` or `macos` in both announcements and greetings. It is a display label. Peers that only recognize Windows and Linux may label a Mac as Linux. The protocol version and channel formats stay the same.
+`sistema` is `windows`, `linux`, `macos` or `android` in both announcements and greetings. It is a display label. Peers that only recognize Windows and Linux may label a Mac or an Android viewer as Linux. The protocol version and channel formats stay the same.
+
+An `android` peer is a picture-only lender: it advertises one display, decodes Constrained Baseline H.264, and does not share keyboard, mouse, camera, sound or clipboard. The borrower encodes Baseline for that peer and opens only `video` channels.
 
 ## Connection
 

@@ -930,6 +930,10 @@
         <translation>ここから自分のキーボードとマウスで%1を操作します。</translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>キーボードとマウスはこのコンピューターに残ります。</translation>
+    </message>
+    <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
         <translation>%1のキーボードとマウスでこのコンピューターを操作します。</translation>
     </message>

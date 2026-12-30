@@ -87,7 +87,7 @@ struct Duplicator {
 };
 }
 
-WinVideo::WinVideo(const QString &monitor, QSize size) : m_monitor(monitor), m_size(size) { m_thread = std::thread([this] { run(); }); }
+WinVideo::WinVideo(const QString &monitor, QSize size, bool baseline) : m_monitor(monitor), m_size(size), m_baseline(baseline) { m_thread = std::thread([this] { run(); }); }
 WinVideo::~WinVideo()
 {
     m_stop = true;
@@ -134,7 +134,7 @@ void WinVideo::run()
         }
         if (!hasFrame || m_paused || (!dirty && !m_keyframe)) continue;
         if (!enc) {
-            enc = std::make_unique<Encoder>(encSize.width() & ~1, encSize.height() & ~1, Encoder::Screen{});
+            enc = std::make_unique<Encoder>(encSize.width() & ~1, encSize.height() & ~1, Encoder::Screen{}, QString(), m_baseline);
             if (!enc->valid()) { qWarning("display: no encoder available"); return; }
             qInfo("%dx%d display: %s", encSize.width(), encSize.height(), qPrintable(enc->name()));
         }
