@@ -4,13 +4,13 @@ This version of Pontella for **Apple Silicon** (`arm64`) requires **macOS 14 or 
 
 ## Install
 
-1. After building the DMG as described below, open `Pontella-0.3.2-macOS-arm64.dmg`. Drag **Pontella** to **Applications** and eject the disk image. If you already have `Pontella.app`, you can also copy it directly.
+1. Download `Pontella-<version>-macOS-arm64.dmg` from the [latest release](https://github.com/paell0/pontella/releases/latest), or build it as described below, and open it. Drag **Pontella** to **Applications** and eject the disk image. If you already have `Pontella.app`, you can also copy it directly.
 2. Open **Pontella** from **Applications**. The app bundles Qt, FFmpeg, x264 and OpenSSL. The DMG does not install drivers or services.
 3. On a trusted network, allow **Local Network** access and incoming connections for Pontella if macOS asks. Put both computers on the same network.
 
 Pontella uses the system language. On the home screen you can choose another one in **Settings → Language**. The change applies immediately and is kept when you reopen the app.
 
-The app uses a local signature. If macOS blocks the first launch of a downloaded copy, check its origin before allowing it in **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper. To update, quit Pontella and replace the app. You may need to authorize it again.
+The app is not signed by Apple yet, so macOS blocks the first launch of a downloaded copy. Check that it comes from the Pontella releases before allowing it in **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper. To update, quit Pontella and replace the app. You may need to authorize it again.
 
 ## Connect
 

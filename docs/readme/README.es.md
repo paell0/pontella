@@ -25,9 +25,9 @@ Windows, Linux y macOS. Sin cuentas, sin nube y sin cables.
 ![Licencia](https://img.shields.io/badge/licencia-GPL--3.0--or--later-2563EB?style=flat-square)
 ![Estado](https://img.shields.io/badge/estado-en%20desarrollo-F59E0B?style=flat-square)
 
-**Descargar 0.3.2:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst)
+**Descargar 0.3.2:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst) · [macOS](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-macOS-arm64.dmg)
 
-**Pontella para Mac:** [Guía del Mac](../macos.md) · [Crear la aplicación y el DMG](../macos.md#build-and-test)
+**Pontella para Mac:** [Guía del Mac](../macos.md) · [Compílalo tú](../macos.md#build-and-test)
 
 [Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](../../app/LEEME.md#compilar)
 
@@ -127,11 +127,11 @@ Para juegos rápidos, o para ver la BIOS, sigue siendo mejor un switch KVM. Pont
 
 ## Instalar
 
-Instala Pontella en **los dos** equipos. Descarga la 0.3.2 para [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst), mira [todas las versiones](https://github.com/paell0/pontella/releases) o [hazlo tú](../../app/installers/LEEME.md). Usa la misma versión en los dos.
+Instala Pontella en **los dos** equipos. Descarga la 0.3.2 para [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst), [macOS](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-macOS-arm64.dmg), mira [todas las versiones](https://github.com/paell0/pontella/releases) o [hazlo tú](../../app/installers/LEEME.md). Usa la misma versión en los dos.
 
 **Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
 
-**macOS 14 o posterior, Apple Silicon:** todavía no hay una descarga precompilada. Compila la [aplicación y el DMG desde el código](../macos.md#build-and-test), arrastra **Pontella** a **Aplicaciones**, expulsa la imagen de disco y abre la aplicación. Permite la red local y las conexiones entrantes en una red de confianza. Si macOS bloquea la primera apertura de una copia descargada, autorízala en **Ajustes del Sistema → Privacidad y seguridad**.
+**macOS 14 o posterior, Apple Silicon:** descarga el [DMG](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-macOS-arm64.dmg) o [compílalo tú](../macos.md#build-and-test). Ábrelo, arrastra **Pontella** a **Aplicaciones**, expulsa la imagen de disco y abre la aplicación. Permite la red local y las conexiones entrantes en una red de confianza. Todavía no va firmado por Apple, así que macOS bloqueará la primera apertura: autorízala en **Ajustes del Sistema → Privacidad y seguridad**.
 
 - Para manejar el otro equipo desde el Mac, elige **Prestarle los míos**. Pulsa **Control + Opción + Esc** para volver al Mac y **Pasar a…** para retomar la sesión.
 - Para manejar el Mac desde otro equipo, abre **Permisos del Mac**, autoriza Grabación de pantalla y Accesibilidad, cierra Pontella y vuelve a abrirla. Elige **Usar sus monitores** y **Replicar** o **Extender**.

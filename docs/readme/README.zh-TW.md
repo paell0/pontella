@@ -25,9 +25,9 @@ Windows、Linux 和 macOS 可任意搭配。不需要帳號、雲端或線材。
 ![授權條款](https://img.shields.io/badge/%E6%8E%88%E6%AC%8A%E6%A2%9D%E6%AC%BE-GPL--3.0--or--later-2563EB?style=flat-square)
 ![狀態](https://img.shields.io/badge/%E7%8B%80%E6%85%8B-%E9%96%8B%E7%99%BC%E4%B8%AD-F59E0B?style=flat-square)
 
-**[下載](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+**[下載](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux · macOS
 
-**Pontella Mac 版：** [建置應用程式和 DMG](../building.md#macos) · [Mac 指南](../macos.md)
+**Pontella Mac 版：** [Mac 指南](../macos.md) · [自行建置](../building.md#macos)
 
 [功能](#功能) · [顯示模式](#顯示模式) · [還是 KVM 切換器？](#pontella-還是-kvm-切換器) · [安裝](#安裝) · [開始使用](#開始使用) · [安全與隱私](#安全與隱私) · [常見問題](#常見問題) · [自行建置](../building.md)
 
@@ -127,11 +127,11 @@ Windows、Linux 和 macOS 可任意搭配。不需要帳號、雲端或線材。
 
 ## 安裝
 
-請在**兩台**電腦上都安裝 Pontella。你可以從[最新發行頁面](https://github.com/paell0/pontella/releases/latest)下載 Windows、Ubuntu 24.04 / 26.04 與 Arch Linux 的安裝檔，瀏覽[所有發行版本](https://github.com/paell0/pontella/releases)，或[自行建置](../building.md#packages)。兩台電腦請使用相同版本。
+請在**兩台**電腦上都安裝 Pontella。你可以從[最新發行頁面](https://github.com/paell0/pontella/releases/latest)下載 Windows、Ubuntu 24.04 / 26.04、Arch Linux 與 macOS 的安裝檔，瀏覽[所有發行版本](https://github.com/paell0/pontella/releases)，或[自行建置](../building.md#packages)。兩台電腦請使用相同版本。
 
 **Windows**：執行 `Pontella-<version>-instalador.exe`。安裝程式尚未簽署，因此 SmartScreen 會顯示警告。
 
-**macOS 14 以上，Apple Silicon：** 目前還沒有可下載的預先編譯版本。請[從原始碼建置應用程式和 DMG](../macos.md#build-and-test)，將 **Pontella** 拖入 **應用程式**，退出磁碟映像並開啟應用程式。請在受信任的網路上允許存取本機網路和傳入連線。如果 macOS 封鎖首次開啟下載的副本，請在 **系統設定 → 隱私權與安全性** 中允許開啟。
+**macOS 14 以上，Apple Silicon：** 請下載 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行建置](../macos.md#build-and-test)。開啟後，將 **Pontella** 拖入 **應用程式**，退出磁碟映像並開啟應用程式。請在受信任的網路上允許存取本機網路和傳入連線。應用程式尚未經過 Apple 簽署，macOS 會封鎖首次開啟，請在 **系統設定 → 隱私權與安全性** 中允許開啟。
 
 - 要從 Mac 控制另一台電腦，請選擇 **借出我的螢幕**，按 **Control + Option + Esc** 返回 Mac。
 - 要從另一台電腦控制 Mac，請開啟 **Mac 權限**，點擊 **允許螢幕錄製** 和 **允許輔助使用**，重新開啟 Pontella，然後選擇 **同步顯示** 或 **延伸**。

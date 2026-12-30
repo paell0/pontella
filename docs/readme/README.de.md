@@ -25,9 +25,9 @@ Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine 
 ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-2563EB?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-in%20Entwicklung-F59E0B?style=flat-square)
 
-**[Herunterladen](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+**[Herunterladen](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux · macOS
 
-**Pontella für den Mac:** [App und DMG bauen](../building.md#macos) · [Anleitung für Mac](../macos.md)
+**Pontella für den Mac:** [Anleitung für Mac](../macos.md) · [Selbst bauen](../building.md#macos)
 
 [Funktionen](#funktionen) · [Anzeigemodi](#anzeigemodi) · [Oder ein KVM-Switch?](#pontella-oder-ein-kvm-switch) · [Installation](#installation) · [Erste Schritte](#erste-schritte) · [Sicherheit](#sicherheit-und-datenschutz) · [FAQ](#häufige-fragen) · [Selbst bauen](../building.md)
 
@@ -127,11 +127,11 @@ Für schnelle Spiele oder um das BIOS zu sehen, ist ein KVM-Switch weiterhin die
 
 ## Installation
 
-Installiere Pontella auf **beiden** Computern. Die Pakete für Windows, Ubuntu 24.04 / 26.04 und Arch Linux findest du im [aktuellen Release](https://github.com/paell0/pontella/releases/latest); außerdem kannst du [alle Releases](https://github.com/paell0/pontella/releases) ansehen oder es [selbst bauen](../building.md#packages). Nutze auf beiden Computern dieselbe Version.
+Installiere Pontella auf **beiden** Computern. Die Pakete für Windows, Ubuntu 24.04 / 26.04, Arch Linux und macOS findest du im [aktuellen Release](https://github.com/paell0/pontella/releases/latest); außerdem kannst du [alle Releases](https://github.com/paell0/pontella/releases) ansehen oder es [selbst bauen](../building.md#packages). Nutze auf beiden Computern dieselbe Version.
 
 **Windows**: Starte `Pontella-<version>-instalador.exe`. Das Installationsprogramm ist noch nicht signiert, deshalb warnt SmartScreen.
 
-**macOS 14 oder neuer, Apple Silicon:** Es gibt noch kein fertiges Paket zum Herunterladen. Baue die [App und das DMG aus dem Quellcode](../macos.md#build-and-test), ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Wenn macOS den ersten Start einer heruntergeladenen Kopie blockiert, gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
+**macOS 14 oder neuer, Apple Silicon:** Lade das [DMG](https://github.com/paell0/pontella/releases/latest) herunter oder [baue es selbst](../macos.md#build-and-test). Öffne es, ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Die App ist noch nicht von Apple signiert, deshalb blockiert macOS den ersten Start: Gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
 
 - Um einen anderen Computer vom Mac aus zu bedienen, wähle **Meine verleihen**. Mit **Control + Option + Esc** kehrst du zum Mac zurück.
 - Um den Mac von einem anderen Computer aus zu bedienen, öffne **Mac-Berechtigungen**, klicke auf **Bildschirmaufnahme erlauben** und **Bedienungshilfen erlauben**, starte Pontella neu und wähle **Spiegeln** oder **Erweitern**.

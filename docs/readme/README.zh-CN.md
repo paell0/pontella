@@ -25,9 +25,9 @@ Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无
 ![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0--or--later-2563EB?style=flat-square)
 ![状态](https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E5%BC%80%E5%8F%91%E4%B8%AD-F59E0B?style=flat-square)
 
-**[下载](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+**[下载](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux · macOS
 
-**Pontella Mac 版：** [构建应用和 DMG](../building.md#macos) · [Mac 指南](../macos.md)
+**Pontella Mac 版：** [Mac 指南](../macos.md) · [自行构建](../building.md#macos)
 
 [功能](#功能) · [显示模式](#显示模式) · [还是 KVM 切换器？](#pontella-还是-kvm-切换器) · [安装](#安装) · [快速上手](#快速上手) · [安全与隐私](#安全与隐私) · [常见问题](#常见问题) · [自行编译](../building.md)
 
@@ -127,11 +127,11 @@ Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无
 
 ## 安装
 
-请在**两台**电脑上都安装 Pontella。你可以从[最新发布页面](https://github.com/paell0/pontella/releases/latest)下载 Windows、Ubuntu 24.04 / 26.04 和 Arch Linux 的安装包，查看[所有发布版本](https://github.com/paell0/pontella/releases)，或[自行编译](../building.md#packages)。两台电脑请使用相同版本。
+请在**两台**电脑上都安装 Pontella。你可以从[最新发布页面](https://github.com/paell0/pontella/releases/latest)下载 Windows、Ubuntu 24.04 / 26.04、Arch Linux 和 macOS 的安装包，查看[所有发布版本](https://github.com/paell0/pontella/releases)，或[自行编译](../building.md#packages)。两台电脑请使用相同版本。
 
 **Windows**：运行 `Pontella-<version>-instalador.exe`。安装程序尚未签名，因此 SmartScreen 会发出警告。
 
-**macOS 14 及以上，Apple Silicon：** 目前还没有可下载的预编译版本。请[从源代码构建应用和 DMG](../macos.md#build-and-test)，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。如果 macOS 阻止首次打开下载的副本，请在 **系统设置 → 隐私与安全性** 中允许打开。
+**macOS 14 及以上，Apple Silicon：** 请下载 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行构建](../macos.md#build-and-test)。打开后，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。应用尚未经过 Apple 签名，macOS 会阻止首次打开，请在 **系统设置 → 隐私与安全性** 中允许打开。
 
 - 要从 Mac 控制另一台电脑，请选择 **借出我的显示器**，按 **Control + Option + Esc** 返回 Mac。
 - 要从另一台电脑控制 Mac，请打开 **Mac 权限**，点击 **允许屏幕录制** 和 **允许辅助功能**，重新打开 Pontella，然后选择 **镜像** 或 **扩展**。

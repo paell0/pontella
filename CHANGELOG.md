@@ -13,7 +13,7 @@ It still connects to 0.3.1, 0.3.0 and 0.2.x.
 - A Help menu for reporting problems and checking the version. Windows and Linux packages also let you check for updates on demand.
 - Seven more interface languages: Brazilian Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, German, French and Russian (also in the Windows installer and Linux desktop entry).
 - A Settings menu, where you can choose the language instead of using your system's.
-- macOS support for Apple Silicon (macOS 14+). There is no download yet: for now you build the app and DMG from source. Includes mirroring, keyboard and mouse control, clipboard, system audio, camera and microphone sharing, extended desktop and a Mac permissions panel.
+- macOS support for Apple Silicon (macOS 14+), with a self-contained app and DMG. Includes mirroring, keyboard and mouse control, clipboard, system audio, camera and microphone sharing, extended desktop and a Mac permissions panel.
 - On the Mac, the remote camera opens in a viewer. Press Control + Option + Esc to return to the Mac when lending its monitors.
 
 ### Changed

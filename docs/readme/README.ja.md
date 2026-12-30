@@ -25,9 +25,9 @@ Windows、Linux、macOS を自由に組み合わせられます。アカウン�
 ![ライセンス](https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-GPL--3.0--or--later-2563EB?style=flat-square)
 ![状態](https://img.shields.io/badge/%E7%8A%B6%E6%85%8B-%E9%96%8B%E7%99%BA%E4%B8%AD-F59E0B?style=flat-square)
 
-**[ダウンロード](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+**[ダウンロード](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux · macOS
 
-**Mac 版 Pontella：** [アプリと DMG をビルド](../building.md#macos) · [Mac ガイド](../macos.md)
+**Mac 版 Pontella：** [Mac ガイド](../macos.md) · [自分でビルド](../building.md#macos)
 
 [機能](#機能) · [表示モード](#表示モード) · [KVM スイッチとの違い](#pontella-か-kvm-スイッチか) · [インストール](#インストール) · [使い方](#使い方) · [セキュリティ](#セキュリティとプライバシー) · [よくある質問](#よくある質問) · [ビルド](../building.md)
 
@@ -127,11 +127,11 @@ Arch Linux（Plasma 6）、Ubuntu 24.04 および 26.04（GNOME）、Windows 11 
 
 ## インストール
 
-**両方**のコンピューターに Pontella をインストールしてください。Windows、Ubuntu 24.04 / 26.04、Arch Linux 向けのパッケージは[最新リリース](https://github.com/paell0/pontella/releases/latest)からダウンロードできます。[すべてのリリース](https://github.com/paell0/pontella/releases)を見るか、[自分でビルド](../building.md#packages)することもできます。両方で同じバージョンを使ってください。
+**両方**のコンピューターに Pontella をインストールしてください。Windows、Ubuntu 24.04 / 26.04、Arch Linux、macOS 向けのパッケージは[最新リリース](https://github.com/paell0/pontella/releases/latest)からダウンロードできます。[すべてのリリース](https://github.com/paell0/pontella/releases)を見るか、[自分でビルド](../building.md#packages)することもできます。両方で同じバージョンを使ってください。
 
 **Windows**：`Pontella-<version>-instalador.exe` を実行します。まだ署名されていないため、SmartScreen の警告が表示されます。
 
-**macOS 14 以降、Apple Silicon：** ダウンロードできるビルド済み版はまだありません。[ソースからアプリと DMG をビルド](../macos.md#build-and-test)し、**Pontella** を **アプリケーション** フォルダへドラッグしてからディスクイメージを排出し、アプリを起動します。信頼できるネットワークでは、ローカルネットワークへのアクセスと着信接続を許可してください。ダウンロードしたコピーの初回起動が macOS にブロックされた場合は、**システム設定 → プライバシーとセキュリティ** で許可します。
+**macOS 14 以降、Apple Silicon：** [DMG](https://github.com/paell0/pontella/releases/latest) をダウンロードするか、[自分でビルド](../macos.md#build-and-test)します。DMG を開き、**Pontella** を **アプリケーション** フォルダへドラッグしてからディスクイメージを排出し、アプリを起動します。信頼できるネットワークでは、ローカルネットワークへのアクセスと着信接続を許可してください。まだ Apple の署名がないため、初回起動は macOS にブロックされます。**システム設定 → プライバシーとセキュリティ** で許可します。
 
 - Mac から別のコンピューターを操作するには **自分のモニターを貸し出す** を選びます。Mac に戻るには **Control + Option + Esc** を押します。
 - 別のコンピューターから Mac を操作するには **Mac のアクセス権** を開き、**画面収録を許可** と **アクセシビリティを許可** を選んで Pontella を再起動し、**複製** または **拡張** を選びます。

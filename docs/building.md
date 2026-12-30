@@ -160,7 +160,7 @@ The version lives in `app/CMakeLists.txt`, and the packages take it from there. 
 
 To release: move those notes to the new version, update `app/CMakeLists.txt` and `pkgver` in the `PKGBUILD`, commit, and tag that commit with `git tag -a v0.2.0`. A change that breaks the protocol also raises `Link::Version`.
 
-Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel.
+Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Mac package](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
 
 ### Update signatures
 
