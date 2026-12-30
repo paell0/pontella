@@ -2120,7 +2120,7 @@ private Q_SLOTS:
     void languageMenu()
     {
         const QLocale prevLocale;
-        const auto restore = qScopeGuard([prevLocale] { delete qApp->findChild<QTranslator *>(); QLocale::setDefault(prevLocale); });
+        const auto restore = qScopeGuard([prevLocale] { delete qApp->findChild<QTranslator *>("language"); QLocale::setDefault(prevLocale); });
         PeerSide a;
         Window v(&a.self, &a.net, {});
         QSignalSpy chosen(&v, &Window::languageChosen);
@@ -2139,7 +2139,7 @@ private Q_SLOTS:
             QCOMPARE(reopened.language(), QString(n.code));
             Language::apply(a.self.language());
             QCOMPARE(Window::tr("Connect") == QString("Connect"), QString(n.code) == "en");
-            QCOMPARE(qApp->findChildren<QTranslator *>().size(), QString(n.code) == "en" ? 0 : 1);
+            QCOMPARE(qApp->findChildren<QTranslator *>("language").size(), QString(n.code) == "en" ? 0 : 1);
         }
         QCOMPARE(chosen.size(), int(std::size(Language::Names)));
         l.last()->trigger();
