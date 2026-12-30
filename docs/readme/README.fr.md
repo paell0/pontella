@@ -65,12 +65,12 @@ Vous en choisissez un à chaque connexion.
 <th width="33%">Dupliquer et étendre</th>
 </tr>
 <tr>
-<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-extend-dark.svg"><img src="../img/mode-extend-light.svg" alt="Les deux moniteurs prêtés affichent de nouveaux bureaux"></picture></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-extend-dark.svg"><img src="../img/mode-extend-light.svg" alt="Les deux moniteurs empruntés affichent de nouveaux bureaux"></picture></td>
 <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-mirror-dark.svg"><img src="../img/mode-mirror-light.svg" alt="Le moniteur affiche la même chose que le portable"></picture></td>
 <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-both-dark.svg"><img src="../img/mode-both-light.svg" alt="Le premier moniteur affiche la même chose que le portable et le second un nouveau bureau"></picture></td>
 </tr>
 <tr>
-<td valign="top">Les moniteurs prêtés sont de nouveaux écrans, à côté de ceux que l’ordinateur possède déjà.</td>
+<td valign="top">Les moniteurs empruntés sont de nouveaux écrans, à côté de ceux que l’ordinateur possède déjà.</td>
 <td valign="top">Vous voyez et contrôlez l’écran que l’ordinateur possède déjà, comme un bureau à distance.</td>
 <td valign="top">Le moniteur principal duplique l’écran et les autres l’étendent.</td>
 </tr>
@@ -120,7 +120,7 @@ Développé sous Arch Linux avec Plasma 6, Ubuntu 24.04 et 26.04 avec GNOME, et 
 | macOS | ✅ | ❌ |
 | Image non compressée, sans latence ajoutée | ✅ | ❌ |
 
-Pour les jeux rapides, ou pour afficher le BIOS, un switch KVM reste préférable. Pontella sert à travailler sur un bon bureau sans acheter de switch KVM ni débrancher de câbles.
+Pour les jeux rapides, ou pour afficher le BIOS, un switch KVM reste préférable. Pontella sert à travailler sur un bon bureau sans acheter de switch KVM ni rebrancher de câbles.
 
 ## Installation
 
@@ -179,7 +179,7 @@ Chaque flux lourd dispose de sa propre connexion TLS, si bien qu’un gros fichi
 - **TLS 1.3 avec un certificat de chaque côté.** Chaque ordinateur crée sa propre clé, qui ne le quitte jamais.
 - **L’association résiste aux imposteurs.** Les six chiffres dépendent des deux certificats. Si quelqu’un s’interpose, les codes ne correspondent pas.
 - **Seuls les ordinateurs associés peuvent se connecter**, et votre confirmation est demandée à chaque fois, sauf si vous indiquez le contraire.
-- **L’ordinateur contrôlé a la priorité.** Dès que vous touchez sa propre souris ou son clavier, l’autre ne peut plus rien faire pendant 3 secondes. Vous pouvez aussi lui couper la souris ou le clavier en un clic tout en gardant les moniteurs.
+- **L’ordinateur contrôlé a la priorité.** Dès que vous touchez sa propre souris ou son clavier, l’autre ne peut plus rien faire pendant 3 secondes. Vous pouvez aussi couper la souris ou le clavier de l’autre en un clic tout en gardant les moniteurs.
 - **La caméra et le micro restent éteints** tant qu’aucune application ne les utilise, et la fenêtre l’indique en rouge.
 - **Rien de volumineux ne part par erreur.** Au-delà de 100 Mo ou de 1000 fichiers, l’envoi n’a lieu que si vous cliquez sur « Envoyer », et un clic désactive le presse-papiers dans les deux sens.
 - **Les mots de passe restent hors de l’historique du presse-papiers** lorsque votre gestionnaire les marque comme secrets.

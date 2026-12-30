@@ -179,7 +179,7 @@ Cada fluxo pesado usa sua própria conexão TLS, assim um arquivo grande não tr
 - **TLS 1.3 com certificado dos dois lados.** Cada computador gera a própria chave, que nunca sai dele.
 - **Emparelhamento resistente a impostores.** Os seis dígitos dependem dos dois certificados. Se alguém entrar no meio, os códigos não batem.
 - **Só computadores emparelhados podem se conectar**, e você confirma toda vez, a menos que diga o contrário.
-- **Quem está no computador controlado tem prioridade.** Assim que você mexe no mouse ou no teclado dele, o outro não consegue mover nada até passarem 3 segundos. Você também pode desligar o mouse ou o teclado dele com um clique e continuar usando os monitores.
+- **Quem está no computador controlado tem prioridade.** Assim que você mexe no mouse ou no teclado dele, o outro não consegue mover nada até passarem 3 segundos. Você também pode desligar o mouse ou o teclado do outro com um clique e continuar usando os monitores.
 - **Câmera e microfone ficam desligados** até que um aplicativo os use, e a janela mostra o aviso em vermelho.
 - **Nada enorme sai por engano.** Acima de 100 MB ou 1000 arquivos, o envio só acontece quando você clica em “Enviar”, e um clique desativa a área de transferência nos dois sentidos.
 - **Senhas ficam fora do histórico da área de transferência** quando o seu gerenciador de senhas as marca como secretas.

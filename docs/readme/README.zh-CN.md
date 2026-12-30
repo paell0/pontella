@@ -65,7 +65,7 @@ Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线�
 <th width="33%">镜像并扩展</th>
 </tr>
 <tr>
-<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-extend-dark.svg"><img src="../img/mode-extend-light.svg" alt="两台借出的显示器都显示新的桌面"></picture></td>
+<td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-extend-dark.svg"><img src="../img/mode-extend-light.svg" alt="两台借来的显示器都显示新的桌面"></picture></td>
 <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-mirror-dark.svg"><img src="../img/mode-mirror-light.svg" alt="显示器显示与笔记本电脑相同的画面"></picture></td>
 <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/mode-both-dark.svg"><img src="../img/mode-both-light.svg" alt="第一台显示器显示与笔记本电脑相同的画面，第二台显示新的桌面"></picture></td>
 </tr>
@@ -179,7 +179,7 @@ flowchart LR
 - **双方均持有证书的 TLS 1.3。** 每台电脑都会生成自己的密钥，密钥永远不会离开本机。
 - **配对可防冒充。** 六位数字由双方的证书共同决定；如果有人在中间拦截，数字将无法匹配。
 - **只有已配对的电脑才能连接**，而且除非你另有设置，否则每次都会询问确认。
-- **被控制的电脑优先。** 一旦你操作了它自己的鼠标或键盘，另一台电脑在 3 秒内无法进行任何操作。你也可以一键禁用它的鼠标或键盘，仅保留显示器。
+- **被控制的电脑优先。** 一旦你操作了它自己的鼠标或键盘，另一台电脑在 3 秒内无法进行任何操作。你也可以一键禁用对方的鼠标或键盘，仅保留显示器。
 - **摄像头和麦克风默认关闭**，直到有应用使用时才开启，窗口会以红色标出提示。
 - **不会误传大文件。** 超过 100 MB 或 1000 个文件只有在你点击“发送”后才会传出，一键即可双向关闭剪贴板。
 - **密码不会留在剪贴板历史中**，只要你的密码管理器将其标记为机密内容。
