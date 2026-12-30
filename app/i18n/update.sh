@@ -3,7 +3,7 @@
 # The .qm files are kept in the repository so building needs no extra tools.
 set -e; cd "$(dirname "$0")"
 Q=${QT_TOOLS:-$(command -v qtpaths6 >/dev/null && qtpaths6 --query QT_INSTALL_BINS || echo /usr/lib/qt6/bin)}
-LANGUAGES=(es pt_BR zh_CN zh_TW ja de fr ru)
+LANGUAGES=(es ca pt_BR zh_CN zh_TW ja de fr ru)
 unfinished=0
 for lang in "${LANGUAGES[@]}"; do
   "$Q/lupdate" ../src ../src/macos/*.mm -no-obsolete -locations none -source-language en_US -target-language "$lang" -ts "pontella_${lang}.ts"
