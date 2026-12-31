@@ -30,6 +30,7 @@ public:
     virtual ClipboardBackend *clipboardBackend() { return nullptr; } // if the clipboard runs on its own; valid until close()
 Q_SIGNALS:
     void packet(int n, bool keyframe, const QByteArray &h264);
+    void cursor(int x, int y, bool visible);
 #ifdef Q_OS_MACOS
     void systemAudio(const QByteArray &pcm); // ScreenCaptureKit delivers it with the first display
 #endif

@@ -8,7 +8,7 @@ Es independiente del Pontella actual (puerto 47800): esta usa el **47810**, TCP 
 
 En anuncios y saludos, `sistema` admite `windows`, `linux`, `macos` y `android`. Solo sirve para mostrar el sistema. Las versiones que solo conocen Windows y Linux pueden mostrar un Mac o un visor Android como Linux. Se mantienen la versión del protocolo y el formato de los canales.
 
-Un equipo `android` solo presta la imagen: anuncia un monitor, descodifica H.264 Constrained Baseline y no comparte teclado, ratón, cámara, sonido ni portapapeles. Quien usa codifica Baseline para ese equipo y solo abre canales `video`.
+Un equipo `android` presta un monitor: descodifica H.264 Constrained Baseline, reproduce el sonido de quien usa y dibuja el cursor con un mensaje aparte. El teclado, el ratón, la cámara y el portapapeles se quedan en quien usa. Quien usa codifica Baseline para ese equipo y abre canales `video` y `sonido`. El visor lee el canal de vídeo en un hilo y descodifica en otro, para que un fotograma grande de una película no atasque el socket.
 
 **Conexión.** TLS 1.3 con certificado en los dos lados. Mensajes: 1 byte de tipo, 4 de longitud (little endian) y los datos, 16 KB como mucho.
 
@@ -44,6 +44,7 @@ El Mac convierte localmente entre píxeles Retina y puntos de Quartz. Cuando eli
 | Canal | Tipo | Sentido | Contenido |
 |---|---|---|---|
 | `video`, `n` = monitor | `v` | usa → presta | 1 byte (¿imagen completa?) y H.264 Annex B; el color, si no lo dice, es BT.601 de rango limitado |
+| | `p` | usa → presta | cursor en ese monitor: x e y en enteros de 16 bits y 1 byte (¿visible?). Se usa cuando quien presta dibuja el cursor |
 | | `r` | presta → usa | pide una imagen completa |
 | `sonido` | `s` | usa → presta | lo que suena: PCM de 16 bits, 48 kHz, estéreo |
 | | `m` | usa → presta | 1 byte: abrir (1) o cerrar (0) el micrófono |

@@ -1,5 +1,7 @@
 #include "video_win.h"
 #include "devices.h"
+#include <QMutexLocker>
+#include <climits>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -7,6 +9,7 @@
 #include <dxgi1_2.h>
 #include <windows.h>
 #include <wrl/client.h>
+#include <chrono>
 using Microsoft::WRL::ComPtr;
 
 namespace {
@@ -43,6 +46,7 @@ struct Duplicator {
     ComPtr<IDXGIOutputDuplication> dup;
     ComPtr<ID3D11Texture2D> staging; // latest frame, without cursor
     QSize size;                      // as seen on the desktop
+    POINT origin{};                  // top-left of this monitor on the desktop
     DXGI_MODE_ROTATION rotation = DXGI_MODE_ROTATION_IDENTITY;
     // On a rotated monitor, Windows gives the unrotated image
     void unrotate(const uint8_t *p, size_t stride, std::vector<uint8_t> *out) const
@@ -65,6 +69,7 @@ struct Duplicator {
                 DXGI_OUTPUT_DESC od;
                 ComPtr<IDXGIOutput1> o1;
                 if (FAILED(o->GetDesc(&od)) || QString::fromWCharArray(od.DeviceName) != name || FAILED(o.As(&o1))) continue;
+                origin = {od.DesktopCoordinates.left, od.DesktopCoordinates.top};
                 if (FAILED(D3D11CreateDevice(a.Get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &dev, nullptr, &ctx)) || FAILED(o1->DuplicateOutput(dev.Get(), &dup))) return false;
                 DXGI_OUTDUPL_DESC d;
                 dup->GetDesc(&d);
@@ -94,8 +99,49 @@ WinVideo::~WinVideo()
     m_thread.join();
 }
 
+void WinVideo::flushPacket()
+{
+    QByteArray first, second;
+    bool firstKey = false, secondKey = false;
+    {
+        QMutexLocker lock(&m_out);
+        first = m_pending;
+        firstKey = m_pendingKey;
+        second = m_follow;
+        secondKey = m_followKey;
+        m_pending.clear();
+        m_follow.clear();
+        m_pendingKey = m_followKey = m_posted = false;
+    }
+    if (!first.isEmpty()) Q_EMIT packet(firstKey, first);
+    if (!second.isEmpty()) Q_EMIT packet(secondKey, second);
+}
+
+void WinVideo::queuePacket(bool keyframe, const QByteArray &h264)
+{
+    bool post = false;
+    {
+        QMutexLocker lock(&m_out);
+        if (keyframe) {
+            m_pending = h264;
+            m_pendingKey = true;
+            m_follow.clear();
+            m_followKey = false;
+        } else if (m_pendingKey) {
+            m_follow = h264;
+            m_followKey = false;
+        } else {
+            m_pending = h264;
+            m_pendingKey = false;
+        }
+        if (!m_posted) { m_posted = true; post = true; }
+    }
+    if (post) QMetaObject::invokeMethod(this, [this] { flushPacket(); }, Qt::QueuedConnection);
+}
+
 void WinVideo::run()
 {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
     std::unique_ptr<Encoder> enc;
     std::unique_ptr<Duplicator> dup;
     CursorShape cursor;
@@ -103,6 +149,7 @@ void WinVideo::run()
     int emptyCount = 0;
     std::vector<uint8_t> savedRows, upright;
     QSize encSize;
+    auto lastEncode = std::chrono::steady_clock::time_point{};
     while (!m_stop) {
         if (!m_active) { dup.reset(); hasFrame = false; Sleep(20); continue; }
         if (!dup) {
@@ -114,7 +161,7 @@ void WinVideo::run()
         }
         DXGI_OUTDUPL_FRAME_INFO i{};
         ComPtr<IDXGIResource> r;
-        const HRESULT q = dup->dup->AcquireNextFrame(dirty && !m_paused ? 0 : 30, &i, &r);
+        const HRESULT q = dup->dup->AcquireNextFrame(m_baseline || (dirty && !m_paused) ? 0 : 30, &i, &r);
         if (q != S_OK && q != DXGI_ERROR_WAIT_TIMEOUT) { dup.reset(); continue; }
         if (q == S_OK) {
             ComPtr<ID3D11Texture2D> t;
@@ -123,6 +170,7 @@ void WinVideo::run()
                 dirty = dirty || cursor.visible || i.PointerPosition.Visible;
                 cursor.visible = i.PointerPosition.Visible;
                 if (cursor.visible) cursor.pos = i.PointerPosition.Position;
+                if (m_baseline) Q_EMIT pointer(cursor.pos.x, cursor.pos.y, cursor.visible);
             }
             if (i.PointerShapeBufferSize) {
                 UINT n;
@@ -132,7 +180,24 @@ void WinVideo::run()
             }
             dup->dup->ReleaseFrame();
         }
+        if (m_baseline && dup) {
+            POINT pt{};
+            if (GetCursorPos(&pt)) {
+                const int x = pt.x - dup->origin.x, y = pt.y - dup->origin.y;
+                const bool vis = x >= 0 && y >= 0 && x < dup->size.width() && y < dup->size.height();
+                static int lx = INT_MIN, ly = INT_MIN;
+                static bool lv = false;
+                if (x != lx || y != ly || vis != lv) {
+                    lx = x; ly = y; lv = vis;
+                    Q_EMIT pointer(x, y, vis);
+                }
+            }
+        }
         if (!hasFrame || m_paused || (!dirty && !m_keyframe)) continue;
+        // The MStar decoder holds a short queue and falls behind above 25 fps.
+        // Keep capturing so the frame we encode is the newest one.
+        if (m_baseline && lastEncode.time_since_epoch().count() && std::chrono::steady_clock::now() - lastEncode < std::chrono::milliseconds(40)) continue;
+        lastEncode = std::chrono::steady_clock::now();
         if (!enc) {
             enc = std::make_unique<Encoder>(encSize.width() & ~1, encSize.height() & ~1, Encoder::Screen{}, QString(), m_baseline);
             if (!enc->valid()) { qWarning("display: no encoder available"); return; }
@@ -143,8 +208,9 @@ void WinVideo::run()
         auto *p = static_cast<uint8_t *>(m.pData);
         size_t stride = m.RowPitch;
         if (dup->rotation != DXGI_MODE_ROTATION_IDENTITY) { dup->unrotate(p, stride, &upright); p = upright.data(); stride = size_t(encSize.width()) * 4; }
-        // Paint cursor, encode, then restore what was underneath for next time
-        const bool drawCur = cursor.visible && !cursor.data.empty();
+        // Paint cursor, encode, then restore what was underneath for next time.
+        // The projector draws the live cursor itself, so the delayed picture does not carry an old one.
+        const bool drawCur = !m_baseline && cursor.visible && !cursor.data.empty();
         const int y0 = std::clamp(int(cursor.pos.y), 0, encSize.height()), y1 = drawCur ? std::clamp(int(cursor.pos.y) + cursor.height(), y0, encSize.height()) : y0;
         savedRows.assign(p + size_t(y0) * stride, p + size_t(y1) * stride);
         if (drawCur) cursor.draw(p, int(stride), encSize);
@@ -155,6 +221,13 @@ void WinVideo::run()
         // The GPU may have reset: start over with whatever is available
         if (pkts.isEmpty()) { if (++emptyCount > 5) { enc.reset(); emptyCount = 0; } m_keyframe = true; }
         else emptyCount = 0;
-        for (const auto &t : pkts) Q_EMIT packet(t.keyframe, t.data);
+        if (m_baseline) {
+            QByteArray au;
+            bool key = false;
+            for (const auto &t : pkts) { au += t.data; key = key || t.keyframe; }
+            if (!au.isEmpty()) queuePacket(key, au);
+        } else {
+            for (const auto &t : pkts) Q_EMIT packet(t.keyframe, t.data);
+        }
     }
 }

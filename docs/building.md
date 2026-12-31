@@ -83,7 +83,7 @@ The Mac app uses Qt Widgets with Cocoa and Objective-C++. Grant Local Network ac
 
 ### Android viewer
 
-The viewer in [`android/`](../android) is a picture-only lender for Android 4.4 and later. It needs a JDK, the Android SDK (platform 28, build-tools 28.0.3, platform-tools) and network access the first time to fetch Conscrypt and BouncyCastle.
+The viewer in [`android/`](../android) is a lender for Android 4.4 and later. It needs a JDK, the Android SDK (platform 28, build-tools 28.0.3, platform-tools) and network access the first time to fetch Conscrypt and BouncyCastle.
 
 ```powershell
 .\android\build.ps1
@@ -157,7 +157,7 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/notify.*` | System notifications |
 | `src/bothctrl.c`, `src/wifi.c` | Small Linux helpers: both Ctrl keys and whether the local mouse or keyboard is in use, and Wi-Fi power saving |
 | `src/window.*`, `src/desk.*` | Interface and the desk drawing |
-| `../android/` | Picture-only Android viewer that lends its screen |
+| `../android/` | Android viewer that lends its screen, plays sound and draws the cursor |
 
 ## Good to know
 

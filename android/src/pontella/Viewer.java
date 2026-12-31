@@ -1,4 +1,4 @@
-package pontella;
+package pontella.viewer;
 
 import android.content.Context;
 import android.net.wifi.WifiManager;
@@ -35,6 +35,7 @@ final class Viewer {
         void code(String peer, String digits);
         void hidePrompt();
         void picture(boolean on);
+        void cursor(int x, int y, boolean visible);
         int width();
         int height();
     }
@@ -176,27 +177,104 @@ final class Viewer {
         Session ses;
         synchronized (this) { ses = session; }
         if (ses == null || !ses.open || !Arrays.equals(ses.fp, fp)) { bye(s, "no-emparejado"); return; }
-        if (!"video".equals(h.optString("tipo")) || h.optInt("n", -1) != 0) { closeQuiet(s); return; }
+        String tipo = h.optString("tipo");
+        if ("sonido".equals(tipo)) { sound(s, in, out); return; }
+        if (!"video".equals(tipo) || h.optInt("n", -1) != 0) { closeQuiet(s); return; }
         Wire.send(out, 'R', null);
         s.setSoTimeout(0);
+        s.setTcpNoDelay(true);
+        // Movie frames are larger than a desktop refresh. A small window stalls the
+        // computer as soon as the next picture is still arriving.
+        try { s.setReceiveBufferSize(512 * 1024); } catch (Exception ignored) {}
+        try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY); } catch (Exception ignored) {}
         ses.video = s;
         uiPicture(true);
         uiStatus("");
+        java.io.DataInputStream din = in instanceof java.io.DataInputStream ? (java.io.DataInputStream) in : new java.io.DataInputStream(in);
+        final java.util.concurrent.LinkedBlockingQueue<byte[]> frames = new java.util.concurrent.LinkedBlockingQueue<byte[]>(12);
+        final java.util.concurrent.atomic.AtomicBoolean decoding = new java.util.concurrent.atomic.AtomicBoolean(true);
+        final java.util.concurrent.atomic.AtomicBoolean wantKey = new java.util.concurrent.atomic.AtomicBoolean(ses.decoder.needsKeyframe());
+        // MediaCodec stays on this thread. The socket thread only reads, so a decode
+        // wait cannot fill the TCP window and freeze the next movie frames.
+        final Thread decoderThread = new Thread(new Runnable() {
+            public void run() {
+                try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY); } catch (Exception ignored) {}
+                try {
+                    while (decoding.get() && running && ses.open) {
+                        byte[] data = frames.poll(40, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        if (data == null) continue;
+                        ses.decoder.setCatchUp(frames.size() > 2);
+                        ses.decoder.decode(data[0] != 0, data, 1, data.length - 1);
+                        if (ses.decoder.needsKeyframe()) wantKey.set(true);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    ses.decoder.release();
+                }
+            }
+        }, "pontella-decode");
+        decoderThread.start();
+        boolean skip = false;
         try {
             while (running && ses.open) {
-                Wire.Msg m = Wire.read(in, 8 * 1024 * 1024);
-                if (m.type == 'v' && m.data.length > 1) {
-                    byte[] annex = new byte[m.data.length - 1];
-                    System.arraycopy(m.data, 1, annex, 0, annex.length);
-                    ses.decoder.decode(m.data[0] != 0, annex);
-                    if (ses.decoder.needsKeyframe()) try { Wire.send(out, 'r', null); } catch (Exception ignored) {}
+                if (wantKey.getAndSet(false)) try { Wire.send(out, 'r', null); } catch (Exception ignored) {}
+                Wire.Msg m = Wire.read(din, 8 * 1024 * 1024);
+                if (m.type == 'p' && m.data.length >= 5) {
+                    int x = (m.data[0] & 0xff) | ((m.data[1] & 0xff) << 8);
+                    int y = (m.data[2] & 0xff) | ((m.data[3] & 0xff) << 8);
+                    if (x >= 32768) x -= 65536;
+                    if (y >= 32768) y -= 65536;
+                    uiCursor(x, y, m.data[4] != 0);
+                } else if (m.type == 'v' && m.data.length > 1) {
+                    final boolean key = m.data[0] != 0;
+                    if (skip && !key) continue;
+                    skip = false;
+                    if (!frames.offer(m.data)) {
+                        frames.clear();
+                        skip = !key;
+                        if (key) frames.offer(m.data);
+                        wantKey.set(true);
+                    }
                 }
             }
         } catch (Exception ignored) {
         } finally {
+            decoding.set(false);
+            decoderThread.interrupt();
+            try { decoderThread.join(800); } catch (InterruptedException ignored) {}
             if (ses.video == s) ses.video = null;
             closeQuiet(s);
             if (ses.open) try { Wire.send(ses.out, 'r', null); } catch (Exception ignored) {}
+        }
+    }
+
+    private void sound(SSLSocket s, InputStream in, OutputStream out) throws Exception {
+        Wire.send(out, 'R', null);
+        s.setSoTimeout(0);
+        s.setTcpNoDelay(true);
+        android.media.AudioTrack track = null;
+        try {
+            int min = android.media.AudioTrack.getMinBufferSize(48000, android.media.AudioFormat.CHANNEL_OUT_STEREO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+            // Hold about 180 ms so the sound stays with the picture the decoder is still holding.
+            int buf = Math.max(min, 48000 * 4 * 180 / 1000);
+            track = new android.media.AudioTrack(android.media.AudioManager.STREAM_MUSIC, 48000, android.media.AudioFormat.CHANNEL_OUT_STEREO, android.media.AudioFormat.ENCODING_PCM_16BIT, buf, android.media.AudioTrack.MODE_STREAM);
+            byte[] lead = new byte[48000 * 4 * 180 / 1000];
+            track.write(lead, 0, lead.length);
+            track.play();
+            java.io.DataInputStream din = in instanceof java.io.DataInputStream ? (java.io.DataInputStream) in : new java.io.DataInputStream(in);
+            Session ses;
+            synchronized (this) { ses = session; }
+            while (running && ses != null && ses.open) {
+                Wire.Msg m = Wire.read(din, 65536);
+                if (m.type == 's' && m.data.length > 0) track.write(m.data, 0, m.data.length);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (track != null) {
+                try { track.pause(); } catch (Exception ignored) {}
+                try { track.release(); } catch (Exception ignored) {}
+            }
+            closeQuiet(s);
         }
     }
 
@@ -258,7 +336,7 @@ final class Viewer {
         final boolean sess;
         final boolean pairing;
         final Decoder decoder = new Decoder();
-        volatile boolean open, confirmed, pairedOk;
+        volatile boolean open, confirmed, pairedOk, wantYes, wantNo;
         volatile SSLSocket video;
         byte[] nonce, commitment, remoteNonce;
         boolean localOk, remoteOk;
@@ -298,22 +376,32 @@ final class Viewer {
             String digits = Wire.code(Wire.sha("pontella-codigo".getBytes("UTF-8"), fp, self.fingerprint, remoteNonce, nonce));
             uiCode(name, digits);
             long until = System.currentTimeMillis() + 120000;
-            sock.setSoTimeout(1000);
+            sock.setSoTimeout(200);
             while (running && !pairedOk && System.currentTimeMillis() < until) {
+                if (wantNo) { close("usuario"); return; }
+                if (wantYes && !localOk) {
+                    localOk = true;
+                    Wire.send(out, 'K', null);
+                    maybePaired();
+                }
                 try {
                     Wire.Msg m = Wire.read(in, 16 * 1024);
                     if (m.type == 'X') return;
                     if (m.type == 'K') remoteOk = true;
                     maybePaired();
-                } catch (java.net.SocketTimeoutException ignored) {}
+                } catch (java.net.SocketTimeoutException ignored) {
+                } catch (Exception closed) {
+                    if (pairedOk) return;
+                    throw closed;
+                }
             }
             if (!pairedOk) close("caducado");
         }
 
         synchronized void confirm(boolean yes) {
             if (pairing) {
-                if (!yes) { close("usuario"); return; }
-                if (!localOk) { localOk = true; try { Wire.send(out, 'K', null); } catch (Exception ignored) {} maybePaired(); }
+                // TLS writes stay on the session thread: this KitKat stack drops or resets if the UI thread writes while reading.
+                if (yes) wantYes = true; else wantNo = true;
                 return;
             }
             if (!yes) close("rechazado");
@@ -323,7 +411,11 @@ final class Viewer {
             if (!localOk || !remoteOk || pairedOk) return;
             peers.save(new Peers.Peer(fp, name, system, sock.getInetAddress().getHostAddress(), port));
             pairedOk = true;
-            closeQuiet(sock);
+            // Closing immediately can drop the last K on this TLS stack, so the computer never stores the pairing.
+            thread("pontella-paired", new Runnable() { public void run() {
+                try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
+                closeQuiet(sock);
+            }});
         }
 
         void acceptSession() throws Exception {
@@ -406,5 +498,6 @@ final class Viewer {
     private void uiStatus(final String t) { main.post(new Runnable() { public void run() { ui.status(t); } }); }
     private void uiCode(final String p, final String d) { main.post(new Runnable() { public void run() { ui.code(p, d); } }); }
     private void uiHide() { main.post(new Runnable() { public void run() { ui.hidePrompt(); } }); }
-    private void uiPicture(final boolean on) { main.post(new Runnable() { public void run() { ui.picture(on); } }); }
+    private void uiPicture(final boolean on) { main.post(new Runnable() { public void run() { ui.picture(on); if (!on) ui.cursor(0, 0, false); } }); }
+    private void uiCursor(final int x, final int y, final boolean visible) { main.post(new Runnable() { public void run() { ui.cursor(x, y, visible); } }); }
 }

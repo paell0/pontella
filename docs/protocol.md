@@ -16,7 +16,7 @@ Every 2 seconds, each computer sends a JSON message to the local network with `p
 
 `sistema` is `windows`, `linux`, `macos` or `android` in both announcements and greetings. It is a display label. Peers that only recognize Windows and Linux may label a Mac or an Android viewer as Linux. The protocol version and channel formats stay the same.
 
-An `android` peer is a picture-only lender: it advertises one display, decodes Constrained Baseline H.264, and does not share keyboard, mouse, camera, sound or clipboard. The borrower encodes Baseline for that peer and opens only `video` channels.
+An `android` peer lends one display. It decodes Constrained Baseline H.264, plays the borrower's sound, and draws the cursor from a separate message. Keyboard, mouse, camera and clipboard stay on the borrower. The borrower encodes Baseline for that peer and opens `video` and `sonido` channels. The viewer reads the video channel on one thread and decodes on another, so a large movie frame does not stall the socket.
 
 ## Connection
 
@@ -78,6 +78,7 @@ Heavy data uses separate connections, so nothing holds up the rest. The original
 | Channel | Type | Direction | Contents |
 |---|---|---|---|
 | `video`, `n` = monitor | `v` | borrower → lender | 1 byte (full picture?) and H.264 Annex B. Unless stated, colour is limited-range BT.601 |
+| | `p` | borrower → lender | Cursor on that monitor: x and y as 16-bit integers, then 1 byte (visible?). Used when the lender draws the cursor itself |
 | | `r` | lender → borrower | Asks for a full picture |
 | `sonido` (sound) | `s` | borrower → lender | What is playing: 16-bit PCM, 48 kHz, stereo |
 | | `m` | borrower → lender | 1 byte: open (1) or close (0) the microphone |

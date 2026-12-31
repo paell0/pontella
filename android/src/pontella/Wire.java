@@ -1,4 +1,4 @@
-package pontella;
+package pontella.viewer;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -48,10 +48,8 @@ final class Wire {
     }
 
     static String code(byte[] hash) {
-        long v = 0;
-        for (int i = 0; i < 8; i++) v = (v << 8) | (hash[i] & 0xff);
-        long n = v % 1000000L;
-        if (n < 0) n += 1000000L;
+        long n = 0;
+        for (int i = 0; i < 8; i++) n = (n * 256 + (hash[i] & 0xff)) % 1000000L;
         return String.format("%06d", n);
     }
 

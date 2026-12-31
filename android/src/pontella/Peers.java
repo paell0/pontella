@@ -1,4 +1,4 @@
-package pontella;
+package pontella.viewer;
 
 import android.content.Context;
 import java.io.File;

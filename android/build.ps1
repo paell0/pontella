@@ -64,8 +64,8 @@ $bc = "$bcprov;$bcpkix;$bcutil"
 & (Join-Path $bt 'aapt.exe') package -f -m -J (Join-Path $work 'gen') -M (Join-Path $root 'AndroidManifest.xml') -S (Join-Path $root 'res') -I $androidJar
 if ($LASTEXITCODE) { throw 'aapt generate failed' }
 
-$src = @(Get-ChildItem (Join-Path $root 'src\pontella\*.java') | ForEach-Object { $_.FullName })
-$src += Join-Path $work 'gen\pontella\R.java'
+$src = @(Get-ChildItem (Join-Path $root 'src') -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+$src += @(Get-ChildItem (Join-Path $work 'gen') -Recurse -Filter R.java | ForEach-Object { $_.FullName })
 & $javac -source 8 -target 8 -encoding UTF-8 -bootclasspath $androidJar -classpath "$conscryptJar;$bc" -d (Join-Path $work 'classes') $src
 if ($LASTEXITCODE) { throw 'javac failed' }
 
@@ -109,6 +109,6 @@ if (-not (Test-Path $ks)) {
     & (Join-Path $jdkHome.FullName 'bin\keytool.exe') -genkeypair -keystore $ks -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Pontella Debug,O=Pontella,C=ES'
     if ($LASTEXITCODE) { throw 'keytool failed' }
 }
-& $java -jar (Join-Path $bt 'lib\apksigner.jar') sign --ks $ks --ks-pass pass:android --key-pass pass:android --out $outApk $aligned
+& $java -jar (Join-Path $bt 'lib\apksigner.jar') sign --ks $ks --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled false --v3-signing-enabled false --out $outApk $aligned
 if ($LASTEXITCODE) { throw 'apksigner failed' }
 Write-Host "Wrote $outApk"
