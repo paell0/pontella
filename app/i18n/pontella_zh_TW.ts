@@ -353,8 +353,8 @@
         <translation>未連接到另一台電腦。</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows 已封鎖存取：請檢查另一台電腦的設定 → 隱私權 → 相機。</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>另一台電腦已封鎖存取：請在那台電腦的隱私權設定中檢查相機權限。</translation>
     </message>
     <message>
         <source>Camera error: %1</source>

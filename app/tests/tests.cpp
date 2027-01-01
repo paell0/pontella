@@ -1294,6 +1294,21 @@ private Q_SLOTS:
         sl.reset();
         su.reset();
     }
+    // The other computer may run any system: don't send people to a Windows setting
+    void cameraBlockedMessage()
+    {
+#ifdef Q_OS_LINUX
+        QTemporaryDir t;
+        const auto camera = VirtualCamera::create(t.path()); // not opened: no device is touched
+        camera->onReport({{"error", "NotAllowedError"}});
+        QString state;
+        QVERIFY(QMetaObject::invokeMethod(camera.get(), "Estado", Q_RETURN_ARG(QString, state)));
+        const auto error = QJsonDocument::fromJson(state.toUtf8()).object()["error"].toString();
+        QVERIFY2(!error.isEmpty() && !error.contains("Windows"), qPrintable(error));
+#else
+        QSKIP("only Linux shows this message");
+#endif
+    }
     void audioBuffer()
     {
         AudioJitterBuffer c;

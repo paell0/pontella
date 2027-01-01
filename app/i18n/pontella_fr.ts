@@ -353,8 +353,8 @@
         <translation>Elle n&apos;est pas branchée sur l&apos;autre ordinateur.</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows la bloque&#xa0;: vérifiez Paramètres → Confidentialité → Caméra sur l&apos;autre ordinateur.</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>L&apos;autre ordinateur la bloque&#xa0;: vérifiez l&apos;autorisation de la caméra dans ses réglages de confidentialité.</translation>
     </message>
     <message>
         <source>Camera error: %1</source>
