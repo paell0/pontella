@@ -15,4 +15,9 @@ cmake --fresh -G Ninja -S "$APP" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DPONTEL
     -DCMAKE_PREFIX_PATH="$QT;$DEPS" -DOPENSSL_ROOT_DIR="$DEPS" -DPKG_CONFIG_EXECUTABLE="$DEPS/bin/pkgconf" \
     -DCMAKE_CXX_FLAGS="$flags" -DCMAKE_OBJCXX_FLAGS="$flags"
 cmake --build "$BUILD" --parallel "$JOBS"
-ctest --test-dir "$BUILD" --output-on-failure
+if [[ ${PONTELLA_TEST_JOBS:-1} -gt 1 ]]; then
+    bash "$APP/tests/run_all.sh" "$BUILD/tests" "$PONTELLA_TEST_JOBS"
+    ctest --test-dir "$BUILD" -R '^macos$' --output-on-failure
+else
+    ctest --test-dir "$BUILD" --output-on-failure
+fi
