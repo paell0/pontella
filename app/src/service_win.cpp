@@ -72,7 +72,7 @@ public:
     }
     HRESULT create(const std::vector<SIZE> &l)
     {
-        const auto dir = exeDir() + L"\\pantallas";
+        const auto dir = exeDir() + L"\\displays";
         CreateDirectoryW(dir.c_str(), nullptr);
         if (!writeConfig(dir, l)) return HRESULT_FROM_WIN32(GetLastError());
         wchar_t v[MAX_PATH * 4];
@@ -225,9 +225,9 @@ const wchar_t *CameraClsidKey = L"SOFTWARE\\Classes\\CLSID\\" PONTELLA_CAMERA_CL
 int install()
 {
     // The virtual camera needs no more than this: Pontella creates it on connect (Windows 11 only)
-    const auto dll = exeDir() + L"\\pontella-camara.dll", inproc = std::wstring(CameraClsidKey) + L"\\InprocServer32";
+    const auto dll = exeDir() + L"\\pontella-camera.dll", inproc = std::wstring(CameraClsidKey) + L"\\InprocServer32";
     if (RegSetKeyValueW(HKEY_LOCAL_MACHINE, inproc.c_str(), nullptr, REG_SZ, dll.c_str(), DWORD((dll.size() + 1) * sizeof(wchar_t))) || RegSetKeyValueW(HKEY_LOCAL_MACHINE, inproc.c_str(), L"ThreadingModel", REG_SZ, L"Both", 10)) fwprintf(stderr, L"Could not register virtual camera.\n");
-    const auto drvDir = exeDir() + L"\\controlador\\";
+    const auto drvDir = exeDir() + L"\\driver\\";
     {
         const TempTrust trust(drvDir + L"MttVDD.cat");
         const DWORD e = runPnpUtil(L"/add-driver \"" + drvDir + L"MttVDD.inf\"");
@@ -235,7 +235,7 @@ int install()
     }
     const SC_HANDLE m = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CREATE_SERVICE);
     if (!m) return fail(L"Service manager");
-    const auto path = L"\"" + exeDir() + L"\\pontella-pantallas.exe\"";
+    const auto path = L"\"" + exeDir() + L"\\pontella-displays.exe\"";
     SC_HANDLE s = OpenServiceW(m, PONTELLA_SERVICE, SERVICE_ALL_ACCESS);
     if (s) { stopService(s); ChangeServiceConfigW(s, SERVICE_NO_CHANGE, SERVICE_DEMAND_START, SERVICE_NO_CHANGE, path.c_str(), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr); }
     else s = CreateServiceW(m, PONTELLA_SERVICE, L"Pantallas de Pontella", SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS, SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL, path.c_str(), nullptr, nullptr, nullptr, nullptr, nullptr);
@@ -276,6 +276,6 @@ int wmain(int argc, wchar_t **argv)
     wchar_t name[] = PONTELLA_SERVICE;
     const SERVICE_TABLE_ENTRYW t[] = {{name, &serviceMain}, {nullptr, nullptr}};
     if (StartServiceCtrlDispatcherW(t)) return 0;
-    fwprintf(stderr, L"Pontella display service. Usage: pontella-pantallas --instalar | --quitar\n");
+    fwprintf(stderr, L"Pontella display service. Usage: pontella-displays --instalar | --quitar\n");
     return 1;
 }

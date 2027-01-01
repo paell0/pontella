@@ -5,7 +5,7 @@ set -e; cd "$(dirname "$0")"
 cmake -S arch -B ~/.cache/tahoe-puente -G Ninja >/dev/null; ninja -C ~/.cache/tahoe-puente >/dev/null
 install -Dm755 ~/.cache/tahoe-puente/tahoe-puente ~/.local/bin/tahoe-puente.n; mv -f ~/.local/bin/tahoe-puente{.n,}
 # KWin only lets programs listed here create displays and move the pointer
-sed "s|/home/edu|$HOME|" arch/org.tahoe.puente.desktop > ~/.local/share/applications/org.tahoe.puente.desktop
+sed "s|/home/edu|$HOME|" arch/legacy.desktop > ~/.local/share/applications/org.tahoe.puente.desktop
 # The menu only rescans apps if the directory changes (rewriting a file isn't enough) and each desktop has its own cache: rebuild the session's
 touch ~/.local/share/applications; systemd-run -q --user --wait --collect kbuildsycoca6 2>/dev/null || true
 cat > ~/.config/systemd/user/tahoe-puente.service <<S

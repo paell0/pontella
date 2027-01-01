@@ -1,5 +1,5 @@
 #!/bin/bash
-# pontella-sistema poner|quitar: setup the package cannot ship as plain files. Called by the package manager as root.
+# pontella-system poner|quitar: setup the package cannot ship as plain files. Called by the package manager as root.
 # Idempotent: needed if v4l2loopback is installed after Pontella, or to open the firewall on another network.
 D=/usr/lib/pontella G=/var/lib/pontella
 M=/etc/modprobe.d/pontella.conf L=/etc/modules-load.d/pontella.conf
@@ -12,8 +12,8 @@ remove_camera() { local f; for f in "$M" "$L"; do [[ $(readlink "$f") = "$D"/* ]
 case "$1" in
 poner)
   setcap cap_net_admin=ep $D/pontella-wifi || echo "Pontella: Wi-Fi power saving cannot be disabled."
-  { chgrp input $D/pontella-dosctrl && chmod 2755 $D/pontella-dosctrl; } || echo "Pontella: switching with both Ctrl keys will not work."
-  { chgrp video $D/pontella-camara && chmod 2755 $D/pontella-camara; } || echo "Pontella: the virtual camera cannot be announced."
+  { chgrp input $D/pontella-bothctrl && chmod 2755 $D/pontella-bothctrl; } || echo "Pontella: switching with both Ctrl keys will not work."
+  { chgrp video $D/pontella-camera && chmod 2755 $D/pontella-camera; } || echo "Pontella: the virtual camera cannot be announced."
   udevadm control --reload 2>/dev/null
 
   # v4l2loopback only supports one configuration: if another program already configured it (earlier Puente, OBS), don't overwrite it
@@ -21,7 +21,7 @@ poner)
   if [ -n "$other" ]; then remove_camera; echo "Pontella: virtual camera is already configured in $other: leaving it untouched."
   # When installed together, the module may be unloaded and not built yet
   elif ! compgen -G '/usr/src/v4l2loopback-*' >/dev/null && ! modinfo v4l2loopback >/dev/null 2>&1; then
-    remove_camera; echo "Pontella: no virtual camera. To enable it, install v4l2loopback-dkms and run: sudo $D/pontella-sistema poner"
+    remove_camera; echo "Pontella: no virtual camera. To enable it, install v4l2loopback-dkms and run: sudo $D/pontella-system poner"
   else
     [ -e "$M" ] || ln -sf $D/modprobe.conf "$M"
     [ -e "$L" ] || ln -sf $D/modules-load.conf "$L"
@@ -43,6 +43,6 @@ quitar)
     while read -r r; do for p in tcp udp; do ufw delete allow from "$r" to any port 47810 proto $p >/dev/null </dev/null; done; done < $G/ufw
   fi
   rm -rf $G ;;
-*) echo "Usage: pontella-sistema poner|quitar"; exit 2 ;;
+*) echo "Usage: pontella-system poner|quitar"; exit 2 ;;
 esac
 exit 0 # none of this should stop Pontella from installing or uninstalling

@@ -121,7 +121,7 @@ Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无
 | 无需额外硬件或线缆 | ❌ | ✅ |
 | 电脑之间复制粘贴 | ❌ | ✅ |
 | 免费且开源 | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | 无压缩画面、无额外延迟 | ✅ | ❌ |
 
 如果要玩快节奏游戏，或需要查看 BIOS，KVM 切换器仍是更好的选择。Pontella 适合在舒适的桌面上办公，不必额外购买设备，也不用拔插线缆。
@@ -130,9 +130,9 @@ Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无
 
 请在**两台**电脑上都安装 Pontella。你可以从[最新发布页面](https://github.com/paell0/pontella/releases/latest)下载 Windows、Ubuntu 24.04 / 26.04、Arch Linux 和 macOS 的安装包，查看[所有发布版本](https://github.com/paell0/pontella/releases)，或[自行编译](../building.md#packages)。两台电脑请使用相同版本。
 
-**Windows**：运行 `Pontella-<version>-instalador.exe`。安装程序尚未签名，因此 SmartScreen 会发出警告。
+**Windows**：运行 `Pontella-<version>-Windows-x64-installer.exe`。安装程序尚未签名，因此 SmartScreen 会发出警告。
 
-**macOS 14 及以上，Apple Silicon：** 请下载 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行构建](../macos.md#build-and-test)。打开后，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。应用尚未经过 Apple 签名，macOS 会阻止首次打开，请在 **系统设置 → 隐私与安全性** 中允许打开。
+**macOS 14 及以上，Apple Silicon / Intel (0.4.0+)：** 请下载 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行构建](../macos.md#build-and-test)。打开后，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。应用尚未经过 Apple 签名，macOS 会阻止首次打开，请在 **系统设置 → 隐私与安全性** 中允许打开。
 
 - 要从 Mac 控制另一台电脑，请选择 **借出我的显示器**，按 **Control + Option + Esc** 返回 Mac。
 - 要从另一台电脑控制 Mac，请打开 **Mac 权限**，点击 **允许屏幕录制** 和 **允许辅助功能**，重新打开 Pontella，然后选择 **镜像** 或 **扩展**。
@@ -229,7 +229,7 @@ flowchart LR
 <details>
 <summary><b>支持 X11 或 macOS 吗？</b></summary>
 
-Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon 上运行。权限和设置说明见指南。
+Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon / Intel (0.4.0+) 上运行。权限和设置说明见指南。
 </details>
 
 ## 文档
@@ -249,11 +249,11 @@ Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon 上运�
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella 是自由软件，依据 [GNU 通用公共许可证](../../LICENSE)第 3 版或（由你选择的）任何更高版本（`GPL-3.0-or-later`）发布。你可以自由使用、修改和分享；如果你分发本软件（无论是否修改），都必须在同一许可证下提供源代码。本软件不提供任何担保。Windows 安装程序中的第三方组件仍沿用[各自的许可证](../../app/installers/licenses/TERCEROS.txt)。
+Pontella 是自由软件，依据 [GNU 通用公共许可证](../../LICENSE)第 3 版或（由你选择的）任何更高版本（`GPL-3.0-or-later`）发布。你可以自由使用、修改和分享；如果你分发本软件（无论是否修改），都必须在同一许可证下提供源代码。本软件不提供任何担保。Windows 安装程序中的第三方组件仍沿用[各自的许可证](../../app/installers/licenses/THIRD-PARTY.txt)。
 
 ## 致谢
 
-Mac 软件包包含[这些第三方组件及其许可证](../../app/macos/TERCEROS.txt)。
+Mac 软件包包含[这些第三方组件及其许可证](../../app/macos/THIRD-PARTY.txt)。
 
 Pontella 基于 [Qt](https://www.qt.io/)、[FFmpeg](https://ffmpeg.org/)、[OpenSSL](https://www.openssl.org/)、[PipeWire](https://pipewire.org/)、[KPipeWire](https://invent.kde.org/plasma/kpipewire)、[v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) 和 [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) 构建。
 

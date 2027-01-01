@@ -1,6 +1,6 @@
 # Building Pontella
 
-[← Back to the README](../README.md) · Installers: [app/installers/README.md](../app/installers/README.md) · Spanish: [app/LEEME.md](../app/LEEME.md), [app/installers/LEEME.md](../app/installers/LEEME.md)
+[← Back to the README](../README.md) · Installers: [app/installers/README.md](../app/installers/README.md) · Spanish: [app/README.es.md](../app/README.es.md), [app/installers/README.es.md](../app/installers/README.es.md)
 
 The application lives in [`app/`](../app). `arch/` and `windows/` hold the original version, which it replaces. All commands below run from `app/`. Code, comments and commit messages are written in English.
 
@@ -36,7 +36,7 @@ For [experimental Hyprland support](hyprland.md), add `-DPONTELLA_HYPRLAND=ON` t
 To let KDE Plasma *use* another computer's monitors you also need Extra CMake Modules, KGuiAddons, plasma-wayland-protocols and, from Plasma 6.8 on, KPipeWire. On Ubuntu 26.04:
 
 ```bash
-sudo apt install extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols
+sudo apt install extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols libxkbcommon-dev
 ```
 
 ## Compile
@@ -107,7 +107,7 @@ Documentation, CLA and website notification changes need no native build. Platfo
 
 After a merge, the lightweight checks still run. Native jobs can reuse a successful PR run only when the merged PR, head revision, base commit and complete Git tree match its recorded result. Missing records, API failures and differences between the tested merge and the actual merge trigger normal selection.
 
-The required Apple Silicon check uses macOS 26. Select macOS 15 in a manual Tests run to compare queue times on the same revision. Check the time before the runner starts separately from the time spent building and testing. Mac jobs verify the installed DMG without access to the build directory. Use the manual Mac package workflow for standalone release packaging.
+The required Apple Silicon check uses macOS 26. Select macOS 15 in a manual Tests run to compare queue times on the same revision. Check the time before the runner starts separately from the time spent building and testing. Mac jobs verify the installed DMG without access to the build directory. Use the manual Portable packages and Mac installers workflow for standalone release packaging.
 
 By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `-o results.txt,txt` to see the output.
 
@@ -146,7 +146,7 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/macos/` | AppKit input, ScreenCaptureKit, VideoToolbox, AVFoundation, AudioToolbox, NSPasteboard and temporary displays |
 | `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_win`) |
 | `src/video_linux.*`, `src/video_win.*` | Getting each display's picture and compressing it |
-| `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-pantallas`, the Windows service that creates virtual monitors |
+| `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-displays`, the Windows service that creates virtual monitors |
 | `src/devices*`, `src/audio_win.*` | Sound and camera, both real and virtual |
 | `src/camera_dll.cpp` | The Windows 11 virtual camera |
 | `src/clipboard.*` | Clipboard text and images |
@@ -157,7 +157,7 @@ Pontella uses the first language in your system's list that it knows, or English
 
 ## Good to know
 
-- **Firewall.** On Windows, port 47810 is opened on private networks only. On Linux, only if `ufw` is active, and only for the networks connected at install time. For another network, run `sudo /usr/lib/pontella/pontella-sistema poner`.
+- **Firewall.** On Windows, port 47810 is opened on private networks only. On Linux, only if `ufw` is active, and only for the networks connected at install time. For another network, run `sudo /usr/lib/pontella/pontella-system poner`.
 - **Virtual monitors on Windows** come from [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) and exist only during a session. Mirroring doesn't need them. Uninstalling removes the service but leaves the driver in the Windows driver store, in case another program uses it.
 - **Sound on Windows.** While using another computer's monitors, sound plays there and is muted here. The microphone needs VB-CABLE: choose *CABLE Output* in your apps, and don't use VB-CABLE as the Windows output.
 - **Wayland.** No program can grab the keyboard from outside, so the windows covering the monitors do it. GNOME asks the first time. If those windows lose focus, for example when the session locks, control returns on its own.
@@ -168,11 +168,17 @@ The version lives in `app/CMakeLists.txt`, and the packages take it from there. 
 
 To release: move those notes to the new version, update `app/CMakeLists.txt` and `pkgver` in the `PKGBUILD`, commit, and tag that commit with `git tag -a v0.2.0`. A change that breaks the protocol also raises `Link::Version`.
 
-Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Mac package](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
+Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `update.json` and an identical `actualizar.json` for older clients. Upload both files to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Portable packages and Mac installers](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
+
+### Portable downloads
+
+Run **Portable packages and Mac installers** manually for test artifacts. From main, select **Attach missing portable files** to fill an existing draft named `v<version>` before publishing. The draft must target the current main commit. Publishing also triggers a check for missing Windows, Linux and macOS portable files. Existing downloads are preserved. The upload job checks each new SHA-256 against GitHub. Generate the release checksum list after all files have been attached. No update signing key is needed for portable packages.
+
+For Linux, install squashfs-tools and build on Ubuntu 24.04 or 26.04 with the same CMake flags as the corresponding Debian package. Run `bash app/installers/appimage.sh build out` from the repository root. The script verifies the pinned AppImage runtime, bundles Qt plugins and libraries, and checks OpenSSL. Graphics drivers, Wayland and PipeWire come from the host. For macOS, the regular package script produces a portable ZIP per architecture alongside the DMG.
 
 ### Update signatures
 
-Pontella looks for `releases/latest/download/actualizar.json`, and for each system it finds the name, size and SHA-256 of the package, and an Ed25519 signature of this text:
+Pontella looks for `releases/latest/download/update.json`, and for each system it finds the name, size and SHA-256 of the package, and an Ed25519 signature of this text:
 
 ```
 pontella-actualizacion
@@ -181,6 +187,6 @@ pontella-actualizacion
 <sha256>
 ```
 
-The public key is in `app/src/signature.h`. The private one is not in the project: it belongs to the maintainer and needs a backup, because losing it means everyone has to install the next version by hand. Pontella only announces a version that is newer than itself and correctly signed for its system. On Linux the package is installed by `pontella-actualizar`, which runs as root through `pkexec` and checks everything again on its own copy.
+The public key is in `app/src/signature.h`. The private one is not in the project: it belongs to the maintainer and needs a backup, because losing it means everyone has to install the next version by hand. Pontella only announces a version that is newer than itself and correctly signed for its system. On Linux the package is installed by `pontella-update`, which runs as root through `pkexec` and checks everything again on its own copy.
 
 To try it without the real key, change `PONTELLA_PUBLIC_KEY` and the CMake variable `PONTELLA_RELEASES_URL`, and sign with `PONTELLA_PRIVATE_KEY=<key> PONTELLA_VERSION=<version>`. Copies that were not installed from a package never look for updates.

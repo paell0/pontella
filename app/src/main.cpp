@@ -9,6 +9,8 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QMessageBox>
+#include <QDir>
+#include <QFileInfo>
 #include <QProcess>
 #include <QTextStream>
 #include <cstdio>
@@ -42,7 +44,20 @@ static int runPontella(QApplication &a)
     p.addOptions({dirOpt, portOpt, hiddenOpt, checkOpt, langOpt});
     p.process(a);
 
-    Identity self(p.value(dirOpt));
+    QString dataDir = p.value(dirOpt);
+    QString portableRoot;
+#ifdef PONTELLA_PORTABLE
+    portableRoot = QCoreApplication::applicationDirPath();
+#elif defined(Q_OS_MACOS)
+    QDir bundle(QCoreApplication::applicationDirPath());
+    if (QFileInfo::exists(bundle.filePath("../Resources/PontellaPortable")))
+        portableRoot = QDir::cleanPath(bundle.filePath("../../.."));
+#elif defined(Q_OS_LINUX)
+    if (qEnvironmentVariableIsSet("PONTELLA_APPIMAGE"))
+        portableRoot = QFileInfo(qEnvironmentVariable("PONTELLA_APPIMAGE")).absolutePath();
+#endif
+    if (!portableRoot.isEmpty() && dataDir.isEmpty()) dataDir = portableRoot + "/Data";
+    Identity self(dataDir);
     if (p.isSet(checkOpt)) {
         if (QSslSocket::activeBackend() != "openssl") QSslSocket::setActiveBackend("openssl");
         QTextStream out(stdout);
@@ -67,7 +82,7 @@ static int runPontella(QApplication &a)
     if (lang.isEmpty() && !self.language().isEmpty()) Language::apply(self.language());
     Network net(&self);
     // Test the packaged GUI with a separate identity and no LAN announcements.
-    const bool loopback = p.isSet(dirOpt) && qEnvironmentVariableIntValue("PONTELLA_LOOPBACK") == 1;
+    const bool loopback = (p.isSet(dirOpt) || !portableRoot.isEmpty()) && qEnvironmentVariableIntValue("PONTELLA_LOOPBACK") == 1;
     if (!net.listen(p.value(portOpt).toUShort(), loopback)) {
         QMessageBox::critical(nullptr, "Pontella", Strings::tr("Pontella is already open, or another program is using port %1.").arg(p.value(portOpt)));
         return 1;
@@ -75,6 +90,7 @@ static int runPontella(QApplication &a)
     net.setCapabilities(Capture::available(), Target::available());
     if (!loopback) net.announce(true);
     Session::Parts parts;
+    if (!portableRoot.isEmpty()) parts.receiveDir = self.dir() + "/clipboard";
     parts.target = [&self] { return Target::create(self.dir()); };
     parts.hidden = p.isSet(hiddenOpt);
     if (!parts.hidden) {
@@ -92,7 +108,7 @@ static int runPontella(QApplication &a)
     if (parts.hidden) parts.target = [] { return Mac::targetWithoutInput(); };
 #endif
     std::unique_ptr<Updater> updater;
-    const auto package = parts.hidden ? QString() : Updater::installedPackage();
+    const auto package = parts.hidden || !portableRoot.isEmpty() ? QString() : Updater::installedPackage();
     if (!package.isEmpty()) updater = std::make_unique<Updater>(package);
     // Changing the language replaces the window: its texts are set when it is built
     std::unique_ptr<Window> w;

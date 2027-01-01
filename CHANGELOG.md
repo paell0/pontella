@@ -4,10 +4,15 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+On first launch, Pontella renames existing profile files in place. Your identity, trusted computers, display layout and settings are preserved. No reinstall is needed.
+
 ### Added
 
-- Experimental [Hyprland display and input support](docs/hyprland.md), enabled with `-DPONTELLA_HYPRLAND=ON` in source builds.
-
+- Portable macOS ZIPs for Apple Silicon and Intel and Linux AppImages for Ubuntu 24.04 and 26.04 keep their data alongside the app.
+- A portable Windows ZIP keeps settings, paired computers and temporary clipboard files in a private `Data` folder next to the executable.
+- Experimental [Hyprland display and input support](docs/hyprland.md), included in the Arch Linux and Ubuntu 26.04 packages. Requires Hyprland 0.57.2 or newer.
 - The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
 - Connect using the direction and display mode of your last successful outgoing connection, or choose **Change mode** to review them first.
 - See this computer's local IPv4 address on the home screen. Hover over it for other addresses.
@@ -113,7 +118,8 @@ First version of the app for any mix of Windows, Ubuntu and KDE.
 - Whoever is at the controlled computer comes first, and can turn off the other's mouse or keyboard.
 - Installers for Windows, Ubuntu and Arch. English and Spanish.
 
-[Unreleased]: https://github.com/paell0/pontella/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/paell0/pontella/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/paell0/pontella/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/paell0/pontella/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/paell0/pontella/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/paell0/pontella/compare/v0.2.1...v0.3.0

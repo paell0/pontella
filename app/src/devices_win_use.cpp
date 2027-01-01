@@ -50,7 +50,7 @@ class WinVirtualAudio : public VirtualAudio
 {
     Q_OBJECT
 public:
-    explicit WinVirtualAudio(const QString &dir) : m_marker(dir + "/silencio") {}
+    explicit WinVirtualAudio(const QString &dir) : m_marker(dir + "/muted") {}
     ~WinVirtualAudio() override
     {
         m_stop = true;

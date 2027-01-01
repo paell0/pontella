@@ -1,4 +1,4 @@
-post_install() { /usr/lib/pontella/pontella-sistema poner; }
-post_upgrade() { /usr/lib/pontella/pontella-sistema poner; }
-pre_remove() { /usr/lib/pontella/pontella-sistema quitar; }
+post_install() { /usr/lib/pontella/pontella-system poner; }
+post_upgrade() { /usr/lib/pontella/pontella-system poner; }
+pre_remove() { /usr/lib/pontella/pontella-system quitar; }
 post_remove() { udevadm control --reload 2>/dev/null || true; }
