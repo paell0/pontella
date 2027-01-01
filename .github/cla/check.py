@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 
 REPO = "paell0/pontella"
 OWNER = 211838750
-CONTEXT = "Pontella CLA v1.0"
+CONTEXT = "Pontella CLA v2.0"
 # The unlinked authors of these five commits are attributed via the original
 # submission, PR #28. Attribution never constitutes acceptance.
 HYPRLAND = (301097654, "ikermiranda98")
@@ -80,22 +80,28 @@ def authors(number, sha):
         cursor = info["endCursor"]
 
 
-def statement(number, sha):
-    return f"I agree to the {CONTEXT} for my contributions to {REPO}#{number} at {sha}."
+STATEMENT = f"I agree to the {CONTEXT} for my current and future contributions to {REPO}."
+PR_COMMENT = re.compile(rf"https://github[.]com/{re.escape(REPO)}/pull/[0-9]+#issuecomment-[0-9]+")
 
 
-def verify(number, sha, people, comments):
+def verify(number, people, comments):
     required = dict(people)
     if number == 35:
         required[HYPRLAND[0]] = HYPRLAND[1]
     required.pop(OWNER, None)
     records = []
-    for comment in comments:
-        user = comment["user"]
-        if (user and user["type"] == "User" and user["id"] in required
-                and comment["body"].strip() == statement(number, sha)):
-            required.pop(user["id"])
-            records.append((user["id"], comment["html_url"], comment["updated_at"]))
+    if required:
+        # GitHub's repository-wide issue comments include closed and merged PRs.
+        # Only accept a standalone statement from the contributor's own account.
+        for comment in comments:
+            user = comment["user"]
+            if (user and user["type"] == "User" and user["id"] in required
+                    and PR_COMMENT.fullmatch(comment["html_url"])
+                    and comment["body"].strip() == STATEMENT):
+                required.pop(user["id"])
+                records.append((user["id"], comment["html_url"], comment["updated_at"]))
+                if not required:
+                    break
     return required, records
 
 
@@ -116,7 +122,8 @@ def check(number):
     status("pending", "Checking contributor permissions")
     try:
         people = [(pr["user"]["id"], pr["user"]["login"]), *authors(number, sha)]
-        missing, records = verify(number, sha, people, pages(f"issues/{number}/comments"))
+        history = "issues/comments" if pr["state"] == "open" else f"issues/{number}/comments"
+        missing, records = verify(number, people, pages(history))
         if api(f"pulls/{number}")["head"]["sha"] != sha:
             raise RuntimeError("Revision changed")
     except Exception:
@@ -129,8 +136,8 @@ def check(number):
             print(f"\nSigned by GitHub ID {uid} on {date}: {link}", file=out)
         if missing:
             names = ", ".join(sorted(missing.values()))
-            print(f"\nWaiting for: {names}. Each author must comment on PR #{number}:\n", file=out)
-            print(f"\n```text\n{statement(number, sha)}\n```", file=out)
+            print(f"\nWaiting for: {names}. Each missing author should post this once on PR #{number}:\n", file=out)
+            print(f"\n```text\n{STATEMENT}\n```", file=out)
     if missing:
         status("failure", "Signature required: " + names)
         raise SystemExit("Missing CLA signatures. See job summary.")
