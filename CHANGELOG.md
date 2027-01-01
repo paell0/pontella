@@ -4,6 +4,16 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- Connect with the last direction and display mode you chose for a paired computer, or choose **Change mode** to review them first.
+- See this computer's local IPv4 address on the home screen. Hover over it for other addresses.
+
+### Changed
+
+- Select a computer to see its status and actions together. The display preview now illustrates what each screen will show and explains what you share before connecting.
+- The session view groups input and clipboard controls alongside camera and microphone activity. Incoming requests explain where to turn confirmation back on.
+
 ## [0.3.2] - 2026-12-30
 
 It still connects to 0.3.1, 0.3.0 and 0.2.x.

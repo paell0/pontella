@@ -32,26 +32,36 @@ private:
     bool m_horizontal = false;
 };
 
-// Local monitors are known; the peer's only once connected: before that we don't show a count
-class Desk : public QWidget
+// These are illustrations. No pixels from a peer's desktop are used.
+enum class Landscape { Bridge, Sunset, Pines, Lighthouse };
+Landscape landscapeFor(const QString &system);
+void drawComputer(QPainter &p, const QRectF &bounds, Landscape scene, bool laptop = false);
+
+class ComputerArt : public QWidget
 {
-    Q_DECLARE_TR_FUNCTIONS(Desk)
 public:
-    Desk() { setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed); }
-    void showPreview(const QString &self, const QString &peer, Role role, Mode mode, int localCount);
-    void showActive(Role role, Mode mode, int count);
-    QSize sizeHint() const override { return {300, m_preview ? 236 : 54}; }
-    QSize minimumSizeHint() const override { return {200, sizeHint().height()}; }
+    ComputerArt(int width, int height);
+    void setScene(Landscape scene, bool online = true);
 protected:
     void paintEvent(QPaintEvent *) override;
 private:
-    enum class SlotKind { Normal, Mirror, Extra };
-    struct Slot { QString name, detail; SlotKind kind; };
-    void setSlots(bool preview, Role role, const QList<Slot> &top, const QList<Slot> &bottom);
-    void drawSlot(QPainter &p, const QRectF &r, const Slot &s) const;
-    void drawRow(QPainter &p, const QRectF &r, const QList<Slot> &l, qreal width) const;
-    bool m_preview = false;
-    Role m_role = Role::Use;
-    QString m_topLabel, m_bottomLabel;
-    QList<Slot> m_top, m_bottom;
+    Landscape m_scene = Landscape::Bridge;
+    bool m_online = true;
+};
+
+class Desk : public QWidget
+{
+public:
+    Desk();
+    void showLayout(const QString &self, const QString &peer, Role role, Mode mode, int count, bool preview);
+    QSize sizeHint() const override { return {400, 220}; }
+    QSize minimumSizeHint() const override { return {180, 125}; }
+protected:
+    void paintEvent(QPaintEvent *) override;
+private:
+    QString m_source, m_destination;
+    bool m_lending = false;
+    Mode m_mode = Mode::Extend;
+    int m_count = 1;
+    class QVariantAnimation *m_reveal;
 };

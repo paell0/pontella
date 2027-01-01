@@ -19,6 +19,7 @@
 #include <QSet>
 #endif
 #include <QApplication>
+#include <QVariantAnimation>
 #include <QAction>
 #include <cmath>
 #include <QClipboard>
@@ -2142,6 +2143,12 @@ private:
     void snapshot(Window &v, const QString &name, const QString &lang = {})
     {
         const auto dir = qEnvironmentVariable("PONTELLA_SCREENSHOTS");
+        if (!dir.isEmpty()) {
+            // Use an example address and capture the final frame of the mode preview.
+            v.m_addresses->setText(Window::tr("This computer") + " · 192.0.2.10");
+            for (auto *a : v.findChildren<QVariantAnimation *>())
+                if (a->state() == QAbstractAnimation::Running) a->setCurrentTime(a->duration());
+        }
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
             QTest::qWait(30);
@@ -2780,6 +2787,7 @@ private Q_SLOTS:
             v->m_camCombo->addItems({"Logitech C920", "Integrated camera with a rather long name (04f2:b6d9)"});
             v->m_camCombo->setCurrentIndex(isShort ? 0 : 1);
             v->m_camBox->show();
+            v->m_addressTimer.stop();
             v->show();
         }
         QVERIFY(va.m_empty->isVisible() && !va.m_pairedBox->isVisible());
@@ -2815,11 +2823,15 @@ private Q_SLOTS:
         va.showHome();
         const auto clickBtn = [](Window &v, const QString &label, const QString &acc = {}) { for (auto *q : v.findChildren<QPushButton *>()) if (q->isVisible() && q->text() == label && (acc.isEmpty() || q->accessibleName() == acc)) { if (!QTest::qWaitFor([q] { return q->isEnabled(); }, 2000)) return false; q->click(); return true; } return false; };
         // Manual address only pairs, and reports bad input without leaving the screen
+        QVERIFY(clickBtn(va, t("Pair by IP")));
+        QVERIFY(va.m_addrEdit->isVisible());
         va.m_addrEdit->setText("not an ip");
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with that IP address")));
         QVERIFY(va.m_banner->isVisible() && !a.net.link());
         snap(va, prefix + "1b-home-banner");
         va.m_addrEdit->clear();
+        QVERIFY(clickBtn(va, t("Pair by IP")));
+        QVERIFY(!va.m_addrEdit->isVisible());
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with “%1”").arg(Identity::sanitize(nameB))));
         QVERIFY(va.m_pages->currentIndex() == Window::Message && va.m_kind == Window::Kind::Calling);
         QTRY_VERIFY(!a.code.isEmpty() && !b.code.isEmpty());
@@ -2840,15 +2852,23 @@ private Q_SLOTS:
         snap(va, prefix + "1-home");
         {
             const QString first = a.self.peers()[0].name, second = a.self.peers()[1].name, third = a.net.discovered()[0].id == Network::idOf(QByteArray(32, 'x')) ? a.net.discovered()[0].name : a.net.discovered()[1].name;
-            const QStringList ip{t("IP address of the other computer"), t("Pair with that IP address")}, list{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first), t("Forget “%1”").arg(second), t("Connect to “%1”").arg(second), t("Pair with “%1”").arg(third)};
-            QCOMPARE(tabOrder(va), QStringList(t("Camera you lend")) + ip + list);
+            const QStringList list{first, second, third};
+            const QStringList actions{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first)};
+            QCOMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + QStringList(t("Pair by IP")) + actions);
             va.resize(480, 480);
-            QTRY_COMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + ip);
-            va.resize(680, 520);
-            // The list rebuilds on its own and focus stays on the same peer
-            for (auto *q : va.findChildren<QPushButton *>()) if (q->isVisible() && q->accessibleName() == list[3]) q->setFocus();
+            QTRY_COMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + actions + QStringList(t("Pair by IP")));
+            va.resize(960, 600);
+            // A discovery refresh keeps both the selection and keyboard focus.
+            const auto secondKey = "p" + QString::fromLatin1(a.self.peers()[1].fingerprint.toHex());
+            for (auto *q : va.findChildren<QPushButton *>()) if (q->isVisible() && q->property("key").toString() == secondKey) {
+                q->setFocus();
+                q->click();
+            }
             va.rebuildLists();
-            QTRY_VERIFY(va.focusWidget() && va.focusWidget()->isVisible() && va.focusWidget()->accessibleName() == list[3]);
+            QTRY_VERIFY(va.focusWidget() && va.focusWidget()->isVisible() && va.focusWidget()->accessibleName() == second);
+            QCOMPARE(va.m_homeName->text(), second);
+            QCOMPARE(va.m_homeKey, secondKey);
+            QCOMPARE(va.focusWidget()->property("key").toString(), secondKey);
         }
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
         Q_EMIT QGuiApplication::styleHints()->colorSchemeChanged(Qt::ColorScheme::Light);
@@ -3011,8 +3031,23 @@ private Q_SLOTS:
         QVERIFY(clickBtn(vb, t("Ask again")));
         QVERIFY(!b.self.autoAccept(a.self.fingerprint(), Role::Lend));
         QVERIFY(!clickBtn(vb, t("Ask again")));
-        QVERIFY(connectPeer());
+        QVERIFY(va.m_changeMode->isVisible());
+        snap(va, prefix + "1c-repeat");
+        QVERIFY(clickBtn(va, t("Change mode")));
         QVERIFY(va.m_modeRadio[2]->isChecked() && va.m_dirRadio[0]->isChecked() && va.m_lastUsed->isVisible());
+        QVERIFY(clickBtn(va, t("← Back")));
+        a.net.setCapabilities(true, false);
+        QVERIFY(!va.canRepeat(a.self.peers().first()));
+        a.net.setCapabilities(true, true);
+        b.requested = false;
+        QVERIFY(connectPeer());
+        QCOMPARE(va.m_pages->currentIndex(), int(Window::Message));
+        QCOMPARE(va.m_lastMode, Mode::Mixed);
+        QCOMPARE(va.m_lastRole, Role::Use);
+        QTRY_VERIFY(b.requested);
+        vb.m_noBtn->click();
+        QTRY_VERIFY(!a.net.link() && !b.net.link());
+        va.showHome();
         // Ones that depend on network failure, manually
         va.m_dialingName = a.self.peers()[0].name;
         va.m_lastPeer = a.self.peers()[0].fingerprint;
