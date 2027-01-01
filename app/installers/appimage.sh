@@ -69,6 +69,10 @@ umask 077
 export PONTELLA_APPIMAGE="${APPIMAGE:?}"
 export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
+# Keep native Wayland input when both Xwayland and Wayland are available.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -z "${QT_QPA_PLATFORM:-}" ]; then
+    export QT_QPA_PLATFORM='wayland;xcb'
+fi
 exec "$APPDIR/usr/bin/pontella" "$@"
 RUN
 chmod +x root/AppRun

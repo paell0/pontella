@@ -114,7 +114,9 @@ private:
         auto &d = b->buffer->datas[0];
         if (d.data) {
             uint32_t n = d.maxsize & ~1u, i;
+#if PW_CHECK_VERSION(0, 3, 50)
             if (b->requested) n = std::min<uint32_t>(n, uint32_t(b->requested) * 2);
+#endif
             int32_t avail = spa_ringbuffer_get_read_index(&s->m_ring, &i);
             if (avail > int32_t(Prebuffer * 4)) { i += uint32_t(avail) - Prebuffer; avail = Prebuffer; } // lag built up: drop
             if (avail >= int32_t(std::max(Prebuffer, n))) s->m_ready = true;

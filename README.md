@@ -1,11 +1,11 @@
 <div align="center">
 
-<h1>
+# Pontella
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.png">
   <img src="docs/img/logo-light.png" alt="Pontella" width="380">
-</picture>
-</h1>
+</picture><br>
 
 <b>Borrow another computer's monitors, keyboard, mouse, camera and sound over your own network.</b><br>
 Windows, Linux and macOS. No account, no cloud, no cables.<br>
@@ -136,7 +136,7 @@ Install Pontella on **both** computers. [Download the latest release](https://gi
 
 **Windows portable**: extract the entire ZIP into a private, writable folder and open `Pontella.exe`. Keep `Data` private when moving or updating the app. You can lend monitors and mirror Windows. Extending Windows and registering the virtual camera require the full installer.
 
-**Linux and macOS portable editions**. Use a private, writable folder. On macOS, extract the ZIP for your chip, move the entire folder before launching and grant permissions on each Mac. On Linux, choose the AppImage matching your Ubuntu release, mark it executable and open it on Wayland. The 26.04 build includes experimental Hyprland support. KDE may require the installed package for control. Virtual camera and system integration still need host setup. Keep `Data` private and move it with the app when updating manually.
+**Linux and macOS portable editions**. Use a private, writable folder. On macOS, extract the ZIP for your chip, move the entire folder before launching and grant permissions on each Mac. On Linux, use the x86_64 AppImage on Ubuntu 22.04 or newer, mark it executable and open it on Wayland. For KDE and experimental Hyprland support use the 26.04 build on Ubuntu 26.04. The older 0.4.0 downloads require the Ubuntu version in their filename. KDE may require the installed package for control. Virtual camera and system integration still need host setup. Keep `Data` private and move it with the app when updating manually.
 
 **macOS 14 or later, Apple Silicon / Intel (0.4.0+):** download the [DMG](https://github.com/paell0/pontella/releases/latest) or [build it from source](docs/macos.md#build-and-test). Open it, drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. It is not signed by Apple yet, so macOS will block the first launch: allow it in **System Settings → Privacy & Security**.
 

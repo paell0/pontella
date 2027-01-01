@@ -71,7 +71,9 @@ private:
         auto &d = b->buffer->datas[0];
         if (d.data && m_playback) {
             uint32_t n = d.maxsize / m_stride;
+#if PW_CHECK_VERSION(0, 3, 50)
             if (b->requested) n = std::min(n, uint32_t(b->requested));
+#endif
             m_callback(d.data, n);
             d.chunk->offset = 0;
             d.chunk->stride = int32_t(m_stride);

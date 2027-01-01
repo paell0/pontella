@@ -95,8 +95,12 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src ubuntu:${{ matrix.base }} bash app/installers/build-appimage.sh
       - name: Check offline startup on a clean desktop
         run: |
-          docker build -t pontella-smoke --build-arg BASE=${{ matrix.base }} - < app/installers/appimage-test.Dockerfile
-          docker run --rm --network none -v "$PWD/out:/packages:ro" pontella-smoke
+          targets=(${{ matrix.base }})
+          if [[ ${{ matrix.base }} == 22.04 ]]; then targets+=(24.04); fi
+          for base in "${targets[@]}"; do
+            docker build -t pontella-smoke --build-arg BASE="$base" - < app/installers/appimage-test.Dockerfile
+            docker run --rm --network none -v "$PWD/out:/packages:ro" pontella-smoke
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: portable-${{ matrix.os }}
