@@ -4,6 +4,10 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
+
 ### Fixed
 
 - Something copied while clipboard sharing is off can no longer be sent by turning it back on right away.

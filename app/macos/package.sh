@@ -6,7 +6,7 @@ ver=$(plutil -extract CFBundleShortVersionString raw "$BUILD/Pontella.app/Conten
 out=${1:-"$APP/../dist/$ver"}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
-dmg="Pontella-$ver-macOS-arm64.dmg"
+dmg="Pontella-$ver-macOS-$ARCH.dmg"
 for item in Pontella.app "$dmg" "$dmg.sha256"; do
     if [[ -e "$out/$item" || -L "$out/$item" ]]; then
         echo "A copy already exists in $out. Choose another output directory." >&2
@@ -29,7 +29,7 @@ cp -X "$APP/installers/licenses/"{Apache-2.0,GPL-3.0,LGPL-3.0}.txt "$r/Licenses/
 cp -X "$APP/macos/TERCEROS.txt" "$r/Licenses/"
 echo '[Paths]' > "$r/qt.conf"
 
-# The Qt SDK is universal. Keep the arm64 slice of each required library.
+# The Qt SDK is universal. Keep this chip's slice of each required library.
 for name in QtCore QtDBus QtGui QtNetwork QtWidgets; do
     original="$QT/lib/$name.framework/Versions/A"
     dest="$f/$name.framework"
@@ -38,7 +38,7 @@ for name in QtCore QtDBus QtGui QtNetwork QtWidgets; do
     if [[ -f "$original/Resources/PrivacyInfo.xcprivacy" ]]; then
         cp -X "$original/Resources/PrivacyInfo.xcprivacy" "$dest/Versions/A/Resources/"
     fi
-    lipo "$original/$name" -thin arm64 -output "$dest/Versions/A/$name"
+    lipo "$original/$name" -thin "$ARCH" -output "$dest/Versions/A/$name"
     ln -s A "$dest/Versions/Current"
     ln -s Versions/Current/Resources "$dest/Resources"
     ln -s "Versions/Current/$name" "$dest/$name"
@@ -48,7 +48,7 @@ for plugin in platforms/libqcocoa styles/libqmacstyle tls/libqopensslbackend \
               imageformats/libqjpeg imageformats/libqgif imageformats/libqico \
               networkinformation/libqapplenetworkinformation; do
     mkdir -p "$p/${plugin%/*}"
-    lipo "$QT/plugins/$plugin.dylib" -thin arm64 -output "$p/$plugin.dylib"
+    lipo "$QT/plugins/$plugin.dylib" -thin "$ARCH" -output "$p/$plugin.dylib"
     codesign --force --sign - "$p/$plugin.dylib"
 done
 for lib in libcrypto.3 libssl.3 libavcodec.62 libavutil.60 libswscale.9; do
@@ -64,7 +64,7 @@ for bin in "$exe" "$f/"*.dylib "$p/"*/*.dylib "$f/"*.framework/Versions/A/Qt*; d
         echo "Build path in $(basename "$bin")" >&2
         exit 1
     fi
-    [[ $(lipo -archs "$bin") == arm64 ]] || { echo "Unexpected architecture: $bin" >&2; exit 1; }
+    [[ $(lipo -archs "$bin") == "$ARCH" ]] || { echo "Unexpected architecture: $bin" >&2; exit 1; }
     otool -l "$bin" | awk -v target="$MACOSX_DEPLOYMENT_TARGET" '
         $1 == "minos" { ok = $2 + 0 <= target + 0 }
         END { exit !ok }
@@ -80,6 +80,8 @@ done
 env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$exe" --lang en --check | grep '^encryption: openssl, OpenSSL 3\.'
 env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$exe" --idioma es --comprobar | grep '^cifrado: openssl, OpenSSL 3\.'
 cp -X "$APP/macos/LEEME.txt" "$tmp/image/LEEME.txt"
+# The notes name the chip this image is for.
+[[ $ARCH == arm64 ]] || sed -i '' 's/Apple Silicon/Intel/g' "$tmp/image/LEEME.txt"
 ln -s /Applications "$tmp/image/Applications"
 if [[ -n $(find "$tmp/image" \( -name '.*' -o -name '__MACOSX' \) -print -quit) ]]; then
     echo "Unexpected metadata in disk image." >&2
