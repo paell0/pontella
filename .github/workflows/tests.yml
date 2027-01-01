@@ -218,6 +218,7 @@ jobs:
         run: ./app/macos/package.sh "$RUNNER_TEMP/out"
       # Experiment: needs screen recording and accessibility permissions, which the runner may not grant
       - name: Virtual displays (experimental)
+        if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -225,6 +226,7 @@ jobs:
           PONTELLA_VIRTUAL_MAC: 1
         run: |
           build="$HOME/Library/Caches/pontella-build/build-macos"
+          test -x "$build/tests-mac" || exit 1
           r=0
           "$build/tests-mac" virtualScreen mirrorVirtualScreen || r=1
           "$build/tests" macVirtualSession || r=1

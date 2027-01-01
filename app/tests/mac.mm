@@ -277,7 +277,11 @@ private Q_SLOTS:
             target->close();
             QVERIFY2(target->open({m}, &error), qPrintable(error));
             target->startVideo(0);
+            // Wait for the stream to start before presenting the first test pattern.
+            QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || !receiver.videoSize().isEmpty(), 10000);
+            QVERIFY2(error.isEmpty(), qPrintable(error));
             for (auto color : {Qt::red, Qt::green, Qt::blue}) {
+                qInfo() << "Projecting" << QColor(color) << "on" << projector.geometry();
                 if (color == Qt::green) target->setPaused(0, true);
                 QImage image(800, 600, QImage::Format_RGB32);
                 image.fill(color);
@@ -286,11 +290,18 @@ private Q_SLOTS:
                 for (const auto &t : l) projector.pushFrame(t.keyframe, t.data);
                 if (color == Qt::green) {
                     QTest::qWait(300);
-                    QVERIFY(qRed(receiver.stats().center) > 210);
+                    const QColor paused(receiver.stats().center);
+                    qInfo() << "Paused on" << paused;
+                    QVERIFY(paused.red() > 210);
                     target->setPaused(0, false);
                 }
+                QRgb previous = 0;
                 const auto matches = [&] {
                     const QColor center(receiver.stats().center), pattern(color);
+                    if (previous != center.rgb()) {
+                        previous = center.rgb();
+                        qInfo() << "Mirror color" << center << "hardware" << projector.stats().hw << receiver.stats().hw;
+                    }
                     return qAbs(center.red() - pattern.red()) < 36 && qAbs(center.green() - pattern.green()) < 36 &&
                            qAbs(center.blue() - pattern.blue()) < 36;
                 };
