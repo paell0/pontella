@@ -1121,6 +1121,34 @@ private Q_SLOTS:
         x.setChannel(nullptr);
         y.setChannel(nullptr);
     }
+    // Linux and macOS count bytes: 200 Japanese characters don't fit in a name there
+    void longFileNames()
+    {
+        const QString japanese = QString(200, QChar(u'語')) + ".txt", emoji = QString::fromUtf8("😀").repeated(150) + ".txt";
+        for (const auto &name : {japanese, emoji, QString(400, 'a') + ".txt"})
+            for (const bool limitBytes : {false, true}) {
+                const auto r = FileTransfer::sanitizeName(name, limitBytes);
+                QVERIFY(r.size() <= 200 && r.endsWith(".txt"));
+                QCOMPARE(QString::fromUtf8(r.toUtf8()), r); // no character split in half
+                QVERIFY(!limitBytes || r.toUtf8().size() <= 240);
+            }
+        QCOMPARE(FileTransfer::sanitizeName(QString(150, QChar(u'語')), false).size(), 150); // only characters count on Windows
+        // What arrives can be written here, also when it has to be numbered
+        QTemporaryDir t;
+        DiskWorker d(t.path());
+        QSignalSpy received(&d, &DiskWorker::received);
+        const auto j = QJsonDocument(QJsonObject{{"ruta", japanese}, {"largo", 1}}).toJson(QJsonDocument::Compact);
+        QByteArray n(4, 0);
+        qToLittleEndian(quint32(j.size()), n.data());
+        d.startWrite(1, 2);
+        d.writeChunk(1, n + j + 'a' + n + j + 'b');
+        d.finishWrite(1);
+        QCOMPARE(received.size(), 1);
+        const auto paths = received[0][1].toStringList();
+        QCOMPARE(paths.size(), 2);
+        QCOMPARE(readFile(paths[0]), QByteArray("a"));
+        QCOMPARE(readFile(paths[1]), QByteArray("b"));
+    }
     void systemNotification()
     {
         if (!qEnvironmentVariableIsSet("PONTELLA_NOTIFY")) QSKIP("manual only: shows a notification");
