@@ -1,5 +1,6 @@
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <Carbon/Carbon.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #include "target.h"
 #include "mac.h"
@@ -412,7 +413,7 @@ private:
     }
     void press(quint16 c, bool on, bool repeat)
     {
-        auto ev = CGEventCreateKeyboardEvent(nullptr, CGKeyCode(Mac::macKey(c)), on);
+        auto ev = CGEventCreateKeyboardEvent(nullptr, CGKeyCode(Mac::macKey(c, KBGetLayoutType(LMGetKbdType()) == kKeyboardISO)), on);
         if (!ev) return;
         if (repeat) CGEventSetIntegerValueField(ev, kCGKeyboardEventAutorepeat, 1);
         post(ev);

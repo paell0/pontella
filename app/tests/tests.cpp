@@ -10,11 +10,11 @@
 #include "desk.h"
 #include "layout.h"
 #include <QtGlobal>
+#include "macos/keys.h"
 #ifdef Q_OS_LINUX
 #include "video_linux.h"
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
-#include "macos/keys.h"
 #include <QDialog>
 #include <QSet>
 #endif
@@ -1336,6 +1336,16 @@ private Q_SLOTS:
 #else
         QSKIP("only Linux shows this message");
 #endif
+    }
+    void macIsoKeys()
+    {
+        // Spanish keyboard: the key left of 1 is evdev 41, the one next to left Shift is 86. An ISO Mac reports 10 and 50
+        QCOMPARE(int(Mac::keys[Mac::isoCode(10, true)]), 41);
+        QCOMPARE(int(Mac::keys[Mac::isoCode(50, true)]), 86);
+        QCOMPARE(Mac::macKey(41, true), 10);
+        QCOMPARE(Mac::macKey(86, true), 50);
+        QCOMPARE(Mac::macKey(41), 50); // other keyboards keep their codes
+        for (int i = 0; i < int(Mac::keys.size()); ++i) if (const int c = Mac::keys[Mac::isoCode(i, true)]) QCOMPARE(Mac::macKey(uint16_t(c), true), i);
     }
     void audioBuffer()
     {

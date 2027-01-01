@@ -9,6 +9,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 - Something copied while clipboard sharing is off can no longer be sent by turning it back on right away.
 - Linux: when the other computer blocks its camera, the message no longer blames Windows if it is a Mac or Linux.
 - Copying a file with a very long name in Japanese, Chinese or another non-Latin alphabet to a Linux or Mac computer no longer fails.
+- Mac with a European keyboard: the keys left of 1 and next to left Shift (º and < on a Spanish one) are no longer swapped.
 
 ## [0.3.2] - 2026-12-30
 
