@@ -101,3 +101,25 @@ jobs:
         run: |
           ./app/macos/setup.sh
           ./app/macos/build.sh
+      # ctest only prints totals: show what was skipped or failed, and which video encoder ran
+      - name: What the tests skipped
+        if: always()
+        run: |
+          log="$HOME/Library/Caches/pontella-build/build-macos/Testing/Temporary/LastTest.log"
+          if [ -f "$log" ]; then grep -E '^(SKIP|FAIL!|QINFO|Totals)' "$log" || true; fi
+      # Same runner, so no second wait for a Mac
+      - name: Package the DMG and check it
+        run: ./app/macos/package.sh "$RUNNER_TEMP/out"
+      # Experiment: needs screen recording and accessibility permissions, which the runner may not grant
+      - name: Virtual displays (experimental)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          QT_QPA_PLATFORM: cocoa
+          PONTELLA_VIRTUAL_MAC: 1
+        run: |
+          build="$HOME/Library/Caches/pontella-build/build-macos"
+          r=0
+          "$build/tests-mac" virtualScreen mirrorVirtualScreen || r=1
+          "$build/tests" macVirtualSession || r=1
+          exit $r
