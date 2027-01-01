@@ -255,13 +255,23 @@ private Q_SLOTS:
         };
         QTRY_VERIFY(available() && CGDisplayIsActive(id));
         QVERIFY(!CGDisplayIsMain(id) && !CGDisplayIsInMirrorSet(id));
+        const auto aligned = [id] {
+            auto bounds = QRectF::fromCGRect(CGDisplayBounds(id)).toRect();
+            if (bounds.size() != QSize(800, 600)) return false;
+            for (auto *s : QGuiApplication::screens())
+                if (Mac::displayId(s) == id && s->geometry() == bounds) return true;
+            return false;
+        };
+        qInfo() << "Virtual bounds" << QRectF::fromCGRect(CGDisplayBounds(id)) << QGuiApplication::screens();
+        QTRY_VERIFY_WITH_TIMEOUT(aligned(), 6000);
         const Monitor m{0, 0, 800, 600, QString::number(id)};
         {
             DisplayWindow projector(1, m, false), receiver(0, m, true);
             projector.setFlag(Qt::WindowDoesNotAcceptFocus);
             projector.setShown(true);
             QTRY_VERIFY(projector.isExposed());
-            QCOMPARE(Mac::displayId(projector.screen()), id);
+            QTRY_COMPARE(Mac::displayId(projector.screen()), id);
+            QTRY_COMPARE(projector.geometry(), QRectF::fromCGRect(CGDisplayBounds(id)).toRect());
             Encoder c(800, 600, Encoder::Screen{});
             QVERIFY(c.valid());
             auto target = Target::create({});

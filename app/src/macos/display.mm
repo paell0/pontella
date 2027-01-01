@@ -136,10 +136,20 @@ void DisplayWindow::setShown(bool on)
     for (auto *s : QGuiApplication::screens()) {
         if (Mac::displayId(s) != m_mon.name.toUInt()) continue;
         setScreen(s);
-        setGeometry(s->geometry());
+        // Qt can retain the previous display's geometry while macOS reuses a display ID.
+        const auto bounds = QRectF::fromCGRect(CGDisplayBounds(m_mon.name.toUInt())).toRect();
+        if (bounds.isEmpty()) return;
+        setGeometry(bounds);
         // One window per display without switching Spaces.
         Mac::cover(this);
         show();
+        // AppKit can reposition a new window on the main screen during show().
+        NSWindow *window = ((__bridge NSView *)reinterpret_cast<void *>(winId())).window;
+        for (NSScreen *screen in NSScreen.screens) {
+            if ([screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue] != m_mon.name.toUInt()) continue;
+            [window setFrame:screen.frame display:YES];
+            break;
+        }
         if (m_n == 0) requestActivate();
         break;
     }
