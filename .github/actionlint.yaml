@@ -1,0 +1,3 @@
+# The hosted Ubuntu 26.04 label predates its inclusion in actionlint's catalog.
+self-hosted-runner:
+  labels: [ubuntu-26.04]
