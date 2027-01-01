@@ -8,7 +8,8 @@
 </h1>
 
 <b>通过自己的网络，使用另一台电脑的显示器、键盘、鼠标、摄像头和声音。</b><br>
-Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无需线缆。
+Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无需线缆。<br>
+<a href="https://pontella.app/en/"><b>pontella.app</b></a>
 
 <br>
 

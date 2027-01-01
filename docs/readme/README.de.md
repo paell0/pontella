@@ -8,7 +8,8 @@
 </h1>
 
 <b>Nutze Monitore, Tastatur, Maus, Kamera und Ton eines anderen Computers über dein eigenes Netzwerk.</b><br>
-Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine Kabel.
+Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine Kabel.<br>
+<a href="https://pontella.app/en/"><b>pontella.app</b></a>
 
 <br>
 

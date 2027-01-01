@@ -8,7 +8,8 @@
 </h1>
 
 <b>Utilisez les moniteurs, le clavier, la souris, la caméra et le son d’un autre ordinateur via votre propre réseau.</b><br>
-Windows, Linux et macOS, dans toutes les combinaisons. Sans compte, sans cloud, sans câbles.
+Windows, Linux et macOS, dans toutes les combinaisons. Sans compte, sans cloud, sans câbles.<br>
+<a href="https://pontella.app/en/"><b>pontella.app</b></a>
 
 <br>
 
