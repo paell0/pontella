@@ -18,10 +18,12 @@ const Colors &colors();
 void setColors(bool dark);
 QFont makeFont(QFont f, int px, bool bold);
 
+void drawMonitor(QPainter &p, const QRectF &bounds, QColor color);
+
 class Icon : public QWidget
 {
 public:
-    enum Kind { Computer, Empty, Warning, Camera, Mic, Arrow };
+    enum Kind { Computer, Warning, Camera, Mic, Arrow };
     Icon(Kind k, QSize size, ColorMember color = &Colors::accent) : m_kind(k), m_color(color) { setFixedSize(size); }
     void setHorizontal(bool on) { m_horizontal = on; update(); }
 protected:
@@ -32,26 +34,20 @@ private:
     bool m_horizontal = false;
 };
 
-// Local monitors are known; the peer's only once connected: before that we don't show a count
+// A number identifies an image, not a physical output. Both sides of a mirrored
+// pair show the same number. Before negotiation, only show the primary pair
+// unless an additional screen is known to be available for mixed mode.
 class Desk : public QWidget
 {
-    Q_DECLARE_TR_FUNCTIONS(Desk)
 public:
-    Desk() { setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed); }
-    void showPreview(const QString &self, const QString &peer, Role role, Mode mode, int localCount);
-    void showActive(Role role, Mode mode, int count);
-    QSize sizeHint() const override { return {300, m_preview ? 236 : 54}; }
-    QSize minimumSizeHint() const override { return {200, sizeHint().height()}; }
+    Desk();
+    void showLayout(const QString &self, const QString &peer, Role role, Mode mode, int count, bool preview);
+    QSize sizeHint() const override { return {400, 194}; }
+    QSize minimumSizeHint() const override { return {160, 92}; }
 protected:
     void paintEvent(QPaintEvent *) override;
 private:
-    enum class SlotKind { Normal, Mirror, Extra };
-    struct Slot { QString name, detail; SlotKind kind; };
-    void setSlots(bool preview, Role role, const QList<Slot> &top, const QList<Slot> &bottom);
-    void drawSlot(QPainter &p, const QRectF &r, const Slot &s) const;
-    void drawRow(QPainter &p, const QRectF &r, const QList<Slot> &l, qreal width) const;
-    bool m_preview = false;
-    Role m_role = Role::Use;
-    QString m_topLabel, m_bottomLabel;
-    QList<Slot> m_top, m_bottom;
+    QString m_source, m_destination;
+    bool m_lending = false;
+    QList<int> m_left, m_right;
 };

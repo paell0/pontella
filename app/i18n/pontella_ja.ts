@@ -9,113 +9,6 @@
     </message>
 </context>
 <context>
-    <name>Desk</name>
-    <message>
-        <source>Monitor %1</source>
-        <translation>モニター %1</translation>
-    </message>
-    <message>
-        <source>%1 · the other computer</source>
-        <translation>%1 · 相手のコンピューター</translation>
-    </message>
-    <message>
-        <source>%1 · this computer</source>
-        <translation>%1 · このコンピューター</translation>
-    </message>
-    <message>
-        <source>Its screen</source>
-        <translation>相手の画面</translation>
-    </message>
-    <message>
-        <source>New display</source>
-        <translation>新しいディスプレイ</translation>
-    </message>
-    <message>
-        <source>Same as its screen</source>
-        <translation>相手の画面と同じ</translation>
-    </message>
-    <message>
-        <source>Extends its desktop</source>
-        <translation>相手のデスクトップを拡張</translation>
-    </message>
-    <message>
-        <source>If it has more screens</source>
-        <translation>相手に他の画面がある場合</translation>
-    </message>
-    <message>
-        <source>Your monitors</source>
-        <translation>自分のモニター</translation>
-    </message>
-    <message>
-        <source>Your screen</source>
-        <translation>自分の画面</translation>
-    </message>
-    <message>
-        <source>Its monitors</source>
-        <translation>相手のモニター</translation>
-    </message>
-    <message>
-        <source>New displays for this computer</source>
-        <translation>このコンピューターの新しいディスプレイ</translation>
-    </message>
-    <message>
-        <source>Same as here</source>
-        <translation>ここと同じ</translation>
-    </message>
-    <message>
-        <source>The main one</source>
-        <translation>メイン</translation>
-    </message>
-    <message>
-        <source>Same as your screen</source>
-        <translation>自分の画面と同じ</translation>
-    </message>
-    <message>
-        <source>The rest</source>
-        <translation>その他</translation>
-    </message>
-    <message>
-        <source>If it has more than one</source>
-        <translation>2 台以上ある場合</translation>
-    </message>
-    <message>
-        <source>Extends your desktop</source>
-        <translation>自分のデスクトップを拡張</translation>
-    </message>
-    <message>
-        <source>Mirror</source>
-        <translation>複製</translation>
-    </message>
-    <message>
-        <source>Extra</source>
-        <translation>拡張</translation>
-    </message>
-    <message>
-        <source>Shown on your monitors</source>
-        <translation>自分のモニターに表示</translation>
-    </message>
-    <message>
-        <source>Shown on its monitors</source>
-        <translation>相手のモニターに表示</translation>
-    </message>
-    <message>
-        <source>Your keyboard</source>
-        <translation>自分のキーボード</translation>
-    </message>
-    <message>
-        <source>Its keyboard</source>
-        <translation>相手のキーボード</translation>
-    </message>
-    <message>
-        <source>Your mouse</source>
-        <translation>自分のマウス</translation>
-    </message>
-    <message>
-        <source>Its mouse</source>
-        <translation>相手のマウス</translation>
-    </message>
-</context>
-<context>
     <name>GnomeTarget</name>
     <message>
         <source>GNOME won&apos;t create displays: %1</source>
@@ -492,8 +385,8 @@
         <translation>相手のコンピューターに接続されていません。</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows によってブロックされています：相手のコンピューターで「設定 → プライバシー → カメラ」を確認してください。</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>相手のコンピューターによってブロックされています：相手のプライバシー設定でカメラの許可を確認してください。</translation>
     </message>
     <message>
         <source>Camera error: %1</source>
@@ -669,14 +562,6 @@
         <translation>今すぐ接続</translation>
     </message>
     <message>
-        <source>How your desk will look</source>
-        <translation>デスクの配置イメージ</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>プレビュー</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>状態</translation>
     </message>
@@ -703,22 +588,6 @@
     <message>
         <source>Disconnect</source>
         <translation>切断</translation>
-    </message>
-    <message>
-        <source>Connected to</source>
-        <translation>接続中</translation>
-    </message>
-    <message>
-        <source>Mode and direction</source>
-        <translation>モードと向き</translation>
-    </message>
-    <message>
-        <source>Active displays</source>
-        <translation>使用中のディスプレイ</translation>
-    </message>
-    <message>
-        <source>What each monitor shows</source>
-        <translation>各モニターの表示内容</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -981,6 +850,14 @@
         <translation>新しいコンピューター</translation>
     </message>
     <message>
+        <source>Change mode</source>
+        <translation>モードを変更</translation>
+    </message>
+    <message>
+        <source>To undo this, select the computer in My computers and choose Ask again.</source>
+        <translation>許可を取り消すには、「登録済みコンピューター」で相手を選び、「毎回確認する」を押します。</translation>
+    </message>
+    <message>
         <source>The other computer</source>
         <translation>相手のコンピューター</translation>
     </message>
@@ -1107,6 +984,14 @@
     <message>
         <source> You also share your Mac’s audio and clipboard.</source>
         <translation>Mac の音声とクリップボードも共有します。</translation>
+    </message>
+    <message>
+        <source>You also share your camera, sound and clipboard.</source>
+        <translation>このコンピューターのカメラ、音声、クリップボードも共有します。</translation>
+    </message>
+    <message>
+        <source>Its camera, sound and clipboard are shared too.</source>
+        <translation>相手のカメラ、音声、クリップボードも共有されます。</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1243,22 +1128,6 @@
     <message>
         <source>Getting the monitors ready…</source>
         <translation>モニターを準備しています…</translation>
-    </message>
-    <message>
-        <source>1 mirror</source>
-        <translation>複製 1</translation>
-    </message>
-    <message>
-        <source>%1 mirrors</source>
-        <translation>複製 %1</translation>
-    </message>
-    <message>
-        <source>1 extra</source>
-        <translation>拡張 1</translation>
-    </message>
-    <message>
-        <source>%1 extras</source>
-        <translation>拡張 %1</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>

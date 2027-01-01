@@ -20,12 +20,28 @@ void FileTransfer::cleanup(const QString &base)
 }
 
 // Works for both systems: nothing escaping the folder or disallowed by Windows
-QString FileTransfer::sanitizeName(const QString &n)
+QString FileTransfer::sanitizeName(const QString &n, bool limitBytes)
 {
     QString s;
     for (const QChar c : n) s += c.unicode() < 32 || QStringLiteral("<>:\"/\\|?*").contains(c) ? QChar('_') : c;
     while (s.endsWith('.') || s.endsWith(' ')) s.chop(1);
-    if (s.size() > 200) s = s.left(150) + s.right(50);
+    // Too long: cut out the middle, keeping the start and the extension, without splitting a character.
+    // The limits leave room to number duplicates
+    if (s.size() > 200 || (limitBytes && s.toUtf8().size() > 240)) {
+        const auto u = s.toStdU32String();
+        int units = 0, bytes = 0;
+        const auto take = [&](char32_t c, int maxUnits, int maxBytes) {
+            const int k = QChar::requiresSurrogates(c) ? 2 : 1, b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+            if (units + k > maxUnits || (limitBytes && bytes + b > maxBytes)) return false;
+            units += k;
+            bytes += b;
+            return true;
+        };
+        size_t head = 0, tail = u.size();
+        while (tail && take(u[tail - 1], 50, 60)) --tail;
+        while (head < tail && take(u[head], 200, 240)) ++head;
+        s = QString::fromStdU32String(u.substr(0, head) + u.substr(tail));
+    }
     const QString stem = s.section('.', 0, 0).trimmed().toUpper();
     static const QStringList reserved{"CON", "PRN", "AUX", "NUL"};
     if (reserved.contains(stem) || (stem.size() == 4 && (stem.startsWith("COM") || stem.startsWith("LPT")) && stem[3].isDigit())) s.prepend('_');

@@ -14,9 +14,11 @@ constexpr std::array<uint16_t, 128> keys{
     63, 64, 65, 61, 66, 67,  0, 87,  0, 99,  0, 70,  0, 68,  0, 88,  // 60
      0,119,110,102,104,111, 62,107, 60,109, 59,105,106,108,103,  0   // 70
 };
-constexpr int macKey(uint16_t evdev)
+// On European (ISO) keyboards, macOS swaps the codes of the key left of 1 and the one next to left Shift
+constexpr int isoCode(int code, bool iso) { return iso && (code == 10 || code == 50) ? 60 - code : code; }
+constexpr int macKey(uint16_t evdev, bool iso = false)
 {
-    if (evdev) for (int i = 0; i < int(keys.size()); ++i) if (keys[i] == evdev) return i;
+    if (evdev) for (int i = 0; i < int(keys.size()); ++i) if (keys[i] == evdev) return isoCode(i, iso);
     return -1;
 }
 constexpr bool isShortcut(bool ctrl, bool option, bool bothCtrl, int code)
