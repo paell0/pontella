@@ -157,8 +157,8 @@
         <translation>Hyprland не удалось запустить бэкенд дисплея.</translation>
     </message>
     <message>
-        <source>Hyprland still has display %1 after cleanup.</source>
-        <translation>После очистки в Hyprland всё ещё остаётся экран %1.</translation>
+        <source>Display %1 already exists. Close it before trying again.</source>
+        <translation>Экран %1 уже существует. Закройте его и повторите попытку.</translation>
     </message>
     <message>
         <source>Hyprland could not create display %1: %2</source>
@@ -169,8 +169,8 @@
         <translation>нет ответа</translation>
     </message>
     <message>
-        <source>Hyprland did not create display %1: output create did not take effect.</source>
-        <translation>Hyprland не создал экран %1: создание выхода не возымело действия.</translation>
+        <source>Hyprland did not create display %1.</source>
+        <translation>Hyprland не создал экран %1.</translation>
     </message>
     <message>
         <source>Hyprland did not move display %1: %2</source>
@@ -185,12 +185,12 @@
         <translation>Hyprland не применил расположение экранов.</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
-        <translation>Hyprland оставил экран %1 в %2x%3: eval hl.monitor не применился.</translation>
+        <source>Display %1 has an invalid resolution (%2x%3).</source>
+        <translation>Недопустимое разрешение экрана %1 (%2x%3).</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
-        <translation>Hyprland оставил экран %1 отключённым: eval hl.monitor не применился.</translation>
+        <source>Display %1 is still disabled in Hyprland.</source>
+        <translation>Экран %1 по-прежнему отключён в Hyprland.</translation>
     </message>
     <message>
         <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
@@ -418,14 +418,6 @@
         <translation>поддержка Hyprland: </translation>
     </message>
     <message>
-        <source>built without PONTELLA_HYPRLAND</source>
-        <translation>собрано без PONTELLA_HYPRLAND</translation>
-    </message>
-    <message>
-        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
-        <translation>установите wlr-protocols и пересоберите с -DPONTELLA_HYPRLAND=ON</translation>
-    </message>
-    <message>
         <source>wlr-protocols: </source>
         <translation>wlr-protocols: </translation>
     </message>
@@ -438,8 +430,8 @@
         <translation>проверьте, что /dev/input существует и содержит устройства событий</translation>
     </message>
     <message>
-        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
-        <translation>добавьте пользователя в группу input и выйдите из системы и войдите снова или переустановите Pontella, чтобы восстановить setgid-помощник pontella-dosctrl</translation>
+        <source>reinstall Pontella to restore pontella-dosctrl</source>
+        <translation>переустановите Pontella, чтобы восстановить pontella-dosctrl</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

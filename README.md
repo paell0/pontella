@@ -97,22 +97,22 @@ The app follows your system's light or dark theme, and is available in English, 
 
 ## What works where
 
-| | Windows 11 | KDE Plasma 6 | GNOME | macOS | Hyprland |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Lend monitors, keyboard and mouse | ✅ | ✅ | ✅ | ✅ | — ⁴ |
-| Use another computer's, as new displays | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Mirror | ✅ | ✅ | ✅ | ✅ | ✅ ³ |
-| Speakers | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Virtual microphone | ✅ ¹ | ✅ | ✅ | — | ✅ |
-| Virtual camera | ✅ | ✅ ² | ✅ ² | Viewer only | ✅ ² |
-| Clipboard | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
+|---|:---:|:---:|:---:|:---:|
+| Lend monitors, keyboard and mouse | ✅ | ✅ | ✅ | ✅ |
+| Use another computer's, as new displays | ✅ | ✅ | ✅ | ✅ |
+| Mirror | ✅ | ✅ | ✅ | ✅ |
+| Speakers | ✅ | ✅ | ✅ | ✅ |
+| Virtual microphone | ✅ ¹ | ✅ | ✅ | — |
+| Virtual camera | ✅ | ✅ ² | ✅ ² | Viewer only |
+| Clipboard | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Microphone on Windows:** needs [VB-CABLE](https://vb-audio.com/Cable/), a free driver you install separately.</sub><br>
-<sub>² **Camera on Linux:** needs the `v4l2loopback` module. On Ubuntu, the `.deb` package recommends it, so `apt` normally installs it too. On Arch it is optional: install `v4l2loopback-dkms`.</sub><br>
-<sub>³ **Mirroring on Hyprland:** depends on screencopy (`zwlr_screencopy_manager_v1`).</sub><br>
-<sub>⁴ **Lending on Hyprland:** Hyprland is supported as the using side; to lend displays use Windows, KWin or GNOME.</sub>
+<sub>² **Camera on Linux:** needs the `v4l2loopback` module. On Ubuntu, the `.deb` package recommends it, so `apt` normally installs it too. On Arch it is optional: install `v4l2loopback-dkms`.</sub>
 
-Developed on Arch Linux with Plasma 6 and Hyprland 0.57.2, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. Hyprland 0.57.2 is the tested minimum; mirroring there depends on screencopy (`zwlr_screencopy_manager_v1`). On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
+Developed on Arch Linux with Plasma 6, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
+
+**Hyprland (experimental).** With [Hyprland support](docs/hyprland.md) enabled, you can extend or mirror your desktop on another computer’s monitors. This option is off by default. Only the computer using the monitors needs it.
 
 ## Pontella or a KVM switch?
 

@@ -6,7 +6,8 @@ pkgdesc='Use the monitors, keyboard and mouse of another computer'
 arch=(x86_64)
 license=('GPL-3.0-or-later')
 depends=(glibc gcc-libs qt6-base qt6-wayland openssl ffmpeg pipewire wireplumber wayland kpipewire kguiaddons libcap polkit ca-certificates iproute2 kmod systemd hicolor-icon-theme)
-makedepends=(cmake ninja extra-cmake-modules plasma-wayland-protocols wayland-protocols wlr-protocols)
+makedepends=(cmake ninja extra-cmake-modules plasma-wayland-protocols wayland-protocols)
+if [[ ${PONTELLA_HYPRLAND:-OFF} == ON ]]; then makedepends+=(wlr-protocols); fi
 optdepends=('v4l2loopback-dkms: virtual camera (with your kernel headers, e.g. linux-headers)'
             'libkscreen: arrange displays on Plasma')
 install=pontella.install
@@ -15,8 +16,7 @@ _app=$startdir/..
 
 pkgver() { sed -n 's/^project(pontella VERSION \([0-9.]*\).*/\1/p' "$_app/CMakeLists.txt"; }
 build() {
-  local releases_url=${PONTELLA_RELEASES_URL:-https://github.com/paell0/pontella/releases}
-  cmake -S "$_app" -B "$srcdir/build" -G Ninja -DCMAKE_BUILD_TYPE=None -DPONTELLA_TESTS=OFF -DCMAKE_SKIP_RPATH=ON -DPONTELLA_REQUIRE_KDE=ON -DPONTELLA_HYPRLAND=ON -DPONTELLA_RELEASES_URL="$releases_url"
+  cmake -S "$_app" -B "$srcdir/build" -G Ninja -DCMAKE_BUILD_TYPE=None -DPONTELLA_TESTS=OFF -DCMAKE_SKIP_RPATH=ON -DPONTELLA_REQUIRE_KDE=ON -DPONTELLA_HYPRLAND="${PONTELLA_HYPRLAND:-OFF}"
   ninja -C "$srcdir/build" pontella
 }
 package() { bash "$_app/installers/stage.sh" "$srcdir/build" "$pkgdir"; }

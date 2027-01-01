@@ -97,22 +97,22 @@ La aplicación sigue el tema claro u oscuro del sistema y está disponible en es
 
 ## Qué funciona en cada sistema
 
-| | Windows 11 | KDE Plasma 6 | GNOME | macOS | Hyprland |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Prestar monitores, teclado y ratón | ✅ | ✅ | ✅ | ✅ | — ⁴ |
-| Usar los de otro como pantallas nuevas | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Replicar | ✅ | ✅ | ✅ | ✅ | ✅ ³ |
-| Altavoces | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Micrófono virtual | ✅ ¹ | ✅ | ✅ | — | ✅ |
-| Cámara virtual | ✅ | ✅ ² | ✅ ² | Solo visor | ✅ ² |
-| Portapapeles | ✅ | ✅ | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
+|---|:---:|:---:|:---:|:---:|
+| Prestar monitores, teclado y ratón | ✅ | ✅ | ✅ | ✅ |
+| Usar los de otro como pantallas nuevas | ✅ | ✅ | ✅ | ✅ |
+| Replicar | ✅ | ✅ | ✅ | ✅ |
+| Altavoces | ✅ | ✅ | ✅ | ✅ |
+| Micrófono virtual | ✅ ¹ | ✅ | ✅ | — |
+| Cámara virtual | ✅ | ✅ ² | ✅ ² | Solo visor |
+| Portapapeles | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Micrófono en Windows:** necesita [VB-CABLE](https://vb-audio.com/Cable/), un controlador gratuito que se instala aparte.</sub><br>
-<sub>² **Cámara en Linux:** necesita el módulo `v4l2loopback`. En Ubuntu, el paquete `.deb` lo recomienda, así que `apt` normalmente lo instala también. En Arch es opcional: instala `v4l2loopback-dkms`.</sub><br>
-<sub>³ **Replicar en Hyprland:** depende de screencopy (`zwlr_screencopy_manager_v1`).</sub><br>
-<sub>⁴ **Prestar en Hyprland:** Hyprland es el lado que usa; para prestar pantallas usa Windows, KWin o GNOME.</sub>
+<sub>² **Cámara en Linux:** necesita el módulo `v4l2loopback`. En Ubuntu, el paquete `.deb` lo recomienda, así que `apt` normalmente lo instala también. En Arch es opcional: instala `v4l2loopback-dkms`.</sub>
 
-Se desarrolla en Arch Linux con Plasma 6 y Hyprland 0.57.2, en Ubuntu 24.04 y 26.04 con GNOME, y en Windows 11. Hyprland 0.57.2 es el mínimo probado; replicar en Hyprland depende de screencopy (`zwlr_screencopy_manager_v1`). En Linux necesita Wayland. En Windows 10 (1809 o posterior) debería funcionar todo menos la cámara virtual, pero no se ha probado.
+Se desarrolla en Arch Linux con Plasma 6, Ubuntu 24.04 y 26.04 con GNOME, y Windows 11. En Linux necesita Wayland. En Windows 10 (1809 o posterior) debería funcionar todo menos la cámara virtual, pero no se ha probado.
+
+**Hyprland (experimental).** Puedes ampliar o replicar el escritorio en las pantallas de otro equipo. Activa la [opción de Hyprland](../hyprland.md) al compilar Pontella en el equipo que va a usar esas pantallas. Viene desactivada.
 
 ## ¿Pontella o un switch KVM?
 

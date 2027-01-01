@@ -13,7 +13,6 @@ struct pw_core;
 struct pw_stream;
 struct spa_pod;
 struct spa_meta;
-class FrameEncoder;
 
 class PwVideo : public QObject
 {
@@ -50,5 +49,4 @@ private:
     bool m_started = false; // PipeWire thread only
     bool m_dirty = false, m_active = false, m_paused = false, m_keyframe = false, m_stop = false;
     std::thread m_worker;
-    std::unique_ptr<FrameEncoder> m_enc;
 };

@@ -1,5 +1,4 @@
 #include "video_linux.h"
-#include "frame_encoder.h"
 #include <QTimer>
 #include <algorithm>
 #include <cstring>
@@ -12,9 +11,6 @@ struct PwVideo::Listener { spa_hook h{}; };
 
 PwVideo::PwVideo(quint32 node, QSize size, bool existing, QObject *parent) : QObject(parent), m_size(size), m_listener(new Listener)
 {
-    m_enc = std::make_unique<FrameEncoder>();
-    connect(m_enc.get(), &FrameEncoder::packet, this, [this](bool keyframe, const QByteArray &h264) { Q_EMIT packet(keyframe, h264); }, Qt::QueuedConnection);
-    connect(m_enc.get(), &FrameEncoder::failed, this, [this](const QString &why) { Q_EMIT failed(why); }, Qt::QueuedConnection);
     pw_init(nullptr, nullptr);
     m_loop = pw_thread_loop_new("pontella-video", nullptr);
     m_ctx = pw_context_new(pw_thread_loop_get_loop(m_loop), nullptr, 0);
@@ -179,8 +175,9 @@ void PwVideo::drawCursor(std::vector<uint8_t> &q, QSize size, const Cursor &p)
 
 void PwVideo::run()
 {
+    std::unique_ptr<Encoder> enc;
     Cursor cursor;
-    QSize size;
+    QSize size, encSize;
     for (;;) {
         bool keyframe;
         {
@@ -194,6 +191,15 @@ void PwVideo::run()
             size = m_lastSize;
         }
         drawCursor(m_workFrame, size, cursor);
-        m_enc->pushBgrx(m_workFrame, size, keyframe);
+        if (!enc || encSize != size) { // when mirroring, the user can change its resolution
+            encSize = size;
+            keyframe = true;
+            enc.reset();
+            enc = std::make_unique<Encoder>(size.width() & ~1, size.height() & ~1, Encoder::Screen{});
+            if (!enc->valid()) { QMetaObject::invokeMethod(this, [this] { Q_EMIT failed(tr("The picture can't be compressed.")); }, Qt::QueuedConnection); return; }
+            qInfo("%dx%d display: %s", size.width(), size.height(), qPrintable(enc->name()));
+        }
+        for (const auto &t : enc->encodeBgrx(m_workFrame.data(), size.width() * 4, keyframe))
+            QMetaObject::invokeMethod(this, [this, t] { Q_EMIT packet(t.keyframe, t.data); }, Qt::QueuedConnection);
     }
 }

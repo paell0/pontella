@@ -35,7 +35,7 @@ struct Slot {
     Video *video = nullptr;
     bool active = false;
     bool isMirror() const { return !mon.name.isEmpty(); }
-    QString name() const { return isMirror() ? mon.name : kOutputPrefix + QString::number(n + 1); }
+    QString name() const { return isMirror() ? mon.name : QStringLiteral("Pontella-%1").arg(n + 1); }
 };
 
 class KwinTarget : public Target
@@ -141,7 +141,7 @@ private:
     {
         m_needCenter = false;
         for (auto *s : QGuiApplication::screens()) {
-            if (m_here || m_slots[0]->isMirror() ? s != findScreen(*m_slots[0]) : s->name().contains(kOutputPrefix)) continue;
+            if (m_here || m_slots[0]->isMirror() ? s != findScreen(*m_slots[0]) : s->name().contains("Pontella-")) continue;
             m_fence.center();
             const QPoint c = s->geometry().center();
             org_kde_kwin_fake_input_pointer_motion_absolute(m_input, wl_fixed_from_int(c.x()), wl_fixed_from_int(c.y()));
@@ -244,7 +244,7 @@ private:
         if (m_slots.empty()) return;
         int found = 0;
         const QScreen *local = nullptr;
-        for (auto *s : QGuiApplication::screens()) { if (s->name().contains(kOutputPrefix)) ++found; else if (!local) local = s; }
+        for (auto *s : QGuiApplication::screens()) { if (s->name().contains("Pontella-")) ++found; else if (!local) local = s; }
         if (found < virtualCount()) { if (++m_attempts < 12) m_arrangeTimer.start(); return; }
         if (!virtualCount()) { if (m_needCenter) centerPointer(); return; }
         const auto saved = m_layouts.get(layoutSig());
@@ -257,7 +257,7 @@ private:
             QList<QRect> localRects;
             QList<QPair<QString, QPoint>> pos{{mirrorScr->name(), mirrorScr->geometry().topLeft()}};
             for (const auto &p : m_slots) l << p->mon;
-            for (auto *s : QGuiApplication::screens()) if (!s->name().contains(kOutputPrefix)) { localRects << s->geometry(); if (s != mirrorScr) pos << qMakePair(s->name(), s->geometry().topLeft()); }
+            for (auto *s : QGuiApplication::screens()) if (!s->name().contains("Pontella-")) { localRects << s->geometry(); if (s != mirrorScr) pos << qMakePair(s->name(), s->geometry().topLeft()); }
             const auto beside = Layouts::placeBeside(l, mirrorScr->geometry(), localRects);
             for (qsizetype i = 0; i < beside.size(); ++i) pos << qMakePair("Virtual-" + m_slots[size_t(l.size() - beside.size() + i)]->name(), beside[i]);
             QPoint minPt = pos[0].second;

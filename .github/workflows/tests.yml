@@ -25,6 +25,7 @@ jobs:
       matrix:
         include:
           - { name: Ubuntu 24.04, os: ubuntu-24.04, kde: '' }
+          - { name: Ubuntu 24.04 with Hyprland, os: ubuntu-24.04, kde: '', hyprland: 'ON' }
           - { name: Ubuntu 26.04 with KDE, os: ubuntu-26.04, kde: extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,10 +37,23 @@ jobs:
           sudo apt-get install -qy --no-install-recommends build-essential cmake ninja-build pkg-config \
             qt6-base-dev qt6-base-private-dev libqt6opengl6-dev qt6-wayland libssl-dev libavcodec-dev libswscale-dev \
             libpipewire-0.3-dev libwayland-dev wayland-protocols fonts-dejavu-core ${{ matrix.kde }}
+      - name: Install wlr-protocols for this build
+        if: matrix.hyprland == 'ON'
+        run: |
+          src="$RUNNER_TEMP/wlr-protocols"
+          git init -q "$src"
+          git -C "$src" fetch --depth 1 https://gitlab.freedesktop.org/wlroots/wlr-protocols.git 1106a4a1c57562ddd438c547da4c0d6dc150d624
+          git -C "$src" checkout --detach FETCH_HEAD
+          make -C "$src" install PREFIX="$RUNNER_TEMP/wlr"
+          echo "PKG_CONFIG_PATH=$RUNNER_TEMP/wlr/share/pkgconfig" >> "$GITHUB_ENV"
       - name: Compile
         run: |
-          cmake -S app -B build -G Ninja -DPONTELLA_REQUIRE_KDE=${{ matrix.kde && 'ON' || 'OFF' }}
+          cmake -S app -B build -G Ninja -DPONTELLA_HYPRLAND=${{ matrix.hyprland || 'OFF' }} \
+            -DPONTELLA_REQUIRE_KDE=${{ matrix.kde && 'ON' || 'OFF' }}
           ninja -C build
+      - name: Check that the Hyprland tests were built
+        if: matrix.hyprland == 'ON'
+        run: QT_QPA_PLATFORM=offscreen build/tests -functions | grep -Fx 'hyprlandDetection()'
       - name: Test
         run: bash app/tests/run_all.sh build/tests 3
 

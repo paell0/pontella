@@ -60,17 +60,7 @@ public:
     }
     ~WaylandCapture() override { stop(); }
     void setWindows(const QList<QWindow *> &l) override { m_windows = l; }
-    ClipboardBackend *clipboardBackend() override
-    {
-        if (!m_clip) {
-#ifdef PONTELLA_HYPRLAND
-            if (hasHyprland()) m_clip = createHyprClipboard();
-            else
-#endif
-            if (hasGnome()) m_clip = createGnomeClipboard();
-        }
-        return m_clip.get();
-    }
+    ClipboardBackend *clipboardBackend() override { if (!m_clip && hasGnome()) m_clip = createGnomeClipboard(); return m_clip.get(); }
 
     bool start(const Monitor &) override
     {

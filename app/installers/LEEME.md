@@ -16,8 +16,10 @@
 ## Hacerlos
 - **macOS 14 o posterior:** `../macos/package.sh [salida]`, tras [preparar y compilar](../../docs/macos.md#build-and-test). El DMG incluye la aplicación autónoma con su enlace a Aplicaciones e instrucciones en español e inglés. La actualización es manual.
 - **Windows:** `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compilado> <salida>`, después de `..\build.cmd`. El instalador no va firmado: SmartScreen avisará.
-- **Ubuntu:** `./build-deb.sh [salida]`, una vez en cada versión (el paquete de 24.04 no vale en 26.04). Hace falta lo que dice `../LEEME.md` para compilar. En 26.04, para que Plasma pueda usar, también `extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols`. Para soporte de Hyprland, instala `wlr-protocols` y ejecuta `PONTELLA_HYPRLAND=ON ./build-deb.sh [salida]`. Se instala con `sudo apt install ./pontella_*.deb`.
+- **Ubuntu:** `./build-deb.sh [salida]`, una vez en cada versión (el paquete de 24.04 no vale en 26.04). Hace falta lo que dice `../LEEME.md` para compilar. En 26.04, para que Plasma pueda usar, también `extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols`. Se instala con `sudo apt install ./pontella_*.deb`.
 - **Arch:** `BUILDDIR=/tmp/pontella makepkg -s`, y `sudo pacman -U pontella-*.pkg.tar.zst`. La cámara virtual es opcional: `v4l2loopback-dkms` y las cabeceras del núcleo.
+
+Para compilar con [Hyprland](../../docs/hyprland.md), añade `PONTELLA_HYPRLAND=ON` delante de `makepkg` o de `./build-deb.sh`. En Ubuntu, instala antes `wlr-protocols`.
 
 Quien ya usara `../install.sh` debe borrar antes `~/.local/bin/pontella` y `~/.local/share/applications/io.github.paell0.Pontella.desktop`: tapan a los del paquete, y KWin no le daría permiso. Si lo instaló cuando la aplicación se llamaba Puente, los que sobran son `~/.local/bin/puente` y `org.puente.Puente.desktop`, y hay que volver a emparejar los equipos.
 

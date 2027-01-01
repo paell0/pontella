@@ -138,7 +138,7 @@
     </message>
     <message>
         <source>Hyprland&apos;s monitors could not be listed.</source>
-        <translation>No se han podido enumerar los monitores de Hyprland.</translation>
+        <translation>No se ha podido obtener la lista de pantallas de Hyprland.</translation>
     </message>
     <message>
         <source>Invalid display size.</source>
@@ -154,11 +154,11 @@
     </message>
     <message>
         <source>Hyprland could not start the display backend.</source>
-        <translation>Hyprland no ha podido iniciar el backend de pantallas.</translation>
+        <translation>Hyprland no ha podido iniciar las pantallas.</translation>
     </message>
     <message>
-        <source>Hyprland still has display %1 after cleanup.</source>
-        <translation>Hyprland sigue teniendo la pantalla %1 después de la limpieza.</translation>
+        <source>Display %1 already exists. Close it before trying again.</source>
+        <translation>La pantalla %1 ya existe. Ciérrala antes de volver a intentarlo.</translation>
     </message>
     <message>
         <source>Hyprland could not create display %1: %2</source>
@@ -169,8 +169,8 @@
         <translation>sin respuesta</translation>
     </message>
     <message>
-        <source>Hyprland did not create display %1: output create did not take effect.</source>
-        <translation>Hyprland no ha creado la pantalla %1: la creación de la salida no ha surtido efecto.</translation>
+        <source>Hyprland did not create display %1.</source>
+        <translation>Hyprland no ha creado la pantalla %1.</translation>
     </message>
     <message>
         <source>Hyprland did not move display %1: %2</source>
@@ -185,16 +185,16 @@
         <translation>Hyprland no ha aplicado la disposición de las pantallas.</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
-        <translation>Hyprland dejó la pantalla %1 en %2x%3: eval hl.monitor no ha surtido efecto.</translation>
+        <source>Display %1 has an invalid resolution (%2x%3).</source>
+        <translation>La resolución de la pantalla %1 no es válida (%2x%3).</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
-        <translation>Hyprland dejó la pantalla %1 desactivada: eval hl.monitor no ha surtido efecto.</translation>
+        <source>Display %1 is still disabled in Hyprland.</source>
+        <translation>La pantalla %1 sigue desactivada en Hyprland.</translation>
     </message>
     <message>
         <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
-        <translation>Hyprland ha configurado la pantalla %1 a %2x%3 en lugar de la solicitada %4x%5.</translation>
+        <translation>Hyprland ha configurado la pantalla %1 a %2x%3 en lugar de %4x%5.</translation>
     </message>
 </context>
 <context>
@@ -371,7 +371,7 @@
     </message>
     <message>
         <source>start Pontella from inside the Hyprland session</source>
-        <translation>inicia Pontella desde dentro de la sesión de Hyprland</translation>
+        <translation>abre Pontella en la sesión de Hyprland</translation>
     </message>
     <message>
         <source>hyprland socket: </source>
@@ -418,14 +418,6 @@
         <translation>compatibilidad con Hyprland: </translation>
     </message>
     <message>
-        <source>built without PONTELLA_HYPRLAND</source>
-        <translation>compilado sin PONTELLA_HYPRLAND</translation>
-    </message>
-    <message>
-        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
-        <translation>instala wlr-protocols y vuelve a compilar con -DPONTELLA_HYPRLAND=ON</translation>
-    </message>
-    <message>
         <source>wlr-protocols: </source>
         <translation>wlr-protocols: </translation>
     </message>
@@ -438,8 +430,8 @@
         <translation>comprueba que /dev/input existe y tiene dispositivos de eventos</translation>
     </message>
     <message>
-        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
-        <translation>añade tu usuario al grupo input y cierra y vuelve a iniciar sesión, o reinstala Pontella para restaurar su ayudante setgid pontella-dosctrl</translation>
+        <source>reinstall Pontella to restore pontella-dosctrl</source>
+        <translation>reinstala Pontella para recuperar pontella-dosctrl</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

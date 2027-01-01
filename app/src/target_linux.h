@@ -14,7 +14,7 @@ std::unique_ptr<Target> createKwinTarget(const QString &dir);
 #ifdef PONTELLA_HYPRLAND
 bool hasHyprland();
 std::unique_ptr<Target> createHyprTarget(const QString &dir);
-std::unique_ptr<ClipboardBackend> createHyprClipboard(); // for Hyprland; wl-clipboard only if data_control is missing
+std::unique_ptr<ClipboardBackend> createHyprClipboard();
 struct HyprOutputCheck {
     QString name;
     bool present = false;

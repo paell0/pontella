@@ -157,8 +157,8 @@
         <translation>O Hyprland não conseguiu iniciar o backend de telas.</translation>
     </message>
     <message>
-        <source>Hyprland still has display %1 after cleanup.</source>
-        <translation>O Hyprland ainda tem a tela %1 após a limpeza.</translation>
+        <source>Display %1 already exists. Close it before trying again.</source>
+        <translation>O monitor %1 já existe. Feche-o antes de tentar novamente.</translation>
     </message>
     <message>
         <source>Hyprland could not create display %1: %2</source>
@@ -169,8 +169,8 @@
         <translation>sem resposta</translation>
     </message>
     <message>
-        <source>Hyprland did not create display %1: output create did not take effect.</source>
-        <translation>O Hyprland não criou a tela %1: a criação da saída não teve efeito.</translation>
+        <source>Hyprland did not create display %1.</source>
+        <translation>O Hyprland não criou o monitor %1.</translation>
     </message>
     <message>
         <source>Hyprland did not move display %1: %2</source>
@@ -185,12 +185,12 @@
         <translation>O Hyprland não aplicou o layout das telas.</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
-        <translation>O Hyprland deixou a tela %1 em %2x%3: eval hl.monitor não teve efeito.</translation>
+        <source>Display %1 has an invalid resolution (%2x%3).</source>
+        <translation>A resolução do monitor %1 é inválida (%2x%3).</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
-        <translation>O Hyprland deixou a tela %1 desativada: eval hl.monitor não teve efeito.</translation>
+        <source>Display %1 is still disabled in Hyprland.</source>
+        <translation>O monitor %1 continua desativado no Hyprland.</translation>
     </message>
     <message>
         <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
@@ -418,14 +418,6 @@
         <translation>suporte ao Hyprland: </translation>
     </message>
     <message>
-        <source>built without PONTELLA_HYPRLAND</source>
-        <translation>compilado sem PONTELLA_HYPRLAND</translation>
-    </message>
-    <message>
-        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
-        <translation>instale wlr-protocols e recompile com -DPONTELLA_HYPRLAND=ON</translation>
-    </message>
-    <message>
         <source>wlr-protocols: </source>
         <translation>wlr-protocols: </translation>
     </message>
@@ -438,8 +430,8 @@
         <translation>verifique se /dev/input existe e tem dispositivos de eventos</translation>
     </message>
     <message>
-        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
-        <translation>adicione seu usuário ao grupo input e saia e entre novamente, ou reinstale o Pontella para restaurar seu auxiliar setgid pontella-dosctrl</translation>
+        <source>reinstall Pontella to restore pontella-dosctrl</source>
+        <translation>reinstale o Pontella para restaurar o pontella-dosctrl</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

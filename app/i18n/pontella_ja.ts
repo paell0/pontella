@@ -157,8 +157,8 @@
         <translation>Hyprland がディスプレイのバックエンドを開始できませんでした。</translation>
     </message>
     <message>
-        <source>Hyprland still has display %1 after cleanup.</source>
-        <translation>クリーンアップ後も Hyprland にディスプレイ %1 が残っています。</translation>
+        <source>Display %1 already exists. Close it before trying again.</source>
+        <translation>ディスプレイ %1 は既に存在します。閉じてからもう一度お試しください。</translation>
     </message>
     <message>
         <source>Hyprland could not create display %1: %2</source>
@@ -169,8 +169,8 @@
         <translation>応答なし</translation>
     </message>
     <message>
-        <source>Hyprland did not create display %1: output create did not take effect.</source>
-        <translation>Hyprland がディスプレイ %1 を作成しませんでした：出力の作成が反映されていません。</translation>
+        <source>Hyprland did not create display %1.</source>
+        <translation>Hyprland はディスプレイ %1 を作成できませんでした。</translation>
     </message>
     <message>
         <source>Hyprland did not move display %1: %2</source>
@@ -185,12 +185,12 @@
         <translation>Hyprland がディスプレイ配置を適用しませんでした。</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
-        <translation>Hyprland がディスプレイ %1 を %2x%3 のままにしました：eval hl.monitor が反映されていません。</translation>
+        <source>Display %1 has an invalid resolution (%2x%3).</source>
+        <translation>ディスプレイ %1 の解像度が無効です (%2x%3)。</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
-        <translation>Hyprland がディスプレイ %1 を無効のままにしました：eval hl.monitor が反映されていません。</translation>
+        <source>Display %1 is still disabled in Hyprland.</source>
+        <translation>Hyprland でディスプレイ %1 が無効のままです。</translation>
     </message>
     <message>
         <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
@@ -418,14 +418,6 @@
         <translation>Hyprland サポート：</translation>
     </message>
     <message>
-        <source>built without PONTELLA_HYPRLAND</source>
-        <translation>PONTELLA_HYPRLAND なしでビルドされています</translation>
-    </message>
-    <message>
-        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
-        <translation>wlr-protocols をインストールし、-DPONTELLA_HYPRLAND=ON を付けて再ビルドしてください</translation>
-    </message>
-    <message>
         <source>wlr-protocols: </source>
         <translation>wlr-protocols：</translation>
     </message>
@@ -438,8 +430,8 @@
         <translation>/dev/input が存在し、イベントデバイスがあるか確認してください</translation>
     </message>
     <message>
-        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
-        <translation>ユーザーを input グループに追加してログアウト・再ログインするか、Pontella を再インストールして setgid pontella-dosctrl ヘルパーを復元してください</translation>
+        <source>reinstall Pontella to restore pontella-dosctrl</source>
+        <translation>Pontella を再インストールして pontella-dosctrl を復元してください</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

@@ -1,6 +1,7 @@
 // Virtual displays, keyboard, mouse and clipboard on Hyprland.
 #include "clipboard.h"
 #include "frame_encoder.h"
+#include "hyprland.h"
 #include "target_linux.h"
 #include "wlr-screencopy.h"
 #include "wlr-virtual-keyboard.h"
@@ -36,32 +37,37 @@
 #include <sys/eventfd.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <thread>
 #include <unistd.h>
 #include <vector>
 
-namespace {
 // Hyprland IPC. Hyprland 0.57 rejects "keyword monitor" and needs the Lua eval fallback
 QString hyprSocketPath()
 {
     const auto sig = qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE");
-    if (sig.isEmpty()) return {};
+    if (sig.isEmpty() || sig.contains('/') || sig == "." || sig == "..") return {};
     const auto runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
-    if (!runtime.isEmpty()) {
-        const QString p = runtime + "/hypr/" + sig + "/.socket.sock";
-        if (QFileInfo::exists(p)) return p;
-    }
-    const QString p = "/tmp/hypr/" + sig + "/.socket.sock";
-    return QFileInfo::exists(p) ? p : QString();
+    if (!runtime.startsWith('/')) return {};
+    const QString path = runtime + "/hypr/" + sig + "/.socket.sock";
+    struct stat st{};
+    if (::lstat(path.toUtf8().constData(), &st) || !S_ISSOCK(st.st_mode) || st.st_uid != geteuid()) return {};
+    return path;
 }
 
-QString hyprIpc(const QByteArray &cmd, int timeoutMs = 1500)
+QString hyprIpc(const QByteArray &cmd)
 {
+    constexpr int timeoutMs = 1500;
+    constexpr int maxReply = 1 << 20;
     const QString path = hyprSocketPath();
     if (path.isEmpty()) return {};
     QLocalSocket s;
     s.connectToServer(path);
     if (!s.waitForConnected(timeoutMs)) return {};
+    ucred peer{};
+    socklen_t len = sizeof(peer);
+    if (::getsockopt(int(s.socketDescriptor()), SOL_SOCKET, SO_PEERCRED, &peer, &len) || peer.uid != geteuid()) return {};
+    s.setReadBufferSize(maxReply + 1);
     s.write(cmd);
     s.flush();
     const qintptr sd = s.socketDescriptor();
@@ -69,7 +75,7 @@ QString hyprIpc(const QByteArray &cmd, int timeoutMs = 1500)
     QByteArray out;
     QElapsedTimer timer;
     timer.start();
-    while (timer.elapsed() < timeoutMs) {
+    while (timer.elapsed() < timeoutMs && out.size() <= maxReply) {
         if (s.state() == QLocalSocket::UnconnectedState) break;
         if (s.bytesAvailable() > 0) {
             out += s.readAll();
@@ -85,11 +91,13 @@ QString hyprIpc(const QByteArray &cmd, int timeoutMs = 1500)
     }
     if (s.bytesAvailable() > 0) out += s.readAll();
     s.disconnectFromServer();
-    return QString::fromUtf8(out);
+    return out.size() <= maxReply ? QString::fromUtf8(out) : QString();
 }
 
+namespace {
 struct HyprMonitor {
     QString name;
+    int id = -1;
     int width = 0, height = 0;
     double refresh = 0;
     int x = 0, y = 0;
@@ -115,6 +123,7 @@ bool hyprMonitors(QList<HyprMonitor> *out, bool all = false)
         const auto o = v.toObject();
         HyprMonitor m;
         m.name = o["name"].toString();
+        m.id = o["id"].toInt(-1);
         m.width = o["width"].toInt();
         m.height = o["height"].toInt();
         m.refresh = o["refreshRate"].toDouble();
@@ -174,6 +183,12 @@ bool probeHyprEval()
 
 bool setHyprMonitor(const QString &output, int w, int h, double refresh, int x, int y, double scale, int transform, bool evalAvailable, QString *error = nullptr)
 {
+    if (output.isEmpty() || !std::all_of(output.cbegin(), output.cend(), [](QChar c) {
+        return c.isLetterOrNumber() || c == '-' || c == '_' || c == '.';
+    })) {
+        if (error) *error = QStringLiteral("invalid connector name");
+        return false;
+    }
     const QString keyword = QStringLiteral("keyword monitor %1,%2x%3@%4,%5x%6,%7,%8")
         .arg(output).arg(w).arg(h).arg(hyprRefresh(refresh)).arg(x).arg(y)
         .arg(QString::number(scale, 'g', 10)).arg(transform);
@@ -204,14 +219,17 @@ void removeOutputIpc(const QString &name)
 
 // Remove a headless output created by Pontella. Hyprland refuses "output remove" for a disabled
 // output, so re-enable that owned output just long enough to remove it. Never touches other names.
-bool removeCreatedOutput(const QString &name, int timeoutMs = 1500)
+bool removeCreatedOutput(const QString &name, int id, int timeoutMs)
 {
-    if (!isPontellaOutput(name)) return false;
+    if (!isPontellaOutput(name) || id < 0) return false;
     if (hyprSocketPath().isEmpty()) return true; // compositor gone, so is the output
     QList<HyprMonitor> ms;
-    if (!hyprMonitors(&ms, true)) return true; // compositor gone or unreachable, so is the output
-    if (!findMonitor(ms, name)) return true;
-    if (const auto *m = findMonitor(ms, name); m && m->disabled) {
+    if (!hyprMonitors(&ms, true)) return false; // ownership cannot be checked
+    const auto *owned = findMonitor(ms, name);
+    if (!owned) return true;
+    if (!hyprOwnsOutput(name, id, owned->id)) return false;
+    if (owned->disabled) {
+        const auto *m = owned;
         const int w = m->width > 0 ? m->width : 640;
         const int h = m->height > 0 ? m->height : 480;
         const double refresh = m->refresh > 0 ? m->refresh : 60.0;
@@ -230,54 +248,19 @@ bool removeCreatedOutput(const QString &name, int timeoutMs = 1500)
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
     }
+    if (!hyprMonitors(&ms, true)) return false;
+    const auto *current = findMonitor(ms, name);
+    if (!current) return true;
+    if (!hyprOwnsOutput(name, id, current->id)) return false;
     removeOutputIpc(name);
     QElapsedTimer timer;
     timer.start();
     while (timer.elapsed() < timeoutMs) {
-        if (!hyprMonitors(&ms, true)) return true; // compositor gone, so is the output
-        if (!findMonitor(ms, name)) return true;
+        if (!hyprMonitors(&ms, true)) return false;
+        const auto *remaining = findMonitor(ms, name);
+        if (!remaining) return true;
+        if (!hyprOwnsOutput(name, id, remaining->id)) return false;
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-    return false;
-}
-
-// Every prefix output is a leftover on open: only outputs that start with the sacred kOutputPrefix
-// are removed, and only if monitors all -j reports them (including disabled ones). Nothing else is
-// touched. Removal must be confirmed by listing all monitors again.
-bool removeCrashOutputs(QString *error)
-{
-    QList<HyprMonitor> ms;
-    if (!hyprMonitors(&ms, true)) {
-        if (error) *error = QStringLiteral("Hyprland's monitors could not be listed to remove leftover displays.");
-        return false;
-    }
-    QStringList leftovers;
-    for (const auto &m : ms) if (isPontellaOutput(m.name)) leftovers << m.name;
-    if (leftovers.isEmpty()) return true;
-    for (const auto &name : leftovers) {
-        if (!removeCreatedOutput(name, 2000))
-            qWarning("could not remove leftover display %s", qPrintable(name));
-    }
-    QElapsedTimer timer;
-    timer.start();
-    QStringList remaining = leftovers;
-    bool listed = true;
-    while (timer.elapsed() < 2000) {
-        QList<HyprMonitor> now;
-        if (!hyprMonitors(&now, true)) {
-            listed = false;
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
-            continue;
-        }
-        listed = true;
-        remaining.clear();
-        for (const auto &m : now) if (isPontellaOutput(m.name)) remaining << m.name;
-        if (remaining.isEmpty()) return true;
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-    if (error) {
-        if (!listed) *error = QStringLiteral("Hyprland could not confirm that leftover displays were removed.");
-        else *error = QStringLiteral("Hyprland could not remove leftover displays: %1").arg(remaining.join(QStringLiteral(", ")));
     }
     return false;
 }
@@ -289,6 +272,7 @@ uint32_t monotonicMs()
 
 struct Command {
     enum Type { StartVideo, StopVideo, Paused, RetryFrame, Rel, Abs, Button, Key, Wheel, CenterSlot } type = Rel;
+    unsigned mouseGeneration = 0;
     int n = 0;
     bool on = false;
     double x = 0, y = 0;
@@ -437,6 +421,7 @@ struct WaylandWorker {
     std::thread m_thread;
     int m_wakeFd = -1;
 
+    std::atomic<unsigned> mouseGeneration{0};
     std::deque<Command> m_cmds;
     std::mutex m_cmdMutex;
     std::atomic<bool> m_stop{false};
@@ -509,6 +494,7 @@ struct WaylandWorker {
     void parseModifierKeys(const QByteArray &data);
     void updateModifiersFor(uint32_t evdev, bool pressed, bool wasHeld);
     void processCommands();
+    void cancelFrame(WorkerSlot *s);
     void requestFrame(WorkerSlot *s);
     void onFrameBuffer(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, uint32_t format, uint32_t width, uint32_t height, uint32_t stride);
     void onFrameFlags(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, uint32_t flags);
@@ -566,6 +552,7 @@ void WaylandWorker::enqueue(Command c)
 {
     {
         std::lock_guard lk(m_cmdMutex);
+        c.mouseGeneration = mouseGeneration.load();
         m_cmds.push_back(std::move(c));
     }
     wake();
@@ -630,7 +617,7 @@ void WaylandWorker::onGlobal(wl_registry *reg, uint32_t name, const char *iface,
         m_outputInfos.push_back(std::move(info));
     } else if (!std::strcmp(iface, zwlr_screencopy_manager_v1_interface.name)) {
         if (!m_screencopyMgr) {
-            m_screencopyMgr = static_cast<zwlr_screencopy_manager_v1*>(wl_registry_bind(reg, name, &zwlr_screencopy_manager_v1_interface, 1));
+            m_screencopyMgr = static_cast<zwlr_screencopy_manager_v1*>(wl_registry_bind(reg, name, &zwlr_screencopy_manager_v1_interface, std::min<uint32_t>(version, 2)));
             setQueue(m_screencopyMgr);
         }
     } else if (!std::strcmp(iface, zwlr_virtual_pointer_manager_v1_interface.name)) {
@@ -942,9 +929,14 @@ void WaylandWorker::processCommands()
         if (p && std::find(touched.begin(), touched.end(), p) == touched.end()) touched.push_back(p);
     };
     for (const auto &c : cmds) {
+        // Invalidate queued pointer events on revocation, keeping button releases.
+        if (c.mouseGeneration != mouseGeneration.load() &&
+            (c.type == Command::Rel || c.type == Command::Abs || c.type == Command::CenterSlot ||
+             c.type == Command::Wheel || (c.type == Command::Button && c.on))) continue;
         switch (c.type) {
         case Command::StartVideo:
             if (auto *s = slot(c.n)) {
+                cancelFrame(s); // A keyframe request must interrupt a pending wait for damage.
                 s->active = true;
                 s->lost = false;
                 s->retryPending = false;
@@ -953,12 +945,15 @@ void WaylandWorker::processCommands()
             }
             break;
         case Command::StopVideo:
-            if (auto *s = slot(c.n)) s->active = false;
+            if (auto *s = slot(c.n)) {
+                s->active = false;
+                cancelFrame(s);
+            }
             break;
         case Command::Paused:
             if (auto *s = slot(c.n)) {
                 s->paused = c.on;
-                if (s->paused) { if (s->encode) s->encode->clearPending(); }
+                if (s->paused) cancelFrame(s);
                 else if (s->active) requestFrame(s);
             }
             break;
@@ -1028,6 +1023,18 @@ void WaylandWorker::processCommands()
         }
     }
     for (auto *p : touched) zwlr_virtual_pointer_v1_frame(p);
+}
+
+void WaylandWorker::cancelFrame(WorkerSlot *s)
+{
+    if (s->encode) s->encode->clearPending();
+    // A discarded picture could be the last change before the desktop went idle.
+    s->lastFrameW = s->lastFrameH = 0;
+    if (!s->frame) return;
+    zwlr_screencopy_frame_v1_destroy(s->frame);
+    s->frame = nullptr;
+    // Do not write to storage the compositor may still be copying into.
+    if (s->frameCopied) destroyBuffers(*s);
 }
 
 void WaylandWorker::requestFrame(WorkerSlot *s)
@@ -1200,7 +1207,12 @@ void WaylandWorker::onFrameBuffer(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, ui
     s->nextBuffer = 1 - s->nextBuffer;
     s->frameHasBuffer = true;
     s->frameCopied = true;
-    zwlr_screencopy_frame_v1_copy(f, s->buffers[s->activeBuffer].buffer);
+    auto *buffer = s->buffers[s->activeBuffer].buffer;
+    if (hyprWaitForDamage(zwlr_screencopy_frame_v1_get_version(f), {s->lastFrameW, s->lastFrameH},
+                          {s->frameW, s->frameH}, s->keyframe))
+        zwlr_screencopy_frame_v1_copy_with_damage(f, buffer);
+    else
+        zwlr_screencopy_frame_v1_copy(f, buffer);
 }
 
 void WaylandWorker::onFrameFlags(WorkerSlot *s, zwlr_screencopy_frame_v1 *f, uint32_t flags)
@@ -1373,11 +1385,6 @@ class HyprTarget : public Target
 public:
     explicit HyprTarget(const QString &dir) : m_layouts(dir)
     {
-        m_centerTimer.setSingleShot(true);
-        m_centerTimer.setInterval(300);
-        connect(&m_centerTimer, &QTimer::timeout, this, [this] {
-            if (m_needCenter && !m_slots.empty() && m_worker) centerPointer();
-        });
         m_retryTimer.setSingleShot(true);
         m_retryTimer.setInterval(100);
         connect(&m_retryTimer, &QTimer::timeout, this, [this] {
@@ -1428,14 +1435,6 @@ public:
     {
         close();
         m_lostSent = false;
-        // Before creating anything, remove every output whose strict name starts with the sacred
-        // prefix (including disabled ones) and confirm none remain. Nothing is reused.
-        QString cleanupError;
-        if (!removeCrashOutputs(&cleanupError)) {
-            if (error) *error = cleanupError;
-            return false;
-        }
-        m_evalAvailable = probeHyprEval();
         if (l.isEmpty()) {
             if (error) *error = tr("No displays were requested.");
             return false;
@@ -1468,9 +1467,7 @@ public:
 
         QSet<QString> mirroredOutputs;
         for (const auto &sp : m_slots) if (sp->isMirror()) mirroredOutputs.insert(sp->outputName);
-        QStringList createdOutputs;
         const auto rollback = [&] {
-            m_centerTimer.stop();
             m_retryTimer.stop();
             m_monitorTimer.stop();
             m_transformTimer.stop();
@@ -1482,14 +1479,14 @@ public:
             m_recovering = false;
             m_worker.reset();
             restoreMovedMonitors();
-            for (auto it = createdOutputs.crbegin(); it != createdOutputs.crend(); ++it) removeCreatedOutput(*it, 1000);
+            for (const auto &sp : m_slots)
+                if (sp->createdId >= 0) removeCreatedOutput(sp->outputName, sp->createdId, 1000);
             m_slots.clear();
             m_rects.clear();
             m_fence = {};
             m_scale = 1;
             m_arranged = false;
             m_here = false;
-            m_needCenter = false;
             m_clip.reset();
             m_inhibitFd = QDBusUnixFileDescriptor();
             m_evalAvailable = false;
@@ -1505,7 +1502,6 @@ public:
             if (!updateGeometry(before)) return abortOpen(tr("The displays sent by the other computer were not found."));
             m_arranged = false;
             m_here = false;
-            m_needCenter = false;
             m_inhibitFd = inhibitSleep();
             QString werr;
             if (!startWorker(&werr)) return abortOpen(werr.isEmpty() ? tr("Hyprland could not start the display backend.") : werr);
@@ -1514,6 +1510,7 @@ public:
             return true;
         }
 
+        m_evalAvailable = probeHyprEval();
         const auto saved = m_layouts.get(layoutSig());
         const auto savedPoint = [&saved](const QString &name, QPoint *out) {
             if (saved.isEmpty() || !saved.contains(name)) return false;
@@ -1556,7 +1553,7 @@ public:
         } else {
             QList<Monitor> ml;
             for (const auto &sp : m_slots) ml << sp->mon;
-            const auto placed = Layouts::extendPositions(ml, localRects);
+            const auto placed = extendPositions(ml, localRects);
             qsizetype idx = 0;
             for (const auto &sp : m_slots) {
                 if (!sp->isMirror() && idx < placed.size()) desired.insert(sp->outputName, placed[idx++]);
@@ -1590,26 +1587,27 @@ public:
                 QList<HyprMonitor> pre;
                 if (!hyprMonitors(&pre, true)) return abortOpen(tr("Hyprland's monitors could not be listed."));
                 if (findMonitor(pre, requested))
-                    return abortOpen(tr("Hyprland still has display %1 after cleanup.").arg(requested));
+                    return abortOpen(tr("Display %1 already exists. Close it before trying again.").arg(requested));
             }
             const QString response = hyprIpc(QStringLiteral("output create headless %1").arg(requested).toUtf8()).trimmed();
             if (response != QStringLiteral("ok")) {
                 return abortOpen(tr("Hyprland could not create display %1: %2").arg(requested, response.isEmpty() ? tr("no response") : response));
             }
-            createdOutputs << requested;
             bool found = false;
             QElapsedTimer timer;
             timer.start();
             while (timer.elapsed() < 2000) {
                 QList<HyprMonitor> ms;
-                if (hyprMonitors(&ms, true) && findMonitor(ms, requested)) {
+                const auto *created = hyprMonitors(&ms, true) ? findMonitor(ms, requested) : nullptr;
+                if (created && created->id >= 0) {
+                    sp->createdId = created->id;
                     found = true;
                     break;
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
             if (!found)
-                return abortOpen(tr("Hyprland did not create display %1: output create did not take effect.").arg(requested));
+                return abortOpen(tr("Hyprland did not create display %1.").arg(requested));
         }
 
         QList<QPair<HyprMonitor, QPoint>> moves;
@@ -1701,7 +1699,6 @@ public:
 
         m_arranged = true;
         m_here = false;
-        m_needCenter = false;
         m_inhibitFd = inhibitSleep();
         QString werr;
         if (!startWorker(&werr)) return abortOpen(werr.isEmpty() ? tr("Hyprland could not start the display backend.") : werr);
@@ -1715,7 +1712,6 @@ public:
         ++m_generation;
         m_clip.reset();
         m_monitorTimer.stop();
-        m_centerTimer.stop();
         m_retryTimer.stop();
         m_transformTimer.stop();
         m_sizeRetryTimer.stop();
@@ -1732,7 +1728,7 @@ public:
         m_worker.reset();
         restoreMovedMonitors();
         for (const auto &sp : m_slots) {
-            if (sp->created && !removeCreatedOutput(sp->outputName, 1000))
+            if (sp->createdId >= 0 && !removeCreatedOutput(sp->outputName, sp->createdId, 1000))
                 qWarning("could not remove display %s", qPrintable(sp->outputName));
         }
         m_slots.clear();
@@ -1741,7 +1737,7 @@ public:
         m_scale = 1;
         m_arranged = false;
         m_here = false;
-        m_needCenter = false;
+        m_mouse = false;
         m_inhibitFd = QDBusUnixFileDescriptor();
         m_evalAvailable = false;
     }
@@ -1781,7 +1777,7 @@ public:
 
     void movePointer(int dx, int dy) override
     {
-        if (m_slots.empty() || !m_worker) return;
+        if (!m_mouse || !m_here || m_slots.empty() || !m_worker) return;
         const double k = m_slots[0]->isMirror() ? m_scale : 1;
         if (int which = 0; m_fence.active()) {
             const auto p = m_fence.move(dx / k, dy / k, &which);
@@ -1811,7 +1807,7 @@ public:
     }
     void mouseButton(quint16 c, bool pressed) override
     {
-        if (m_slots.empty() || !m_worker) return;
+        if (((!m_mouse || !m_here) && pressed) || m_slots.empty() || !m_worker) return;
         Command cmd;
         cmd.type = Command::Button;
         cmd.a = c;
@@ -1820,7 +1816,7 @@ public:
     }
     void mouseWheel(int v, int h) override
     {
-        if (m_slots.empty() || !m_worker || (!v && !h)) return;
+        if (!m_mouse || !m_here || m_slots.empty() || !m_worker || (!v && !h)) return;
         Command c;
         c.type = Command::Wheel;
         c.a = v;
@@ -1835,6 +1831,12 @@ public:
         c.a = evdev;
         c.on = pressed;
         send(std::move(c));
+    }
+    void setRemoteInput(bool here, bool mouse) override
+    {
+        m_mouse = mouse;
+        if ((!mouse || !here) && m_worker) ++m_worker->mouseGeneration;
+        setControl(here && mouse);
     }
     void setControl(bool here) override
     {
@@ -1917,6 +1919,7 @@ private:
         Monitor mon;
         QString outputName;
         bool created = false;
+        int createdId = -1;
         bool active = false;
         bool paused = false;
         bool failed = false;
@@ -2037,7 +2040,9 @@ private:
     bool hasMissingCreated(const QList<HyprMonitor> &all) const
     {
         for (const auto &sp : m_slots) {
-            if (sp->created && !findMonitor(all, sp->outputName)) return true;
+            if (!sp->created) continue;
+            const auto *m = findMonitor(all, sp->outputName);
+            if (!m || m->id != sp->createdId) return true;
         }
         return false;
     }
@@ -2172,12 +2177,16 @@ private:
         // Remove any of our own remaining headless outputs, then recreate every created slot at its last geometry
         for (const auto &sp : m_slots) {
             if (!sp->created) continue;
-            if (findMonitor(all, sp->outputName) && !removeCreatedOutput(sp->outputName, 1500)) return false;
+            if (findMonitor(all, sp->outputName) && !removeCreatedOutput(sp->outputName, sp->createdId, 1500)) return false;
+            sp->createdId = -1;
         }
         all.clear();
         if (!hyprMonitors(&all, true)) return false;
         for (const auto &sp : m_slots) {
-            if (sp->created) continue;
+            if (sp->created) {
+                if (findMonitor(all, sp->outputName)) return false;
+                continue;
+            }
             const auto *m = findMonitor(all, sp->outputName);
             if (!m || m->disabled || m->width <= 0 || m->height <= 0) return false;
         }
@@ -2191,7 +2200,8 @@ private:
             while (timer.elapsed() < 2000) {
                 QList<HyprMonitor> active;
                 if (!hyprMonitors(&active)) return false;
-                if (const auto *m = findMonitor(active, sp->outputName); m && !m->disabled && m->width > 0 && m->height > 0) {
+                if (const auto *m = findMonitor(active, sp->outputName); m && m->id >= 0 && !m->disabled && m->width > 0 && m->height > 0) {
+                    sp->createdId = m->id;
                     appeared = true;
                     break;
                 }
@@ -2273,7 +2283,6 @@ private:
         m_recoveryUsed = true;
         m_recovering = true;
         m_monitorTimer.stop();
-        m_centerTimer.stop();
         m_retryTimer.stop();
         m_pendingFrameRetries.clear();
         const bool ok = recreateDisplays();
@@ -2289,9 +2298,8 @@ private:
 
     void centerPointer()
     {
-        if (m_slots.empty() || !m_worker) return;
+        if (!m_mouse || m_slots.empty() || !m_worker) return;
         if (m_here) {
-            m_needCenter = false;
             m_fence.center();
             const int n = firstValidSlot();
             if (n < 0) return;
@@ -2315,12 +2323,7 @@ private:
             }
         }
         QPointF cursor;
-        if (!target || !fetchCursorPos(&cursor)) {
-            m_needCenter = true;
-            if (!m_centerTimer.isActive()) m_centerTimer.start();
-            return;
-        }
-        m_needCenter = false;
+        if (!target || !fetchCursorPos(&cursor)) return; // No delayed moves after returning control.
         const QSize ls = target->logical();
         const QPointF center(target->x + ls.width() / 2.0, target->y + ls.height() / 2.0);
         Command c;
@@ -2364,14 +2367,15 @@ private:
     std::unique_ptr<ClipboardBackend> m_clip;
     QList<QRectF> m_rects;
     QList<HyprMonitor> m_restore;
-    PointerFence m_fence;
-    QTimer m_centerTimer, m_retryTimer, m_monitorTimer, m_transformTimer, m_sizeRetryTimer;
+    HyprPointerFence m_fence;
+    QTimer m_retryTimer, m_monitorTimer, m_transformTimer, m_sizeRetryTimer;
     QSet<int> m_pendingFrameRetries;
     QHash<int, int> m_frameFailures, m_sizeMismatches;
     QDBusUnixFileDescriptor m_inhibitFd;
     double m_scale = 1;
     int m_generation = 0;
-    bool m_arranged = false, m_here = false, m_needCenter = false, m_evalAvailable = false;
+    bool m_mouse = false;
+    bool m_arranged = false, m_here = false, m_evalAvailable = false;
     bool m_recoveryUsed = false, m_recovering = false, m_lostSent = false;
 
 };
@@ -2380,12 +2384,12 @@ private:
 QString hyprlandOutputError(const HyprOutputCheck &check)
 {
     if (!check.present)
-        return QCoreApplication::translate("HyprTarget", "Hyprland did not create display %1: output create did not take effect.").arg(check.name);
+        return QCoreApplication::translate("HyprTarget", "Hyprland did not create display %1.").arg(check.name);
     if (check.width <= 0 || check.height <= 0)
-        return QCoreApplication::translate("HyprTarget", "Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.")
+        return QCoreApplication::translate("HyprTarget", "Display %1 has an invalid resolution (%2x%3).")
             .arg(check.name).arg(check.width).arg(check.height);
     if (check.disabled)
-        return QCoreApplication::translate("HyprTarget", "Hyprland left display %1 disabled: eval hl.monitor did not apply.").arg(check.name);
+        return QCoreApplication::translate("HyprTarget", "Display %1 is still disabled in Hyprland.").arg(check.name);
     if (check.width != check.requestedWidth || check.height != check.requestedHeight)
         return QCoreApplication::translate("HyprTarget", "Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.")
             .arg(check.name).arg(check.width).arg(check.height).arg(check.requestedWidth).arg(check.requestedHeight);

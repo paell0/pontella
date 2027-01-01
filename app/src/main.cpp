@@ -1,5 +1,4 @@
 #include "language.h"
-#include "local_input.h"
 #include "notify.h"
 #include "window.h"
 #ifdef Q_OS_WIN
@@ -9,11 +8,6 @@
 #endif
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QElapsedTimer>
-#include <QFileInfo>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QLocalSocket>
 #include <QMessageBox>
 #include <QProcess>
 #include <QTextStream>
@@ -21,10 +15,14 @@
 #include <cstdlib>
 #include <functional>
 #include <memory>
-#ifdef Q_OS_LINUX
+
+#ifdef PONTELLA_HYPRLAND
+#include "local_input.h"
+#include "hyprland.h"
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QDir>
 #include <fcntl.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -68,46 +66,19 @@ static int runPontella(QApplication &a)
             << "\n" << Strings::tr("screen recording: ") << status(recording)
             << "\n" << Strings::tr("accessibility: ") << status(control) << Qt::endl;
 #else
-        out << "\n" << Strings::tr("use another one's: ") << (!canUse ? Strings::tr("no") : Target::create(self.dir())->hasPermission() ? Strings::tr("yes") : Strings::tr("system permission missing: it has to be installed, not just opened")) << "\n";
+        out << "\n" << Strings::tr("use another one's: ") << (!canUse ? Strings::tr("no") : Target::create(self.dir())->hasPermission() ? Strings::tr("yes") : Strings::tr("system permission missing: it has to be installed, not just opened")) << Qt::endl;
 #endif
-        bool essentialOk = true;
 #ifdef Q_OS_WIN
-        out << Strings::tr("create new displays: ") << (VirtualDisplays::available() ? Strings::tr("yes") : Strings::tr("no, the service is missing; mirror only")) << "\n";
+        out << Strings::tr("create new displays: ") << (VirtualDisplays::available() ? Strings::tr("yes") : Strings::tr("no, the service is missing; mirror only")) << Qt::endl;
 #endif
-#ifdef Q_OS_LINUX
+#ifdef PONTELLA_HYPRLAND
+        bool essentialOk = true;
         const QString hyprSig = qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE");
         const bool hyprDesktop = !hyprSig.isEmpty() || qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("Hyprland", Qt::CaseInsensitive);
         if (hyprDesktop) {
-            const auto ipc = [](const QString &path, const QByteArray &cmd) -> QByteArray {
-                if (path.isEmpty()) return {};
-                QLocalSocket s;
-                s.connectToServer(path);
-                if (!s.waitForConnected(1500)) return {};
-                s.write(cmd);
-                s.flush();
-                const qintptr sd = s.socketDescriptor();
-                if (sd >= 0) ::shutdown(int(sd), SHUT_WR);
-                QByteArray answer;
-                QElapsedTimer timer;
-                timer.start();
-                while (timer.elapsed() < 1500) {
-                    if (s.state() == QLocalSocket::UnconnectedState) break;
-                    if (s.bytesAvailable() > 0) { answer += s.readAll(); continue; }
-                    const int left = int(1500 - timer.elapsed());
-                    if (left <= 0) break;
-                    if (!s.waitForReadyRead(left)) {
-                        if (s.bytesAvailable() > 0) answer += s.readAll();
-                        break;
-                    }
-                    answer += s.readAll();
-                }
-                if (s.bytesAvailable() > 0) answer += s.readAll();
-                s.disconnectFromServer();
-                return answer;
-            };
-            const auto fail = [&](const QString &label, const QString &reason, const QString &fix) {
+            const auto fail = [&](const QString &reason, const QString &fix) {
                 essentialOk = false;
-                out << label << Strings::tr("no") << " (" << reason << ")\n" << "  " << Strings::tr("fix: ") << fix << "\n";
+                out << Strings::tr("no") << " (" << reason << ")\n" << "  " << Strings::tr("fix: ") << fix << "\n";
             };
             out << Strings::tr("hyprland session: ");
             if (hyprSig.isEmpty()) {
@@ -117,16 +88,7 @@ static int runPontella(QApplication &a)
             } else {
                 out << Strings::tr("yes") << "\n";
             }
-            QString hyprSock;
-            if (!hyprSig.isEmpty()) {
-                const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
-                QStringList candidates;
-                if (!runtime.isEmpty()) candidates << runtime + "/hypr/" + hyprSig + "/.socket.sock";
-                candidates << "/tmp/hypr/" + hyprSig + "/.socket.sock";
-                for (const auto &p : candidates) {
-                    if (QFileInfo::exists(p)) { hyprSock = p; break; }
-                }
-            }
+            const QString hyprSock = hyprSocketPath();
             out << Strings::tr("hyprland socket: ");
             if (!hyprSock.isEmpty()) {
                 out << hyprSock << "\n";
@@ -139,40 +101,29 @@ static int runPontella(QApplication &a)
             QString hyprVersion;
             QString evalAnswer;
             if (!hyprSock.isEmpty()) {
-                const auto versionObj = QJsonDocument::fromJson(ipc(hyprSock, "j/version")).object();
+                const auto versionObj = QJsonDocument::fromJson(hyprIpc("j/version").toUtf8()).object();
                 hyprVersion = versionObj.value("version").toString();
                 if (hyprVersion.isEmpty()) {
-                    const QString text = QString::fromUtf8(ipc(hyprSock, "version"));
+                    const QString text = hyprIpc("version");
                     const QStringList words = text.section('\n', 0, 0).split(' ', Qt::SkipEmptyParts);
                     if (words.size() >= 2 && words[0].contains("Hyprland")) hyprVersion = words[1];
                 }
-                evalAnswer = QString::fromUtf8(ipc(hyprSock, "eval return 1")).trimmed();
+                evalAnswer = hyprIpc("eval return 1").trimmed();
             }
             out << Strings::tr("hyprland version: ");
             if (!hyprVersion.isEmpty()) {
                 out << hyprVersion << "\n";
             } else {
-                fail("", Strings::tr("no answer"), Strings::tr("check that the Hyprland socket above exists and is reachable"));
+                fail(Strings::tr("no answer"), Strings::tr("check that the Hyprland socket above exists and is reachable"));
             }
             out << Strings::tr("hyprland eval: ");
             if (evalAnswer == "ok") {
                 out << Strings::tr("yes") << "\n";
             } else {
-                fail("", Strings::tr("did not answer ok"), Strings::tr("use Hyprland 0.57.2 with Lua eval available, or repair the IPC socket"));
+                fail(Strings::tr("did not answer ok"), Strings::tr("use Hyprland 0.57.2 with Lua eval available, or repair the IPC socket"));
             }
-#ifdef PONTELLA_HYPRLAND
             out << Strings::tr("hyprland support: ") << Strings::tr("yes") << " (PONTELLA_HYPRLAND)\n";
-#else
-            fail(Strings::tr("hyprland support: "), Strings::tr("built without PONTELLA_HYPRLAND"), Strings::tr("install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON"));
-#endif
-            out << Strings::tr("wlr-protocols: ");
-#ifdef PONTELLA_WLR_PROTOCOLS_VERSION
-            out << QStringLiteral(PONTELLA_WLR_PROTOCOLS_VERSION) << "\n";
-#else
-            out << Strings::tr("no") << "\n";
-            essentialOk = false;
-            out << "  " << Strings::tr("fix: ") << Strings::tr("install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON") << "\n";
-#endif
+            out << Strings::tr("wlr-protocols: ") << QStringLiteral(PONTELLA_WLR_PROTOCOLS_VERSION) << "\n";
             out << Strings::tr("/dev/input: ");
             bool inputReadable = false;
             bool inputViaHelper = false;
@@ -201,13 +152,13 @@ static int runPontella(QApplication &a)
                 if (events.isEmpty()) {
                     out << "  " << Strings::tr("fix: ") << Strings::tr("check that /dev/input exists and has event devices") << "\n";
                 } else {
-                    out << "  " << Strings::tr("fix: ") << Strings::tr("add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper") << "\n";
+                    out << "  " << Strings::tr("fix: ") << Strings::tr("reinstall Pontella to restore pontella-dosctrl") << "\n";
                 }
             }
         }
+        if (!essentialOk) return 1;
 #endif
-        out.flush();
-        return essentialOk ? 0 : 1;
+        return 0;
     }
     QString error;
     if (!self.prepare(&error)) { QMessageBox::critical(nullptr, "Pontella", error); return 1; }

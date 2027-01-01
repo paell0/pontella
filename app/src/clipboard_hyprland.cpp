@@ -1,14 +1,10 @@
-// Clipboard on Hyprland through wlr-data-control, with wl-clipboard only as a last resort.
+// Only explicit clipboard copies, never the primary selection.
 #include "clipboard.h"
 #include "wlr-data-control.h"
 #include <QCoreApplication>
-#include <QElapsedTimer>
 #include <QMimeData>
 #include <QPointer>
-#include <QProcess>
-#include <QStandardPaths>
 #include <QThreadPool>
-#include <QTimer>
 #include <algorithm>
 #include <atomic>
 #include <cerrno>
@@ -49,7 +45,6 @@ QStringList wantedMimes(const QStringList &offered)
     };
     if (!pick({"text/uri-list"}) && pick({kTextUtf8, "UTF8_STRING", "text/plain"})) pick({"text/html"});
     if (wanted.isEmpty()) pick({"image/png"});
-    pick({kSecretMime});
     return wanted;
 }
 
@@ -165,7 +160,6 @@ class HyprClipboard;
 
 struct HyprDataControlWorker {
     enum class Status { Ok, NoManager, Failed };
-    enum class Role { Selection, Primary };
 
     struct Offer {
         zwlr_data_control_offer_v1 *offer = nullptr;
@@ -182,7 +176,6 @@ struct HyprDataControlWorker {
         QPointer<HyprClipboard> self;
         std::function<void(const QMimeData *)> done;
         int seq = 0;
-        int preferredRole = -1;
     };
 
     explicit HyprDataControlWorker(HyprClipboard *owner);
@@ -190,12 +183,12 @@ struct HyprDataControlWorker {
 
     Status status() const { return m_status; }
     void enqueueSet(std::shared_ptr<QMimeData> data);
-    void enqueueRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq, int preferredRole);
+    void enqueueRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq);
 
     // Called from Wayland listener callbacks on the worker thread.
     void onGlobal(wl_registry *reg, uint32_t name, const char *iface, uint32_t version);
     void onOffer(zwlr_data_control_offer_v1 *id);
-    void onSelection(bool primary, zwlr_data_control_offer_v1 *id);
+    void onSelection(zwlr_data_control_offer_v1 *id);
     void onDeviceFinished();
     void onSourceSend(Source *s, const char *mime, int32_t fd);
     void onSourceCancelled(Source *s, zwlr_data_control_source_v1 *src);
@@ -209,11 +202,10 @@ private:
     void drainWake();
     void processCommands();
     void cleanup();
-    void reportChanged(bool primary);
+    void reportChanged();
     void destroyOffer(zwlr_data_control_offer_v1 *id);
     void applySet(std::shared_ptr<QMimeData> data);
-    void startRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq, int preferredRole);
-    Offer *pickOffer(int preferredRole);
+    void startRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq);
 
     HyprClipboard *m_owner = nullptr;
     std::thread m_thread;
@@ -232,12 +224,10 @@ private:
     wl_seat *m_seat = nullptr;
     zwlr_data_control_manager_v1 *m_manager = nullptr;
     zwlr_data_control_device_v1 *m_device = nullptr;
-    uint32_t m_managerVersion = 0;
     bool m_ready = false, m_displayOk = true;
 
     std::map<zwlr_data_control_offer_v1 *, std::unique_ptr<Offer>> m_offers;
     Offer *m_selectionOffer = nullptr;
-    Offer *m_primaryOffer = nullptr;
     std::map<zwlr_data_control_source_v1 *, std::unique_ptr<Source>> m_sources;
 };
 
@@ -251,14 +241,13 @@ public:
     HyprDataControlWorker::Status status() const { return m_status; }
     void set(std::unique_ptr<QMimeData> m) override;
     void read(std::function<void(const QMimeData *)> done) override;
-    void noteExternalChange(bool primary);
+    void noteExternalChange();
     void completeRead(int seq, std::function<void(const QMimeData *)> done, const std::shared_ptr<QMimeData> &m);
 
 private:
     std::unique_ptr<HyprDataControlWorker> m_worker;
     HyprDataControlWorker::Status m_status = HyprDataControlWorker::Status::Failed;
     int m_seq = 0;
-    int m_preferredRole = -1;
     bool m_ok = false;
 };
 
@@ -284,34 +273,14 @@ const zwlr_data_control_device_v1_listener deviceListener = {
         static_cast<HyprDataControlWorker *>(data)->onOffer(id);
     },
     [](void *data, zwlr_data_control_device_v1 *, zwlr_data_control_offer_v1 *id) {
-        static_cast<HyprDataControlWorker *>(data)->onSelection(false, id);
+        static_cast<HyprDataControlWorker *>(data)->onSelection(id);
     },
     [](void *data, zwlr_data_control_device_v1 *) {
         static_cast<HyprDataControlWorker *>(data)->onDeviceFinished();
     },
-    [](void *data, zwlr_data_control_device_v1 *, zwlr_data_control_offer_v1 *id) {
-        static_cast<HyprDataControlWorker *>(data)->onSelection(true, id);
-    }
+    nullptr // primary_selection requires version 2
 };
 
-class WlClipboardBackend : public ClipboardBackend
-{
-    Q_OBJECT
-public:
-    WlClipboardBackend();
-    ~WlClipboardBackend() override;
-    void set(std::unique_ptr<QMimeData> m) override;
-    void read(std::function<void(const QMimeData *)> done) override;
-
-private:
-    void pollChange(bool primary);
-    void startWatch(QProcess &watch, bool primary);
-    QProcess m_watch[2];
-    bool m_watching[2] = {false, false};
-    QElapsedTimer m_ownSet;
-    int m_seq = 0;
-    bool m_preferPrimary = false;
-};
 }
 
 HyprDataControlWorker::HyprDataControlWorker(HyprClipboard *owner) : m_owner(owner)
@@ -366,7 +335,7 @@ void HyprDataControlWorker::enqueueSet(std::shared_ptr<QMimeData> data)
     wake();
 }
 
-void HyprDataControlWorker::enqueueRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq, int preferredRole)
+void HyprDataControlWorker::enqueueRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq)
 {
     {
         std::lock_guard lk(m_cmdMutex);
@@ -376,7 +345,6 @@ void HyprDataControlWorker::enqueueRead(QPointer<HyprClipboard> self, std::funct
             c.self = self;
             c.done = done;
             c.seq = seq;
-            c.preferredRole = preferredRole;
             m_cmds.push_back(std::move(c));
             wake();
             return;
@@ -415,14 +383,14 @@ void HyprDataControlWorker::run()
     }
 }
 
-void HyprDataControlWorker::onGlobal(wl_registry *reg, uint32_t name, const char *iface, uint32_t version)
+void HyprDataControlWorker::onGlobal(wl_registry *reg, uint32_t name, const char *iface, uint32_t)
 {
     if (!std::strcmp(iface, wl_seat_interface.name)) {
         if (!m_seat) m_seat = static_cast<wl_seat *>(wl_registry_bind(reg, name, &wl_seat_interface, 1));
     } else if (!std::strcmp(iface, zwlr_data_control_manager_v1_interface.name)) {
         if (!m_manager) {
-            m_managerVersion = std::min<uint32_t>(version, 2);
-            m_manager = static_cast<zwlr_data_control_manager_v1 *>(wl_registry_bind(reg, name, &zwlr_data_control_manager_v1_interface, m_managerVersion));
+            // Version 1 exposes only the regular clipboard.
+            m_manager = static_cast<zwlr_data_control_manager_v1 *>(wl_registry_bind(reg, name, &zwlr_data_control_manager_v1_interface, 1));
         }
     }
 }
@@ -533,15 +501,15 @@ void HyprDataControlWorker::processCommands()
     }
     for (auto &c : cmds) {
         if (c.type == Command::Set) applySet(std::move(c.data));
-        else startRead(std::move(c.self), std::move(c.done), c.seq, c.preferredRole);
+        else startRead(std::move(c.self), std::move(c.done), c.seq);
     }
 }
 
-void HyprDataControlWorker::reportChanged(bool primary)
+void HyprDataControlWorker::reportChanged()
 {
     if (!m_owner) return;
-    QMetaObject::invokeMethod(m_owner, [owner = m_owner, primary] {
-        owner->noteExternalChange(primary);
+    QMetaObject::invokeMethod(m_owner, [owner = m_owner] {
+        owner->noteExternalChange();
     }, Qt::QueuedConnection);
 }
 
@@ -559,20 +527,15 @@ void HyprDataControlWorker::destroyOffer(zwlr_data_control_offer_v1 *id)
 {
     if (!id) return;
     if (m_selectionOffer && m_selectionOffer->offer == id) m_selectionOffer = nullptr;
-    if (m_primaryOffer && m_primaryOffer->offer == id) m_primaryOffer = nullptr;
     auto it = m_offers.find(id);
     if (it == m_offers.end()) return;
     zwlr_data_control_offer_v1_destroy(id);
     m_offers.erase(it);
 }
 
-void HyprDataControlWorker::onSelection(bool primary, zwlr_data_control_offer_v1 *id)
+void HyprDataControlWorker::onSelection(zwlr_data_control_offer_v1 *id)
 {
-    if (primary && m_managerVersion < 2) {
-        if (id) destroyOffer(id);
-        return;
-    }
-    Offer *&current = primary ? m_primaryOffer : m_selectionOffer;
+    Offer *&current = m_selectionOffer;
     if (id && current && current->offer == id) return;
     const bool hadExternal = current && !current->mimes.contains(kMarker);
     if (current) {
@@ -581,13 +544,13 @@ void HyprDataControlWorker::onSelection(bool primary, zwlr_data_control_offer_v1
         destroyOffer(old);
     }
     if (!id) {
-        if (m_ready && hadExternal) reportChanged(primary);
+        if (m_ready && hadExternal) reportChanged();
         return;
     }
     auto it = m_offers.find(id);
     if (it == m_offers.end()) return;
     current = it->second.get();
-    if (m_ready && !current->mimes.contains(kMarker)) reportChanged(primary);
+    if (m_ready && !current->mimes.contains(kMarker)) reportChanged();
 }
 
 void HyprDataControlWorker::onDeviceFinished()
@@ -603,39 +566,26 @@ void HyprDataControlWorker::applySet(std::shared_ptr<QMimeData> data)
     if (!m_device) return;
     // Drop offers that are about to be replaced so a read queued before the compositor
     // echoes our own selection cannot fetch the old clipboard content.
-    const auto drop = [&](Offer *&current) {
-        if (!current) return;
-        auto *old = current->offer;
-        current = nullptr;
-        destroyOffer(old);
-    };
-    drop(m_selectionOffer);
-    drop(m_primaryOffer);
+    if (m_selectionOffer) destroyOffer(m_selectionOffer->offer);
     if (!data) {
         zwlr_data_control_device_v1_set_selection(m_device, nullptr);
-        if (m_managerVersion >= 2) zwlr_data_control_device_v1_set_primary_selection(m_device, nullptr);
         return;
     }
     const QStringList formats = sourceFormats(data.get());
-    const auto makeSource = [&](bool primary) {
-        auto *src = zwlr_data_control_manager_v1_create_data_source(m_manager);
-        if (!src) return;
-        auto own = std::make_unique<Source>();
-        own->worker = this;
-        own->source = src;
-        own->data = data;
-        auto *raw = own.get();
-        m_sources.emplace(src, std::move(own));
-        zwlr_data_control_source_v1_add_listener(src, &sourceListener, raw);
-        for (const QString &f : formats) {
-            const QByteArray bytes = f.toUtf8();
-            zwlr_data_control_source_v1_offer(src, bytes.constData());
-        }
-        if (primary) zwlr_data_control_device_v1_set_primary_selection(m_device, src);
-        else zwlr_data_control_device_v1_set_selection(m_device, src);
-    };
-    makeSource(false);
-    if (m_managerVersion >= 2) makeSource(true);
+    auto *src = zwlr_data_control_manager_v1_create_data_source(m_manager);
+    if (!src) return;
+    auto own = std::make_unique<Source>();
+    own->worker = this;
+    own->source = src;
+    own->data = data;
+    auto *raw = own.get();
+    m_sources.emplace(src, std::move(own));
+    zwlr_data_control_source_v1_add_listener(src, &sourceListener, raw);
+    for (const QString &f : formats) {
+        const QByteArray bytes = f.toUtf8();
+        zwlr_data_control_source_v1_offer(src, bytes.constData());
+    }
+    zwlr_data_control_device_v1_set_selection(m_device, src);
 }
 
 void HyprDataControlWorker::onSourceSend(Source *s, const char *mime, int32_t fd)
@@ -660,28 +610,23 @@ void HyprDataControlWorker::onSourceCancelled(Source *s, zwlr_data_control_sourc
     m_sources.erase(it);
 }
 
-HyprDataControlWorker::Offer *HyprDataControlWorker::pickOffer(int preferredRole)
-{
-    const auto usable = [](Offer *o) { return o && !o->mimes.contains(kMarker) ? o : nullptr; };
-    if (preferredRole == int(Role::Selection)) {
-        if (auto *o = usable(m_selectionOffer)) return o;
-    } else if (preferredRole == int(Role::Primary)) {
-        if (auto *o = usable(m_primaryOffer)) return o;
-    }
-    if (auto *o = usable(m_selectionOffer)) return o;
-    return usable(m_primaryOffer);
-}
-
-void HyprDataControlWorker::startRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq, int preferredRole)
+void HyprDataControlWorker::startRead(QPointer<HyprClipboard> self, std::function<void(const QMimeData *)> done, int seq)
 {
     const auto deliver = [self, done, seq](std::shared_ptr<QMimeData> m) {
         QMetaObject::invokeMethod(qApp, [self, done, seq, m = std::move(m)]() mutable {
             if (self) self->completeRead(seq, done, m);
         }, Qt::QueuedConnection);
     };
-    Offer *o = pickOffer(preferredRole);
-    if (!o) {
+    Offer *o = m_selectionOffer;
+    if (!o || o->mimes.contains(kMarker)) {
         deliver(nullptr);
+        return;
+    }
+    // Concealed copies supersede the previous item. Never request their contents, even URLs.
+    if (o->mimes.contains(kSecretMime)) {
+        auto hidden = std::make_shared<QMimeData>();
+        hidden->setData(kSecretMime, "secret");
+        deliver(std::move(hidden));
         return;
     }
     const QStringList wanted = wantedMimes(o->mimes);
@@ -733,7 +678,7 @@ void HyprDataControlWorker::cleanup()
         if (kv.second->offer) zwlr_data_control_offer_v1_destroy(kv.second->offer);
     }
     m_offers.clear();
-    m_selectionOffer = m_primaryOffer = nullptr;
+    m_selectionOffer = nullptr;
     if (m_device) {
         zwlr_data_control_device_v1_destroy(m_device);
         m_device = nullptr;
@@ -773,6 +718,7 @@ HyprClipboard::~HyprClipboard()
 void HyprClipboard::set(std::unique_ptr<QMimeData> m)
 {
     if (!m_worker) return;
+    ++m_seq;
     m_worker->enqueueSet(std::shared_ptr<QMimeData>(std::move(m)));
 }
 
@@ -783,13 +729,12 @@ void HyprClipboard::read(std::function<void(const QMimeData *)> done)
         return;
     }
     const int seq = ++m_seq;
-    const int preferred = std::exchange(m_preferredRole, -1);
-    m_worker->enqueueRead(QPointer<HyprClipboard>(this), std::move(done), seq, preferred);
+    m_worker->enqueueRead(QPointer<HyprClipboard>(this), std::move(done), seq);
 }
 
-void HyprClipboard::noteExternalChange(bool primary)
+void HyprClipboard::noteExternalChange()
 {
-    m_preferredRole = primary ? int(HyprDataControlWorker::Role::Primary) : int(HyprDataControlWorker::Role::Selection);
+    ++m_seq;
     Q_EMIT changed();
 }
 
@@ -799,207 +744,12 @@ void HyprClipboard::completeRead(int seq, std::function<void(const QMimeData *)>
     done(m.get());
 }
 
-WlClipboardBackend::WlClipboardBackend()
-{
-    for (int i = 0; i < 2; ++i) {
-        auto &w = m_watch[i];
-        const bool primary = i == 1;
-        w.setProcessChannelMode(QProcess::MergedChannels);
-        connect(&w, &QProcess::readyReadStandardOutput, this, [this, &w, primary] {
-            w.readAllStandardOutput();
-            pollChange(primary);
-        });
-        connect(&w, &QProcess::finished, this, [this, &w, primary](int, QProcess::ExitStatus) {
-            const int i = primary ? 1 : 0;
-            m_watching[i] = false;
-            QTimer::singleShot(1000, this, [this, &w, primary] { if (!m_watching[primary ? 1 : 0]) startWatch(w, primary); });
-        });
-        connect(&w, &QProcess::errorOccurred, this, [this, primary](QProcess::ProcessError e) {
-            if (e == QProcess::FailedToStart) m_watching[primary ? 1 : 0] = false;
-        });
-        startWatch(w, primary);
-    }
-}
-
-WlClipboardBackend::~WlClipboardBackend()
-{
-    for (auto &w : m_watch) {
-        w.disconnect(this);
-        if (w.state() != QProcess::NotRunning) {
-            w.terminate();
-            if (!w.waitForFinished(500)) w.kill();
-        }
-    }
-}
-
-void WlClipboardBackend::startWatch(QProcess &watch, bool primary)
-{
-    if (watch.state() != QProcess::NotRunning) return;
-    QStringList args;
-    if (primary) args << "--primary";
-    args << "--watch" << "/bin/sh" << "-c" << "cat >/dev/null; printf x";
-    watch.start("wl-paste", args);
-    m_watching[primary ? 1 : 0] = true;
-}
-
-void WlClipboardBackend::pollChange(bool primary)
-{
-    // Our own wl-copy updates are applied locally as well; avoid reading them back.
-    if (m_ownSet.isValid() && m_ownSet.elapsed() < 600) return;
-    m_preferPrimary = primary;
-    Q_EMIT changed();
-}
-
-void WlClipboardBackend::set(std::unique_ptr<QMimeData> m)
-{
-    m_ownSet.start();
-    const auto launch = [this](const QStringList &args, const QByteArray &data) {
-        auto *proc = new QProcess(this);
-        QObject::connect(proc, &QProcess::started, proc, [proc, data] {
-            if (!data.isNull()) proc->write(data);
-            proc->closeWriteChannel();
-        });
-        QObject::connect(proc, &QProcess::finished, proc, [proc](int, QProcess::ExitStatus) { proc->deleteLater(); });
-        QObject::connect(proc, &QProcess::errorOccurred, proc, [proc](QProcess::ProcessError) { proc->deleteLater(); });
-        proc->start("wl-copy", args);
-    };
-    const auto clear = [&] {
-        launch({"--clear"}, {});
-        launch({"--primary", "--clear"}, {});
-    };
-    if (!m) {
-        clear();
-        return;
-    }
-    QString mime;
-    QByteArray data;
-    if (m->hasUrls()) {
-        mime = "text/uri-list";
-        data = m->data("text/uri-list");
-    } else if (m->hasText()) {
-        mime = kTextUtf8;
-        data = m->text().toUtf8();
-    } else if (m->hasHtml()) {
-        mime = "text/html";
-        data = m->html().toUtf8();
-    } else if (m->hasFormat("image/png")) {
-        mime = "image/png";
-        data = m->data("image/png");
-    } else {
-        for (const QString &f : m->formats()) {
-            if (f == kMarker || f == kSecretMime || f.startsWith("application/x-qt-windows-mime")) continue;
-            mime = f;
-            data = m->data(f);
-            break;
-        }
-    }
-    if (mime.isEmpty()) {
-        clear();
-        return;
-    }
-    const bool sensitive = m->data(kSecretMime) == "secret";
-    const auto copy = [&](const QStringList &extra) {
-        QStringList args = extra;
-        args << "--type" << mime;
-        if (sensitive) args << "--sensitive";
-        launch(args, data);
-    };
-    copy({});
-    copy({"--primary"});
-}
-void WlClipboardBackend::read(std::function<void(const QMimeData *)> done)
-{
-    const int seq = ++m_seq;
-    const auto self = QPointer<WlClipboardBackend>(this);
-    const bool preferPrimary = std::exchange(m_preferPrimary, false);
-    QThreadPool::globalInstance()->start([self, seq, done, preferPrimary] {
-        const auto runPaste = [](const QStringList &args, QByteArray *out) {
-            QProcess p;
-            p.start("wl-paste", args);
-            if (!p.waitForStarted(2000)) return false;
-            out->clear();
-            QElapsedTimer deadline;
-            deadline.start();
-            while (p.state() != QProcess::NotRunning && deadline.elapsed() < 5000) {
-                p.waitForReadyRead(50);
-                out->append(p.readAllStandardOutput());
-                if (out->size() > Clipboard::MaxSize) {
-                    p.kill();
-                    p.waitForFinished(500);
-                    return false;
-                }
-            }
-            if (p.state() != QProcess::NotRunning) {
-                p.kill();
-                p.waitForFinished(500);
-                return false;
-            }
-            out->append(p.readAllStandardOutput());
-            if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) return false;
-            return out->size() <= Clipboard::MaxSize;
-        };
-        const auto listTypes = [&](bool primary, QStringList *offered) {
-            QByteArray typesOut;
-            QStringList args;
-            if (primary) args << "--primary";
-            args << "--list-types";
-            if (!runPaste(args, &typesOut)) return false;
-            for (const QByteArray &line : typesOut.split('\n')) {
-                const QString t = QString::fromUtf8(line).trimmed();
-                if (!t.isEmpty()) *offered << t;
-            }
-            return !offered->isEmpty();
-        };
-        auto m = std::make_shared<QMimeData>();
-        QStringList offered;
-        bool primary = preferPrimary;
-        if (primary) {
-            if (!listTypes(true, &offered)) { primary = false; listTypes(false, &offered); }
-        } else if (!listTypes(false, &offered)) {
-            primary = true;
-            listTypes(true, &offered);
-        }
-        if (offered.contains(kMarker) || offered.isEmpty()) {
-            m.reset();
-        } else {
-            const QStringList wanted = wantedMimes(offered);
-            if (wanted.isEmpty()) m.reset();
-            qint64 total = 0;
-            for (const QString &q : wanted) {
-                QByteArray d;
-                QStringList args;
-                if (primary) args << "--primary";
-                args << "--no-newline" << "--type" << q;
-                if (!runPaste(args, &d) || total + d.size() > Clipboard::MaxSize) {
-                    m.reset();
-                    break;
-                }
-                total += d.size();
-                if (q.startsWith("text/plain") || q == "UTF8_STRING") m->setText(QString::fromUtf8(d));
-                else m->setData(q, d);
-            }
-        }
-        QMetaObject::invokeMethod(qApp, [self, done, seq, m] {
-            if (self && self->m_seq == seq) done(m.get());
-        }, Qt::QueuedConnection);
-    });
-}
-
 std::unique_ptr<ClipboardBackend> createHyprClipboard()
 {
     auto dc = std::make_unique<HyprClipboard>();
-    if (dc->ok()) return dc;
-    const auto st = dc->status();
-    dc.reset();
-    if (st == HyprDataControlWorker::Status::NoManager) {
-        if (QStandardPaths::findExecutable("wl-copy").isEmpty() || QStandardPaths::findExecutable("wl-paste").isEmpty()) {
-            qWarning("clipboard: wlr-data-control is unavailable and wl-clipboard is not installed");
-            return nullptr;
-        }
-        return std::make_unique<WlClipboardBackend>();
-    }
-    qWarning("clipboard: Hyprland data control could not start");
-    return nullptr;
+    // A null backend would silently switch to Qt/KDE. Leave sharing off without data control.
+    if (!dc->ok()) qWarning("clipboard: Hyprland data control is unavailable");
+    return dc;
 }
 
 #include "clipboard_hyprland.moc"

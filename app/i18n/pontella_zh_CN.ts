@@ -157,8 +157,8 @@
         <translation>Hyprland 无法启动显示后端。</translation>
     </message>
     <message>
-        <source>Hyprland still has display %1 after cleanup.</source>
-        <translation>清理后，Hyprland 仍保留显示器 %1。</translation>
+        <source>Display %1 already exists. Close it before trying again.</source>
+        <translation>显示器 %1 已存在。请先关闭它，然后重试。</translation>
     </message>
     <message>
         <source>Hyprland could not create display %1: %2</source>
@@ -169,8 +169,8 @@
         <translation>无响应</translation>
     </message>
     <message>
-        <source>Hyprland did not create display %1: output create did not take effect.</source>
-        <translation>Hyprland 未创建显示器 %1：输出创建未生效。</translation>
+        <source>Hyprland did not create display %1.</source>
+        <translation>Hyprland 未创建显示器 %1。</translation>
     </message>
     <message>
         <source>Hyprland did not move display %1: %2</source>
@@ -185,12 +185,12 @@
         <translation>Hyprland 未应用显示器布局。</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
-        <translation>Hyprland 将显示器 %1 留在 %2x%3：eval hl.monitor 未生效。</translation>
+        <source>Display %1 has an invalid resolution (%2x%3).</source>
+        <translation>显示器 %1 的分辨率无效 (%2x%3)。</translation>
     </message>
     <message>
-        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
-        <translation>Hyprland 将显示器 %1 保持禁用：eval hl.monitor 未生效。</translation>
+        <source>Display %1 is still disabled in Hyprland.</source>
+        <translation>Hyprland 中的显示器 %1 仍处于禁用状态。</translation>
     </message>
     <message>
         <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
@@ -418,14 +418,6 @@
         <translation>Hyprland 支持：</translation>
     </message>
     <message>
-        <source>built without PONTELLA_HYPRLAND</source>
-        <translation>编译时未启用 PONTELLA_HYPRLAND</translation>
-    </message>
-    <message>
-        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
-        <translation>请安装 wlr-protocols 并使用 -DPONTELLA_HYPRLAND=ON 重新编译</translation>
-    </message>
-    <message>
         <source>wlr-protocols: </source>
         <translation>wlr-protocols：</translation>
     </message>
@@ -438,8 +430,8 @@
         <translation>请检查 /dev/input 是否存在并包含事件设备</translation>
     </message>
     <message>
-        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
-        <translation>请将你的用户加入 input 组并注销后重新登录，或重新安装 Pontella 以恢复其 setgid pontella-dosctrl 辅助程序</translation>
+        <source>reinstall Pontella to restore pontella-dosctrl</source>
+        <translation>请重新安装 Pontella 以恢复 pontella-dosctrl</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

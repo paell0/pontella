@@ -31,9 +31,8 @@ sudo apt install build-essential cmake ninja-build pkg-config qt6-base-dev \
   libswscale-dev libpipewire-0.3-dev libwayland-dev wayland-protocols
 ```
 
-For Hyprland support on Linux, pass `-DPONTELLA_HYPRLAND=ON`; it also needs
-`wlr-protocols` at build time (available as a package on Arch, or from its
-source elsewhere) and is described in [Hyprland](hyprland.md).
+For [Hyprland](hyprland.md), install `wlr-protocols` and add
+`-DPONTELLA_HYPRLAND=ON` to the CMake command.
 
 To let KDE Plasma *use* another computer's monitors you also need Extra CMake Modules, KGuiAddons, plasma-wayland-protocols and, from Plasma 6.8 on, KPipeWire. On Ubuntu 26.04:
 
@@ -146,7 +145,7 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/devices*`, `src/audio_win.*` | Sound and camera, both real and virtual |
 | `src/camera_dll.cpp` | The Windows 11 virtual camera |
 | `src/clipboard.*` | Clipboard text and images, size limit and secret marking |
-| `src/clipboard_hyprland.cpp` | Hyprland clipboard through `wlr-data-control`, with a `wl-clipboard` fallback only when the global is missing |
+| `src/clipboard_hyprland.cpp` | Hyprland clipboard through `wlr-data-control` |
 | `src/files.*` | Copied files and folders: walking, sending in chunks and saving them |
 | `src/notify.*` | System notifications |
 | `src/bothctrl.c`, `src/wifi.c` | Small Linux helpers: both Ctrl keys and whether the local mouse or keyboard is in use, and Wi-Fi power saving |

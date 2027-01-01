@@ -4,6 +4,7 @@
 P=$(realpath "$1") || exit 2
 [ -x "$P" ] || { echo "Missing $P"; exit 2; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+unset PONTELLA_HYPRLAND_LIVE # run the display test directly, never in the unattended suite
 export P T QT_QPA_PLATFORM=offscreen
 L=$("$P" -functions 2>&1 | tr -d '()\r' | sed 's/^windows$/windows:normal\nwindows:long\nwindows:es\nwindows:es-long\nwindows:pt_BR\nwindows:zh_CN\nwindows:zh_TW\nwindows:ja\nwindows:de\nwindows:de-long\nwindows:fr\nwindows:ru\nwindows:ru-long/')
 N=$(wc -l <<< "$L")
