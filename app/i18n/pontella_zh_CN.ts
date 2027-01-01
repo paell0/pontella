@@ -131,6 +131,73 @@
     </message>
 </context>
 <context>
+    <name>HyprTarget</name>
+    <message>
+        <source>No displays were requested.</source>
+        <translation>未请求任何显示器。</translation>
+    </message>
+    <message>
+        <source>Hyprland&apos;s monitors could not be listed.</source>
+        <translation>无法列出 Hyprland 的显示器。</translation>
+    </message>
+    <message>
+        <source>Invalid display size.</source>
+        <translation>显示器尺寸无效。</translation>
+    </message>
+    <message>
+        <source>Display %1 was not found.</source>
+        <translation>找不到显示器 %1。</translation>
+    </message>
+    <message>
+        <source>The displays sent by the other computer were not found.</source>
+        <translation>找不到另一台电脑发送的显示器。</translation>
+    </message>
+    <message>
+        <source>Hyprland could not start the display backend.</source>
+        <translation>Hyprland 无法启动显示后端。</translation>
+    </message>
+    <message>
+        <source>Hyprland still has display %1 after cleanup.</source>
+        <translation>清理后，Hyprland 仍保留显示器 %1。</translation>
+    </message>
+    <message>
+        <source>Hyprland could not create display %1: %2</source>
+        <translation>Hyprland 无法创建显示器 %1：%2</translation>
+    </message>
+    <message>
+        <source>no response</source>
+        <translation>无响应</translation>
+    </message>
+    <message>
+        <source>Hyprland did not create display %1: output create did not take effect.</source>
+        <translation>Hyprland 未创建显示器 %1：输出创建未生效。</translation>
+    </message>
+    <message>
+        <source>Hyprland did not move display %1: %2</source>
+        <translation>Hyprland 未移动显示器 %1：%2</translation>
+    </message>
+    <message>
+        <source>Hyprland did not configure display %1: %2</source>
+        <translation>Hyprland 未配置显示器 %1：%2</translation>
+    </message>
+    <message>
+        <source>Hyprland did not apply the display layout.</source>
+        <translation>Hyprland 未应用显示器布局。</translation>
+    </message>
+    <message>
+        <source>Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.</source>
+        <translation>Hyprland 将显示器 %1 留在 %2x%3：eval hl.monitor 未生效。</translation>
+    </message>
+    <message>
+        <source>Hyprland left display %1 disabled: eval hl.monitor did not apply.</source>
+        <translation>Hyprland 将显示器 %1 保持禁用：eval hl.monitor 未生效。</translation>
+    </message>
+    <message>
+        <source>Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.</source>
+        <translation>Hyprland 将显示器 %1 配置为 %2x%3，而不是请求的 %4x%5。</translation>
+    </message>
+</context>
+<context>
     <name>Identity</name>
     <message>
         <source>Unnamed computer</source>
@@ -293,6 +360,86 @@
     <message>
         <source>no, the service is missing; mirror only</source>
         <translation>否，缺少服务；仅支持镜像</translation>
+    </message>
+    <message>
+        <source>fix: </source>
+        <translation>解决方法：</translation>
+    </message>
+    <message>
+        <source>hyprland session: </source>
+        <translation>Hyprland 会话：</translation>
+    </message>
+    <message>
+        <source>start Pontella from inside the Hyprland session</source>
+        <translation>请从 Hyprland 会话内部启动 Pontella</translation>
+    </message>
+    <message>
+        <source>hyprland socket: </source>
+        <translation>Hyprland socket：</translation>
+    </message>
+    <message>
+        <source>HYPRLAND_INSTANCE_SIGNATURE is not set</source>
+        <translation>未设置 HYPRLAND_INSTANCE_SIGNATURE</translation>
+    </message>
+    <message>
+        <source>not found</source>
+        <translation>未找到</translation>
+    </message>
+    <message>
+        <source>start Hyprland or set HYPRLAND_INSTANCE_SIGNATURE to the running instance</source>
+        <translation>请启动 Hyprland，或将 HYPRLAND_INSTANCE_SIGNATURE 设置为正在运行的实例</translation>
+    </message>
+    <message>
+        <source>hyprland version: </source>
+        <translation>Hyprland 版本：</translation>
+    </message>
+    <message>
+        <source>no answer</source>
+        <translation>无应答</translation>
+    </message>
+    <message>
+        <source>check that the Hyprland socket above exists and is reachable</source>
+        <translation>请检查上面的 Hyprland socket 是否存在且可访问</translation>
+    </message>
+    <message>
+        <source>hyprland eval: </source>
+        <translation>Hyprland eval：</translation>
+    </message>
+    <message>
+        <source>did not answer ok</source>
+        <translation>未返回 ok</translation>
+    </message>
+    <message>
+        <source>use Hyprland 0.57.2 with Lua eval available, or repair the IPC socket</source>
+        <translation>请使用支持 Lua eval 的 Hyprland 0.57.2，或修复 IPC socket</translation>
+    </message>
+    <message>
+        <source>hyprland support: </source>
+        <translation>Hyprland 支持：</translation>
+    </message>
+    <message>
+        <source>built without PONTELLA_HYPRLAND</source>
+        <translation>编译时未启用 PONTELLA_HYPRLAND</translation>
+    </message>
+    <message>
+        <source>install wlr-protocols and rebuild with -DPONTELLA_HYPRLAND=ON</source>
+        <translation>请安装 wlr-protocols 并使用 -DPONTELLA_HYPRLAND=ON 重新编译</translation>
+    </message>
+    <message>
+        <source>wlr-protocols: </source>
+        <translation>wlr-protocols：</translation>
+    </message>
+    <message>
+        <source>/dev/input: </source>
+        <translation>/dev/input：</translation>
+    </message>
+    <message>
+        <source>check that /dev/input exists and has event devices</source>
+        <translation>请检查 /dev/input 是否存在并包含事件设备</translation>
+    </message>
+    <message>
+        <source>add your user to the input group and log out and back in, or reinstall Pontella to restore its setgid pontella-dosctrl helper</source>
+        <translation>请将你的用户加入 input 组并注销后重新登录，或重新安装 Pontella 以恢复其 setgid pontella-dosctrl 辅助程序</translation>
     </message>
     <message>
         <source>Pontella is already open, or another program is using port %1.</source>

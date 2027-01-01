@@ -7,6 +7,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 ### Added
 
 - The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
+- Hyprland: use another computer's displays on Hyprland 0.57.2 or later, built with `-DPONTELLA_HYPRLAND=ON`. Virtual and mirrored displays, pointer and keyboard input, clipboard through data-control, layout restoration, and a `--check` diagnostic are included.
 
 ## [0.3.2] - 2026-12-30
 

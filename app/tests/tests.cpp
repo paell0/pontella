@@ -12,6 +12,9 @@
 #include <QtGlobal>
 #ifdef Q_OS_LINUX
 #include "video_linux.h"
+#ifdef PONTELLA_HYPRLAND
+#include "target_linux.h"
+#endif
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
 #include "macos/keys.h"
@@ -30,6 +33,8 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QPushButton>
+#include <QJsonArray>
+#include <QProcess>
 #include <QRadioButton>
 #include <QSignalSpy>
 #include <QStackedWidget>
@@ -40,6 +45,7 @@
 #include <QMimeData>
 #include <QComboBox>
 #include <QLineEdit>
+#include <QLocalServer>
 #include <QProgressBar>
 #include <QMenu>
 #include <QScopeGuard>
@@ -1294,6 +1300,123 @@ private Q_SLOTS:
         QVERIFY(q[0] == 200 && q[4] == 100 && q[16] == 100);
         for (const auto &f : {QPoint(3, 2), QPoint(4, 3), QPoint(-1, -1), QPoint(90, -90)}) at(f.x(), f.y());
     }
+#ifdef PONTELLA_HYPRLAND
+    void hyprlandDetection()
+    {
+        QTemporaryDir d;
+        const bool hadRuntime = qEnvironmentVariableIsSet("XDG_RUNTIME_DIR");
+        const QByteArray oldRuntime = qgetenv("XDG_RUNTIME_DIR");
+        const bool hadSig = qEnvironmentVariableIsSet("HYPRLAND_INSTANCE_SIGNATURE");
+        const QByteArray oldSig = qgetenv("HYPRLAND_INSTANCE_SIGNATURE");
+        const auto restore = qScopeGuard([&] {
+            if (hadRuntime) qputenv("XDG_RUNTIME_DIR", oldRuntime); else qunsetenv("XDG_RUNTIME_DIR");
+            if (hadSig) qputenv("HYPRLAND_INSTANCE_SIGNATURE", oldSig); else qunsetenv("HYPRLAND_INSTANCE_SIGNATURE");
+        });
+        const QByteArray sig = QDir(d.path()).dirName().toUtf8();
+        qputenv("XDG_RUNTIME_DIR", d.path().toUtf8());
+        qputenv("HYPRLAND_INSTANCE_SIGNATURE", sig);
+        QVERIFY(!hasHyprland());
+        const QString dir = d.path() + "/hypr/" + QString::fromUtf8(sig);
+        QVERIFY(QDir().mkpath(dir));
+        QLocalServer server;
+        QVERIFY(server.listen(dir + "/.socket.sock"));
+        QVERIFY(hasHyprland());
+    }
+    void hyprlandOutputValidation()
+    {
+        HyprOutputCheck missing;
+        missing.name = QStringLiteral("Pontella-1");
+        missing.requestedWidth = 1280;
+        missing.requestedHeight = 720;
+        const QString missingError = QCoreApplication::translate("HyprTarget", "Hyprland did not create display %1: output create did not take effect.").arg(missing.name);
+        QCOMPARE(hyprlandOutputError(missing), missingError);
+
+        HyprOutputCheck zero = missing;
+        zero.present = true;
+        const QString zeroError = QCoreApplication::translate("HyprTarget", "Hyprland left display %1 at %2x%3: eval hl.monitor did not apply.")
+            .arg(zero.name).arg(0).arg(0);
+        QCOMPARE(hyprlandOutputError(zero), zeroError);
+        QVERIFY(zeroError != missingError);
+
+        HyprOutputCheck wrong = missing;
+        wrong.present = true;
+        wrong.width = 800;
+        wrong.height = 600;
+        const QString wrongError = QCoreApplication::translate("HyprTarget", "Hyprland configured display %1 at %2x%3 instead of the requested %4x%5.")
+            .arg(wrong.name).arg(wrong.width).arg(wrong.height).arg(wrong.requestedWidth).arg(wrong.requestedHeight);
+        QCOMPARE(hyprlandOutputError(wrong), wrongError);
+        QVERIFY(wrongError != zeroError);
+        QVERIFY(wrongError != missingError);
+
+        HyprOutputCheck disabled = missing;
+        disabled.present = true;
+        disabled.width = 1280;
+        disabled.height = 720;
+        disabled.disabled = true;
+        QCOMPARE(hyprlandOutputError(disabled),
+                 QCoreApplication::translate("HyprTarget", "Hyprland left display %1 disabled: eval hl.monitor did not apply.").arg(disabled.name));
+
+        HyprOutputCheck ok = missing;
+        ok.present = true;
+        ok.width = 1280;
+        ok.height = 720;
+        QVERIFY(hyprlandOutputError(ok).isEmpty());
+    }
+    void hyprlandDisabledOrphan()
+    {
+        if (!hasHyprland()) QSKIP("needs a live Hyprland session");
+        const auto hyprctl = [](const QStringList &args) -> QByteArray {
+            QProcess p;
+            p.start("hyprctl", args);
+            if (!p.waitForFinished(4000)) { p.kill(); return {}; }
+            return p.readAllStandardOutput();
+        };
+        const auto monitorsAll = [&] {
+            QList<QJsonObject> l;
+            const auto doc = QJsonDocument::fromJson(hyprctl({"monitors", "all", "-j"}));
+            for (const auto &v : doc.array()) l << v.toObject();
+            return l;
+        };
+        const auto find = [&](const QList<QJsonObject> &l, const QString &name) {
+            for (const auto &o : l) if (o["name"].toString() == name) return o;
+            return QJsonObject();
+        };
+        const auto removeOutput = [&](const QString &name) {
+            const auto o = find(monitorsAll(), name);
+            if (o.isEmpty()) return;
+            if (o["disabled"].toBool()) {
+                const int w = o["width"].toInt() > 0 ? o["width"].toInt() : 640;
+                const int h = o["height"].toInt() > 0 ? o["height"].toInt() : 480;
+                hyprctl({"eval", QStringLiteral("hl.monitor({ output = \"%1\", disabled = false, mode = \"%2x%3@60\", position = \"0x0\", scale = 1, transform = 0 })").arg(name).arg(w).arg(h)});
+                QTest::qWait(200);
+            }
+            hyprctl({"output", "remove", name});
+        };
+        for (const auto &o : monitorsAll()) if (o["name"].toString().startsWith("Pontella-")) QSKIP("live session already has Pontella outputs");
+        const auto cleanup = qScopeGuard([&] { removeOutput("Pontella-1"); });
+        QCOMPARE(hyprctl({"output", "create", "headless", "Pontella-1"}).trimmed(), QByteArray("ok"));
+        QCOMPARE(hyprctl({"eval", "hl.monitor({ output = \"Pontella-1\", disabled = true })"}).trimmed(), QByteArray("ok"));
+        QTRY_VERIFY_WITH_TIMEOUT((find(monitorsAll(), "Pontella-1").value("disabled").toBool()), 3000);
+        qInfo("orphan: Pontella-1 created disabled");
+        QTemporaryDir dir;
+        auto target = Target::create(dir.path());
+        QVERIFY(target);
+        QString err;
+        QVERIFY2(target->open({Monitor{0, 0, 1280, 720}}, &err), qPrintable(err));
+        const auto opened = find(monitorsAll(), "Pontella-1");
+        QVERIFY(!opened.isEmpty());
+        QVERIFY(!opened["disabled"].toBool());
+        QCOMPARE(opened["width"].toInt(), 1280);
+        QCOMPARE(opened["height"].toInt(), 720);
+        QSignalSpy packets(target.get(), &Target::packet);
+        target->startVideo(0);
+        QTRY_VERIFY_WITH_TIMEOUT(packets.size() >= 5, 10000);
+        qInfo("orphan: fresh Pontella-1 is %dx%d and delivered %lld video packets",
+              opened["width"].toInt(), opened["height"].toInt(), (long long)packets.size());
+        target->close();
+        QTRY_VERIFY_WITH_TIMEOUT(find(monitorsAll(), "Pontella-1").isEmpty(), 3000);
+    }
+#endif
 #endif
 #ifdef Q_OS_WIN
     void winKeys()
@@ -2070,6 +2193,76 @@ private Q_SLOTS:
         QCOMPARE(f.move(150, -10, &n), QPointF(150, 40));
         QCOMPARE(n, 1);
         QCOMPARE(f.move(0, 500, &n).y(), 49.);
+    }
+    void hyprlandLayout()
+    {
+        // Extending: new displays start right of the local desktop, keeping their relative offsets
+        const QList<Monitor> peers{Monitor{0, 0, 1280, 720}, Monitor{1280, -200, 1920, 1080}};
+        const QList<QRect> local{QRect(0, 0, 1600, 1000)};
+        const auto placed = Layouts::extendPositions(peers, local);
+        QCOMPARE(placed, (QList<QPoint>{{1600, 200}, {2880, 0}}));
+        const QRect virtualRect(placed[0], QSize(1280, 720));
+        QCOMPARE(virtualRect.left(), local[0].right() + 1);
+        QVERIFY(!virtualRect.intersects(local[0])); // zero overlap, touching edges
+        // The whole bounding box of local monitors counts, including negative coordinates
+        const QList<QRect> desktop{QRect(-1600, 100, 1000, 800), QRect(0, 50, 1600, 1000)};
+        QCOMPARE(Layouts::extendPositions({Monitor{500, 200, 640, 480}}, desktop), (QList<QPoint>{{1600, 50}}));
+        QVERIFY(Layouts::extendPositions({Monitor{0, 0, 640, 480, "eDP-2"}}, desktop).isEmpty());
+        // Mirror/Mixed: the first monitor already exists and is not placed again; unnamed ones go beside it
+        const Monitor mirror{0, 0, 1600, 1000, "eDP-2"};
+        const Monitor extra{1600, 0, 1280, 720};
+        QCOMPARE(Layouts::placeBeside({mirror, extra}, QRect(0, 0, 1600, 1000), {QRect(0, 0, 1600, 1000)}), (QList<QPoint>{{1600, 0}}));
+        QCOMPARE(Layouts::placeBeside({mirror, extra}, QRect(0, 0, 1600, 1000), {QRect(0, 0, 1600, 1000), QRect(1600, 0, 800, 600)}), (QList<QPoint>{{2400, 0}}));
+        // PointerFence keeps the pointer inside the mirrored rectangles, including an offset one
+        PointerFence f;
+        int n = -1;
+        f.setBounds({QRectF(1600, 0, 1600, 1000)});
+        QVERIFY(f.active());
+        QCOMPARE(f.move(-4000, -4000, &n), QPointF(1600, 0));
+        QCOMPARE(n, 0);
+        QCOMPARE(f.move(9000, 9000, &n), QPointF(3199, 999));
+        f.setBounds({QRectF(0, 0, 1600, 1000), QRectF(1600, 0, 1280, 720)});
+        QCOMPARE(f.move(-4000, 0, &n), QPointF(0, 500));
+        QCOMPARE(n, 0);
+        QCOMPARE(f.move(1600, 0, &n), QPointF(1600, 500));
+        QCOMPARE(n, 1);
+        QCOMPARE(f.move(5000, 5000, &n), QPointF(2879, 719));
+        QCOMPARE(n, 1);
+        f.setBounds({});
+        QVERIFY(!f.active());
+        // Empty rectangles keep slot indices stable and are ignored by the fence
+        f.setBounds({QRectF(), QRectF(1600, 0, 360, 640)});
+        QVERIFY(f.active());
+        QCOMPARE(f.move(-4000, -4000, &n), QPointF(1600, 0));
+        QCOMPARE(n, 1);
+        QCOMPARE(f.move(9000, 9000, &n), QPointF(1959, 639));
+        QCOMPARE(n, 1);
+        f.center();
+        QCOMPARE(f.move(0, 0, &n), QPointF(1780, 320));
+        QCOMPARE(n, 1);
+        f.setBounds({QRectF(), QRectF()});
+        QVERIFY(!f.active());
+        QCOMPARE(f.move(10, 20, &n), QPointF(10, 20));
+        QCOMPARE(n, -1);
+        int which = 0;
+        QCOMPARE(PointerFence::clamp({QRectF(), QRectF()}, {0, 0}, {30, 40}, &which), QPointF(30, 40));
+        QCOMPARE(which, -1);
+        // The output prefix is sacred and matched strictly, never as a substring
+        QVERIFY(isPontellaOutput(kOutputPrefix + QStringLiteral("1")));
+        QVERIFY(isPontellaOutput(kOutputPrefix));
+        QVERIFY(!isPontellaOutput(QStringLiteral("XPontella-1")));
+        QVERIFY(!isPontellaOutput(QStringLiteral("pontella-1")));
+        QVERIFY(!isPontellaOutput(QStringLiteral("Pontella2-1")));
+        QVERIFY(!isPontellaOutput(QStringLiteral("eDP-2")));
+        QVERIFY(!isPontellaOutput(QString()));
+        // Logical geometry divides by scale first, then swaps axes for odd transforms
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 0), QSize(1600, 1000));
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 2), QSize(1600, 1000));
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 1), QSize(1000, 1600));
+        QCOMPARE(logicalMonitorSize(2560, 1600, 1.6, 3), QSize(1000, 1600));
+        QCOMPARE(logicalMonitorSize(1280, 720, 2, 1), QSize(360, 640));
+        QCOMPARE(logicalMonitorSize(1280, 720, 2, 3), QSize(360, 640));
+        QCOMPARE(logicalMonitorSize(640, 480, 0, 0), QSize(640, 480));
     }
     void modes_data()
     {

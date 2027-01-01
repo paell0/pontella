@@ -207,7 +207,7 @@ void Session::startUsing(const QList<Monitor> &l)
     m_mons = l;
     if (m_mode != Mode::Extend) {
         auto local = m_parts.monitors();
-        local.removeIf([](const Monitor &m) { return m.name.isEmpty() || m.name.contains("Pontella-") || m.name.startsWith("Meta-"); }); // virtual ones that haven't disappeared yet
+        local.removeIf([](const Monitor &m) { return m.name.isEmpty() || m.name.contains(kOutputPrefix) || m.name.startsWith("Meta-"); }); // virtual ones that haven't disappeared yet
         if (local.isEmpty()) { fail(tr("This computer has no active screen to mirror. Try Extend.")); return; }
         if (m_mode == Mode::Mixed) {
             // The rest, positioned next to this one as they were next to the peer's
