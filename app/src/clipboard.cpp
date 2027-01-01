@@ -13,7 +13,7 @@
 #include <QThreadPool>
 #include <QUrl>
 #include <QtEndian>
-#ifdef PONTELLA_KDE
+#if defined(PONTELLA_KDE) || defined(PONTELLA_HYPRLAND)
 #include <KSystemClipboard>
 #endif
 
@@ -23,8 +23,8 @@ static const QString PrivateRevision = QStringLiteral("application/x-pontella-pr
 static const QString KdeSecretMime = QStringLiteral("x-kde-passwordManagerHint");
 static QString winMime(const char *n) { return QStringLiteral("application/x-qt-windows-mime;value=\"%1\"").arg(QLatin1String(n)); }
 
-// On Wayland, a background app can only see the clipboard via KDE's interface
-#ifdef PONTELLA_KDE
+// KSystemClipboard can use Wayland data control even when our windows have no focus.
+#if defined(PONTELLA_KDE) || defined(PONTELLA_HYPRLAND)
 static const QMimeData *peekClipboard() { return KSystemClipboard::instance()->mimeData(QClipboard::Clipboard); }
 static void setClipboard(QMimeData *m) { KSystemClipboard::instance()->setMimeData(m, QClipboard::Clipboard); }
 #else
@@ -45,7 +45,7 @@ Clipboard::Clipboard(ClipboardBackend *backend, QObject *parent) : QObject(paren
     m_debounce.setInterval(120); // some apps update it several times in a row
     connect(&m_debounce, &QTimer::timeout, this, &Clipboard::read);
     if (backend) { connect(backend, &ClipboardBackend::changed, this, &Clipboard::onChanged); return; }
-#ifdef PONTELLA_KDE
+#if defined(PONTELLA_KDE) || defined(PONTELLA_HYPRLAND)
     connect(KSystemClipboard::instance(), &KSystemClipboard::changed, this, [this](QClipboard::Mode m) { if (m == QClipboard::Clipboard) onChanged(); });
 #else
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &Clipboard::onChanged);
@@ -157,7 +157,12 @@ void Clipboard::sendMime(const QMimeData *m, bool copiedMuted)
 {
     const bool resendNow = std::exchange(m_resend, false);
     if (!m || m->hasFormat(Marker)) return; // empty or placed by Pontella
-    if (m->data(KdeSecretMime) == "secret" && !m->hasText() && !m->hasImage() && !m->hasUrls() && !m->hasFormat("image/png")) {
+    bool concealed = false;
+#ifdef PONTELLA_HYPRLAND
+    concealed = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':').contains("Hyprland", Qt::CaseInsensitive)
+                && (m->data(KdeSecretMime) == "secret" || m->hasFormat("application/x-keepassxc"));
+#endif
+    if (concealed || (m->data(KdeSecretMime) == "secret" && !m->hasText() && !m->hasImage() && !m->hasUrls() && !m->hasFormat("image/png"))) {
         // The backend saw a concealed item without exposing its contents. It still supersedes older content,
         // including incoming files, but there is nothing to send.
         const QByteArray revision = m->data(PrivateRevision);

@@ -6,6 +6,8 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- Experimental [Hyprland display and input support](docs/hyprland.md), enabled with `-DPONTELLA_HYPRLAND=ON` in source builds.
+
 - The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
 - Connect using the direction and display mode of your last successful outgoing connection, or choose **Change mode** to review them first.
 - See this computer's local IPv4 address on the home screen. Hover over it for other addresses.

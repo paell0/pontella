@@ -1,0 +1,26 @@
+# Hyprland (experimental)
+
+Build Pontella on the Hyprland computer to use another computer's monitors, keyboard and mouse. You can mirror an existing screen, extend your desktop with virtual monitors or combine both. This option is off in standard builds.
+
+Follow the [Linux build instructions](building.md). Also install libxkbcommon, KGuiAddons 6, Extra CMake Modules and wayland-protocols with the staging image capture source, image copy capture and foreign toplevel list XML files. On Arch the additional packages are `libxkbcommon kguiaddons extra-cmake-modules wayland-protocols`.
+
+```sh
+cmake -S app -B build -G Ninja -DPONTELLA_HYPRLAND=ON
+cmake --build build
+```
+
+Run the Qt Wayland client inside Hyprland 0.57.2 or newer with `hyprctl` on PATH. The session must expose virtual keyboard, virtual pointer and image copy capture with shared memory buffers. Background clipboard sync requires Wayland data control. Only connect to a trusted peer.
+
+Pontella creates temporary headless outputs via hyprctl and applies runtime monitor rules. It does not write your Hyprland configuration. On disconnect it checks each temporary output's name, ID and backend before removing it. Reconnect after changing the local monitor layout. If Pontella crashes, check `hyprctl monitors` for leftover Pontella outputs.
+
+## Integration tests
+
+Use a disposable Hyprland session with its own Wayland socket, seat, clipboard, home directory and D-Bus session. Install wl-clipboard. These tests create outputs, send input and replace clipboard contents. Never run them on your working desktop.
+
+```sh
+export PONTELLA_TEST_ISOLATED_HYPRLAND=1
+build/test-hyprland
+build/tests hyprlandLoopback
+```
+
+The loopback test pairs two local peers over TLS and checks decoded landscape and portrait video. CI compiles the backend and runs the offscreen suite. Live compositor tests are opt-in.
