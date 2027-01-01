@@ -21,6 +21,7 @@ copy /y "%~dp0licenses\*.txt" "%P%\licencias" >nul || exit /b 1
 copy /y "%~dp0controlador\LICENSE" "%P%\licencias\Virtual-Display-Driver.txt" >nul || exit /b 1
 copy /y "%~3\LICENSE.txt" "%P%\licencias\FFmpeg.txt" >nul || exit /b 1
 
+if /i "%~6"=="--stage-only" exit /b 0
 set ISCC=
 for %%i in ("%ProgramFiles%\Inno Setup 7\ISCC.exe" "%LocalAppData%\Programs\Inno Setup 7\ISCC.exe") do if exist %%i set "ISCC=%%~i"
 if not defined ISCC echo Missing Inno Setup ^(jrsoftware.org^). Staged files are in "%P%".& exit /b 1

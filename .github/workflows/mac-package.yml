@@ -1,18 +1,173 @@
-name: Mac package
+name: Portable packages and Mac installers
 
-# Builds the DMGs for Apple Silicon and Intel Macs on GitHub's own Macs, to attach them to a release
 on:
   workflow_dispatch:
+    inputs:
+      draft:
+        description: Attach missing portable files to the matching draft from main
+        type: boolean
+        default: false
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      mac: ${{ steps.plan.outputs.mac }}
+      linux: ${{ steps.plan.outputs.linux }}
+      windows: ${{ steps.plan.outputs.windows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+          v=$(awk '/^project\(pontella VERSION/ {print $3}' app/CMakeLists.txt)
+          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          files=""
+          if [[ $GITHUB_EVENT_NAME == release || $DRAFT == true ]]; then
+            if [[ $GITHUB_EVENT_NAME == release ]]; then
+              [[ $RELEASE_TAG == "v$v" ]]
+            else
+              [[ $GITHUB_REF == refs/heads/main ]]
+              gh release view "v$v" --json isDraft --jq .isDraft | grep -qx true
+              target=$(gh release view "v$v" --json targetCommitish --jq .targetCommitish)
+              [[ $target == main || $target == "$GITHUB_SHA" ]]
+            fi
+            files=$(gh release view "v$v" --json assets --jq '.assets[].name')
+          fi
+          missing() {
+            local platform=$1
+            shift
+            for file in "$@"; do
+              if ! grep -Fxq "Pontella-$v-$file" <<< "$files"; then
+                echo "$platform=true" >> "$GITHUB_OUTPUT"
+                return
+              fi
+            done
+            echo "$platform=false" >> "$GITHUB_OUTPUT"
+          }
+          missing mac macOS-{arm64,x86_64}-portable.zip
+          missing linux Linux-x86_64-{24,26}.04.AppImage
+          missing windows Windows-x64-portable.zip
+
+  linux:
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and verify AppImage
+        run: |
+          extra=()
+          kde=OFF
+          if [[ "${{ matrix.os }}" == ubuntu-26.04 ]]; then
+            extra=(extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols libxkbcommon-dev)
+            kde=ON
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends build-essential cmake ninja-build pkg-config \
+            qt6-base-dev qt6-base-private-dev libqt6opengl6-dev qt6-wayland libssl-dev libavcodec-dev libswscale-dev \
+            libpipewire-0.3-dev libwayland-dev wayland-protocols squashfs-tools fonts-dejavu-core "${extra[@]}"
+          cmake -S app -B build -G Ninja -DPONTELLA_REQUIRE_KDE=$kde -DPONTELLA_HYPRLAND=$kde
+          ninja -C build -j 3
+          bash app/tests/run_all.sh build/tests 3
+          bash app/installers/appimage.sh build out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-${{ matrix.os }}
+          path: out/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    needs: plan
+    if: needs.plan.outputs.windows == 'true'
+    name: Windows
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      QT_URL: https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z
+      QT_SHA256: 7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e
+      OPENSSL_URL: https://download.firedaemon.com/FireDaemon-OpenSSL/openssl-3.5.10.zip
+      OPENSSL_SHA256: 4526dede16e734b270873920ff5c49b3902bdc00c63dd8fb140e76d225553c98
+      FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip
+      FFMPEG_SHA256: 6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: libs
+        with:
+          path: libs
+          key: windows-${{ env.QT_SHA256 }}-${{ env.OPENSSL_SHA256 }}-${{ env.FFMPEG_SHA256 }}
+      - name: Qt, OpenSSL and FFmpeg
+        if: steps.libs.outputs.cache-hit != 'true'
+        run: |
+          get() { curl -sSfL --retry 3 -o "$1" "$2"; echo "$3  $1" | sha256sum -c; }
+          get qt.7z "$QT_URL" "$QT_SHA256"
+          get openssl.zip "$OPENSSL_URL" "$OPENSSL_SHA256"
+          get ffmpeg.zip "$FFMPEG_URL" "$FFMPEG_SHA256"
+          7z x -bso0 -bsp0 -olibs/qt qt.7z
+          7z x -bso0 -bsp0 -oossl openssl.zip
+          mv ossl/x64 libs/openssl
+          7z x -bso0 -bsp0 -off ffmpeg.zip
+          mv ff/* libs/ffmpeg
+      - name: Compile
+        shell: cmd
+        run: app\build.cmd "%CD%\libs\qt" "%CD%\libs\openssl" "%CD%\libs\ffmpeg" "%CD%\build"
+      - name: Test
+        run: |
+          export PATH="$PWD/libs/qt/bin:$PWD/libs/openssl/bin:$PWD/libs/ffmpeg/bin:$PATH"
+          export QT_QPA_FONTDIR='C:\Windows\Fonts'
+          bash app/tests/run_all.sh build/tests.exe 3
+      - name: Stage portable runtime
+        shell: cmd
+        run: app\installers\build-installer.cmd "%CD%\libs\qt" "%CD%\libs\openssl" "%CD%\libs\ffmpeg" "%CD%\build" "%CD%\out" --stage-only
+      - name: Verify the portable ZIP
+        shell: pwsh
+        run: |
+          $zip = ./app/installers/build-portable.ps1 build out/package out
+          Expand-Archive $zip 'test folder'
+          $exe = (Resolve-Path 'test folder/Pontella/Pontella.exe').Path
+          $p = Start-Process $exe -ArgumentList '--lang en --check' -RedirectStandardOutput check.txt -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path check.txt -Pattern '^encryption: openssl')) { throw 'Portable check failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-windows
+          path: out/*-portable.zip
+          if-no-files-found: error
+          retention-days: 7
+
   dmg:
+    needs: plan
+    if: needs.plan.outputs.mac == 'true'
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
@@ -65,3 +220,47 @@ jobs:
             ${{ runner.temp }}/out/*.dmg.sha256
           if-no-files-found: error
           retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-${{ matrix.arch }}
+          path: ${{ runner.temp }}/out/*-portable.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  attach:
+    needs: [plan, linux, windows, dmg]
+    if: >-
+      always() && !cancelled() && !contains(needs.*.result, 'failure') &&
+      needs.plan.result == 'success' &&
+      (github.event_name == 'release' || (inputs.draft && github.ref == 'refs/heads/main')) &&
+      (needs.linux.result == 'success' || needs.windows.result == 'success' || needs.dmg.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: portable-*
+          merge-multiple: true
+          path: packages
+      - name: Attach missing files without replacing published downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          cd packages
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+            gh release view "$TAG" --json isDraft --jq .isDraft | grep -qx true
+          fi
+          files=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for suffix in Windows-x64-portable.zip macOS-{arm64,x86_64}-portable.zip Linux-x86_64-{24,26}.04.AppImage; do
+            file="Pontella-${TAG#v}-$suffix"
+            if grep -Fxq "$file" <<< "$files"; then continue; fi
+            test -s "$file"
+            gh release upload "$TAG" "$file"
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            gh release view "$TAG" --json assets --jq '.assets[] | [.name,.digest] | @tsv' | grep -Fx "$file"$'\t'"sha256:$hash"
+          done

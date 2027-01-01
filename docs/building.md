@@ -107,7 +107,7 @@ Documentation, CLA and website notification changes need no native build. Platfo
 
 After a merge, the lightweight checks still run. Native jobs can reuse a successful PR run only when the merged PR, head revision, base commit and complete Git tree match its recorded result. Missing records, API failures and differences between the tested merge and the actual merge trigger normal selection.
 
-The required Apple Silicon check uses macOS 26. Select macOS 15 in a manual Tests run to compare queue times on the same revision. Check the time before the runner starts separately from the time spent building and testing. Mac jobs verify the installed DMG without access to the build directory. Use the manual Mac package workflow for standalone release packaging.
+The required Apple Silicon check uses macOS 26. Select macOS 15 in a manual Tests run to compare queue times on the same revision. Check the time before the runner starts separately from the time spent building and testing. Mac jobs verify the installed DMG without access to the build directory. Use the manual Portable packages and Mac installers workflow for standalone release packaging.
 
 By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `-o results.txt,txt` to see the output.
 
@@ -168,7 +168,13 @@ The version lives in `app/CMakeLists.txt`, and the packages take it from there. 
 
 To release: move those notes to the new version, update `app/CMakeLists.txt` and `pkgver` in the `PKGBUILD`, commit, and tag that commit with `git tag -a v0.2.0`. A change that breaks the protocol also raises `Link::Version`.
 
-Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Mac package](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
+Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Portable packages and Mac installers](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
+
+### Portable downloads
+
+Run **Portable packages and Mac installers** manually for test artifacts. From main, select **Attach missing portable files** to fill an existing draft named `v<version>` before publishing. The draft must target the current main commit. Publishing also triggers a check for missing Windows, Linux and macOS portable files. Existing downloads are preserved. The upload job checks each new SHA-256 against GitHub. Generate the release checksum list after all files have been attached. No update signing key is needed for portable packages.
+
+For Linux, install squashfs-tools and build on Ubuntu 24.04 or 26.04 with the same CMake flags as the corresponding Debian package. Run `bash app/installers/appimage.sh build out` from the repository root. The script verifies the pinned AppImage runtime, bundles Qt plugins and libraries, and checks OpenSSL. Graphics drivers, Wayland and PipeWire come from the host. For macOS, the regular package script produces a portable ZIP per architecture alongside the DMG.
 
 ### Update signatures
 

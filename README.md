@@ -136,6 +136,8 @@ Install Pontella on **both** computers. [Download the latest release](https://gi
 
 **Windows portable**: extract the entire ZIP into a private, writable folder and open `Pontella.exe`. Keep `Data` private when moving or updating the app. You can lend monitors and mirror Windows. Extending Windows and registering the virtual camera require the full installer.
 
+**Linux and macOS portable editions**. Use a private, writable folder. On macOS, extract the ZIP for your chip, move the entire folder before launching and grant permissions on each Mac. On Linux, choose the AppImage matching your Ubuntu release, mark it executable and open it on Wayland. The 26.04 build includes experimental Hyprland support. KDE may require the installed package for control. Virtual camera and system integration still need host setup. Keep `Data` private and move it with the app when updating manually.
+
 **macOS 14 or later, Apple Silicon / Intel (0.4.0+):** download the [DMG](https://github.com/paell0/pontella/releases/latest) or [build it from source](docs/macos.md#build-and-test). Open it, drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. It is not signed by Apple yet, so macOS will block the first launch: allow it in **System Settings → Privacy & Security**.
 
 - To control another computer from the Mac, choose **Lend it mine**. Press **Control + Option + Esc** to return to the Mac. Use **Switch to…** to resume.

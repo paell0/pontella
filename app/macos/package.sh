@@ -7,7 +7,8 @@ out=${1:-"$APP/../dist/$ver"}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 dmg="Pontella-$ver-macOS-$ARCH.dmg"
-for item in Pontella.app "$dmg" "$dmg.sha256"; do
+zip="${dmg%.dmg}-portable.zip"
+for item in Pontella.app "$dmg" "$dmg.sha256" "$zip" "$zip.sha256"; do
     if [[ -e "$out/$item" || -L "$out/$item" ]]; then
         echo "A copy already exists in $out. Choose another output directory." >&2
         exit 1
@@ -91,6 +92,24 @@ hdiutil create -quiet -volname Pontella -srcfolder "$tmp/image" -format UDZO -fs
 hdiutil verify -quiet "$tmp/$dmg"
 (cd "$tmp" && shasum -a 256 "$dmg" > "$dmg.sha256")
 mv "$app" "$tmp/$dmg" "$tmp/$dmg.sha256" "$out/"
+# Mark the portable bundle before signing. Its data lives outside the sealed app.
+mkdir "$tmp/Pontella"
+portable="$tmp/Pontella/Pontella.app"
+ditto "$out/Pontella.app" "$portable"
+touch "$portable/Contents/Resources/PontellaPortable"
+codesign --force --sign - "$portable"
+codesign --verify --deep --strict "$portable"
+cat > "$tmp/Pontella/README.txt" <<'NOTE'
+Move the entire extracted folder to a private, writable location before opening Pontella.
+Keep Data private. It contains your identity, paired computers and temporary clipboard files.
+macOS screen recording and accessibility permissions apply on each Mac.
+
+Mueve toda la carpeta extraída a una ubicación privada con permisos de escritura antes de abrir Pontella.
+No compartas Data. Contiene tu identidad, equipos y archivos temporales del portapapeles.
+Autoriza la grabación de pantalla y la accesibilidad en cada Mac.
+NOTE
+ditto -c -k --keepParent "$tmp/Pontella" "$out/$zip"
+(cd "$out" && shasum -a 256 "$zip" > "$zip.sha256")
 echo "$out/Pontella.app"
 echo "$out/$dmg"
 echo "$out/$dmg.sha256"
