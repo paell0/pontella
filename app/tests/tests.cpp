@@ -1152,6 +1152,77 @@ private Q_SLOTS:
         QCOMPARE(clipboard.changes(), 2);
         QCOMPARE(other.size(), 2);
     }
+    // The state that counts is the one at the time of copying, however long reading it takes
+    void clipboardCopiedWhileMuted()
+    {
+        // Answers reads only when told to, and notices copies late, like a backend that polls
+        struct SlowClipboard : ClipboardBackend {
+            std::unique_ptr<QMimeData> data;
+            std::function<void(const QMimeData *)> pending;
+            bool hold = false, unnoticed = false;
+            void set(std::unique_ptr<QMimeData> m) override { data = std::move(m); Q_EMIT changed(); }
+            void read(std::function<void(const QMimeData *)> done) override { if (hold) pending = std::move(done); else done(data.get()); }
+            void checkNow() override { if (std::exchange(unnoticed, false)) Q_EMIT changed(); }
+            void copy(const QString &t) { auto m = std::make_unique<QMimeData>(); m->setText(t); set(std::move(m)); }
+            void answer() { std::exchange(pending, {})(data.get()); }
+        } backend;
+        Clipboard clipboard(&backend);
+        QSignalSpy copied(&clipboard, &Clipboard::copied), files(&clipboard, &Clipboard::files);
+        const auto sent = [&] {
+            Clipboard::Clip c;
+            return !copied.isEmpty() && Clipboard::unpack(copied.last()[0].toByteArray(), &c) ? c.parts[0].data : QByteArray();
+        };
+        // Sharing is back on before the copy is read, also when it is read again on reconnect
+        clipboard.setMuted(true);
+        backend.copy("secret");
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        clipboard.resend();
+        QTest::qWait(200);
+        QCOMPARE(copied.size(), 0);
+        // ...or while the backend is still answering
+        clipboard.setMuted(true);
+        backend.hold = true;
+        backend.copy("slow secret");
+        QTRY_VERIFY(backend.pending);
+        clipboard.setMuted(false);
+        backend.answer();
+        QTest::qWait(200);
+        QCOMPARE(copied.size(), 0);
+        backend.hold = false;
+        // ...or before the backend has even noticed it
+        clipboard.setMuted(true);
+        auto m = std::make_unique<QMimeData>();
+        m->setText("unnoticed secret");
+        backend.data = std::move(m);
+        backend.unnoticed = true;
+        clipboard.setMuted(false);
+        backend.checkNow(); // the next poll
+        QTest::qWait(400);
+        QCOMPARE(copied.size(), 0);
+        // Images and files too
+        clipboard.setMuted(true);
+        auto image = std::make_unique<QMimeData>();
+        QImage pixels(8, 8, QImage::Format_RGB32);
+        pixels.fill(Qt::red);
+        image->setImageData(pixels);
+        backend.set(std::move(image));
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        QTemporaryDir t;
+        QVERIFY(writeFile(t.path() + "/secret.txt", "secret"));
+        clipboard.setMuted(true);
+        auto list = std::make_unique<QMimeData>();
+        list->setUrls({QUrl::fromLocalFile(t.path() + "/secret.txt")});
+        backend.set(std::move(list));
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        QCOMPARE(copied.size(), 0);
+        QCOMPARE(files.size(), 0);
+        // What is copied afterwards goes as usual
+        backend.copy("this one yes");
+        QTRY_COMPARE(sent(), QByteArray("this one yes"));
+    }
     void clipboardBetweenSessions()
     {
         PeerSide lender, user;
