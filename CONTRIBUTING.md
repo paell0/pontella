@@ -29,16 +29,18 @@ Some tests take over the screens, the clipboard or the camera. They never run by
 
 ## Contributor agreement
 
-Before submitting work, read the [Pontella CLA v1.0](CLA.md). You keep your
+Before submitting work, read the [Pontella CLA v2.0](CLA.md). You keep your
 copyright and grant paell0 permission to license your work commercially,
 including in closed-source editions, without royalties. The public code
 continues under GPL-3.0-or-later. Report third-party sources and licenses.
 Only sign if you have the right to grant these permissions.
 
-Every contributor except paell0 must sign in a separate public comment on
-the PR. Open the **Contributor agreement** run summary for the exact text
-and paste it as your entire comment. Sign again after the head commit
-changes. Each author signs for their own work. If GitHub cannot identify
+Every contributor except paell0 signs once per agreement version. Copy the
+sentence in section 4 of the CLA into a separate public PR comment. Keep it
+intact. GitHub checks your numeric account ID on future commits and PRs,
+even after the signing PR closes. Each author signs for their own work.
+If the check is stale on another open PR, ask for a recheck there by
+posting a comment. A v1.0 signature does not count for v2.0. If GitHub cannot identify
 your commit, link it to your account or contact the maintainer. Never post
 your personal contact information. No signature is needed to report bugs.
 

@@ -16,6 +16,6 @@
 ## Contributor agreement
 
 Read the [CLA](https://github.com/paell0/pontella/blob/main/CLA.md).
-Each contributor signs individually in a separate PR comment using the text
-in the Contributor agreement workflow summary. List third-party sources and
+Each contributor signs once per version in a separate PR comment using the
+exact sentence in section 4. Skip this if you already signed this version. List third-party sources and
 licenses here. Do not include private contact details.

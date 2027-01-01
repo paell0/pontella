@@ -1,10 +1,10 @@
-# Pontella Individual Contributor License Agreement v1.0
+# Pontella Individual Contributor License Agreement v2.0
 
 **You keep ownership. You allow paell0 to include your contribution in Pontella under the GPL and also under other terms, including paid, proprietary and closed-source licenses, without paying you royalties.** The current public project remains GPL-3.0-or-later. Read the full terms before signing.
 
 ## 1. Parties and scope
 
-This agreement is between you, the person signing from your own GitHub account, and the maintainer identified as [paell0](https://github.com/paell0) (GitHub user ID 211838750). “Contribution” means only your original work intentionally submitted for Pontella in the pull request and revision identified in your signature. This includes your changes to code, tests, translations, documentation and artwork, including work carried over from an earlier submission. It excludes other people's work, third-party materials and future changes. You can sign for an existing contribution after it has been merged.
+This agreement is between you, the person signing from your own GitHub account, and the maintainer identified as [paell0](https://github.com/paell0) (GitHub user ID 211838750). “Contribution” means your original work intentionally submitted for inclusion in Pontella in the pull request where you sign, in other pull requests open when you sign, and in future submissions to paell0/pontella, including later revisions. It includes code, tests, translations, documentation and artwork. It excludes other people's work and third-party materials. Earlier closed or merged submissions are covered only if you explicitly sign on their pull request. The grants and assurances below apply to each covered contribution when submitted or, for existing contributions, when you sign.
 
 ## 2. Rights you grant
 
@@ -24,10 +24,12 @@ Apart from those assurances, the Contribution is provided as is, without warrant
 
 ## 4. How to accept
 
-Read this version and post the following sentence as a standalone public comment on the relevant pull request. Replace NUMBER with the pull request number and SHA with its full 40-character head commit ID. Use your own GitHub account. Do not include an email address, legal name or other personal details.
+Read this version and post the following sentence as a standalone public comment on your pull request from your own GitHub account. Do not include an email address, legal name or other personal details.
 
 ```text
-I agree to the Pontella CLA v1.0 for my contributions to paell0/pontella#NUMBER at SHA.
+I agree to the Pontella CLA v2.0 for my current and future contributions to paell0/pontella.
 ```
 
-By posting this statement you intend to sign electronically. GitHub displays your username, comment and date publicly. The project may retain the statement, GitHub user ID, comment URL, timestamp, revision and agreement version as evidence of permission. A new head revision requires a new signature for that revision. Editing or deleting the comment can prevent verification and does not by itself undo rights already granted. A changed agreement requires fresh acceptance. Opening a pull request, being credited, testing or commenting informally does not constitute acceptance.
+By posting this statement you intend to sign electronically. GitHub displays your username, comment and date publicly. The project may retain the statement, GitHub user ID, comment URL, timestamp and agreement version as evidence of permission.
+
+Sign once per agreement version. New commits and future pull requests are covered automatically. Keep the comment intact so GitHub can verify it. Editing or deleting it may require signing again and does not by itself undo permissions already granted. A changed agreement requires fresh acceptance. Signatures under v1.0 keep their original scope. Opening a pull request, being credited, testing or commenting informally does not constitute acceptance.
