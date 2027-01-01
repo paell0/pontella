@@ -15,18 +15,18 @@ for folder in Pontella "Moved Pontella"; do
     PONTELLA_LOOPBACK=1 "$bundle/Contents/MacOS/Pontella" --hidden --port 0 &
     pid=$!
     for i in {1..50}; do
-        [[ -s "$folder/Data/identidad.pem" ]] && kill -0 "$pid" && break
+        [[ -s "$folder/Data/identity.pem" ]] && kill -0 "$pid" && break
         sleep 0.2
     done
     sleep 1
     kill "$pid"
     wait "$pid" || true
-    test -s "$folder/Data/identidad.pem"
+    test -s "$folder/Data/identity.pem"
     if [[ $folder == Pontella ]]; then
-        before=$(shasum -a 256 < "$folder/Data/identidad.pem")
+        before=$(shasum -a 256 < "$folder/Data/identity.pem")
         mv Pontella "Moved Pontella"
     else
-        [[ $before == "$(shasum -a 256 < "$folder/Data/identidad.pem")" ]]
+        [[ $before == "$(shasum -a 256 < "$folder/Data/identity.pem")" ]]
     fi
 done
 cd "$RUNNER_TEMP/out"

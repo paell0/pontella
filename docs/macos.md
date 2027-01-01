@@ -48,7 +48,7 @@ Mirroring shares the visible content of the selected screens, including notifica
 
 It reports encryption, both roles, permissions and Mac feature availability. It does not start a session. Terminal and Finder can have different authorizations: for the installed app, always check **Mac permissions** inside Pontella.
 
-Identity, settings and paired computers are stored in `~/Library/Preferences/pontella/`. **Do not share `identidad.pem`**. To uninstall, end the session, revoke permissions and move the app to the Trash. Keep the preferences folder if you want to retain your pairings.
+Identity, settings and paired computers are stored in `~/Library/Preferences/pontella/`. **Do not share `identity.pem`**. To uninstall, end the session, revoke permissions and move the app to the Trash. Keep the preferences folder if you want to retain your pairings.
 
 ## Build and test
 

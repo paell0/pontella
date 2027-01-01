@@ -90,7 +90,7 @@ static int runPontella(QApplication &a)
     net.setCapabilities(Capture::available(), Target::available());
     if (!loopback) net.announce(true);
     Session::Parts parts;
-    if (!portableRoot.isEmpty()) parts.receiveDir = self.dir() + "/portapapeles";
+    if (!portableRoot.isEmpty()) parts.receiveDir = self.dir() + "/clipboard";
     parts.target = [&self] { return Target::create(self.dir()); };
     parts.hidden = p.isSet(hiddenOpt);
     if (!parts.hidden) {

@@ -391,13 +391,54 @@ private Q_SLOTS:
         QCOMPARE(a.fingerprint().size(), 32);
         QCOMPARE(a.fingerprint(), b.fingerprint());
 #ifndef Q_OS_WIN
-        QCOMPARE(int(QFile::permissions(d.path() + "/identidad.pem") & (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther)), 0);
+        QCOMPARE(int(QFile::permissions(d.path() + "/identity.pem") & (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther)), 0);
 #endif
+    }
+    void migrateProfile()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        QDir dir(tmp.path());
+        QString err;
+        Identity original(tmp.path());
+        QVERIFY(original.prepare(&err));
+        original.setLanguage("es");
+        original.setCheckUpdates(false);
+        original.selectCamera("test-camera");
+        const QByteArray id(32, 'x');
+        original.save(Peer{id, "Desktop", "linux", "192.0.2.1", 47810, {true, false}, Mode::Mixed, "usar"});
+        QVERIFY(dir.rename("identity.pem", "identidad.pem"));
+        QVERIFY(dir.rename("peers.json", "equipos.json"));
+        QVERIFY(dir.rename("settings.json", "ajustes.json"));
+        QVERIFY(writeFile(dir.filePath("sitio.json"), "{}"));
+        QVERIFY(writeFile(dir.filePath("camara.json"), "{}"));
+        QVERIFY(writeFile(dir.filePath("sonido-elegido"), "1"));
+        QVERIFY(writeFile(dir.filePath("silencio"), "1"));
+        for (int i = 0; i < 2; ++i) {
+            Identity restored(tmp.path());
+            QVERIFY2(restored.prepare(&err), qPrintable(err));
+            QCOMPARE(restored.fingerprint(), original.fingerprint());
+            QCOMPARE(restored.camera(), original.camera());
+            QCOMPARE(restored.language(), original.language());
+            QVERIFY(!restored.checkUpdates());
+            QVERIFY(restored.peer(id));
+            QCOMPARE(restored.peer(id)->mode, Mode::Mixed);
+            QVERIFY(restored.autoAccept(id, Role::Lend));
+            QVERIFY(!restored.autoAccept(id, Role::Use));
+            for (const auto *name : {"identity.pem", "settings.json", "peers.json", "layout.json", "camera.json", "audio-selected", "muted"})
+                QVERIFY(dir.exists(name));
+            QVERIFY(!dir.exists("identidad.pem"));
+        }
+        QVERIFY(dir.rename("identity.pem", "identidad.pem"));
+        QVERIFY(writeFile(dir.filePath("equipos.json"), "[]"));
+        QVERIFY(!Identity(tmp.path()).prepare(&err));
+        QVERIFY(dir.exists("identidad.pem") && !dir.exists("identity.pem"));
+        QCOMPARE(readFile(dir.filePath("equipos.json")), QByteArray("[]"));
     }
     void corruptIdentityNotOverwritten()
     {
         QTemporaryDir d;
-        QFile f(d.path() + "/identidad.pem");
+        QFile f(d.path() + "/identity.pem");
         QVERIFY(f.open(QIODevice::WriteOnly) && f.write("bad") == 3);
         f.close();
         QString e;
@@ -475,7 +516,7 @@ private Q_SLOTS:
         QVERIFY(!b.opened);
         // Stored separately, and the blanket permission from earlier versions doesn't carry over
         { Identity other(b.dir.path()); QString x; QVERIFY(other.prepare(&x)); QVERIFY(other.autoAccept(a.self.fingerprint(), Role::Lend) && !other.autoAccept(a.self.fingerprint(), Role::Use)); }
-        const QString listFile = b.dir.path() + "/equipos.json";
+        const QString listFile = b.dir.path() + "/peers.json";
         auto j = QJsonDocument::fromJson(readFile(listFile)).array();
         auto o = j[0].toObject();
         o["automatico"] = true;
@@ -2010,7 +2051,7 @@ private Q_SLOTS:
             std::unique_ptr<QMimeData> prevClip; // whatever the user had copied, to restore it
             const auto restoreClip = qScopeGuard([&] { if (prevClip) { QGuiApplication::clipboard()->setMimeData(prevClip.release()); QTest::qWait(200); } });
             if (all) {
-                QFile marker(a.dir.path() + "/sonido-elegido"); // don't change the default devices
+                QFile marker(a.dir.path() + "/audio-selected"); // don't change the default devices
                 QVERIFY(marker.open(QIODevice::WriteOnly));
                 QString id;
                 for (const auto &c : Camera::list()) if (c.name.contains("HD 2MP")) id = c.id;
@@ -2034,7 +2075,7 @@ private Q_SLOTS:
                 }
             }
             // PONTELLA_LAYOUT=file: saved layout that is used and updated
-            const QString layoutFile = qEnvironmentVariable("PONTELLA_LAYOUT"), own = a.dir.path() + "/sitio.json";
+            const QString layoutFile = qEnvironmentVariable("PONTELLA_LAYOUT"), own = a.dir.path() + "/layout.json";
             if (!layoutFile.isEmpty()) QFile::copy(layoutFile, own);
             const auto saveLayout = qScopeGuard([&] { if (!layoutFile.isEmpty() && QFile::exists(own)) { QFile::remove(layoutFile); QFile::copy(own, layoutFile); } });
             if (serve) p.localInput = &LocalInput::create;

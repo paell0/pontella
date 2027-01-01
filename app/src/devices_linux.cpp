@@ -31,7 +31,7 @@ class PwAudio : public VirtualAudio
 {
     Q_DECLARE_TR_FUNCTIONS(PwAudio)
 public:
-    explicit PwAudio(const QString &dir) : m_marker(dir + "/sonido-elegido") { pw_init(nullptr, nullptr); }
+    explicit PwAudio(const QString &dir) : m_marker(dir + "/audio-selected") { pw_init(nullptr, nullptr); }
     ~PwAudio() override
     {
         if (!m_loop) return;
@@ -173,7 +173,7 @@ class V4lCamera : public VirtualCamera
 {
     Q_OBJECT
 public:
-    explicit V4lCamera(const QString &dir) : m_file(dir + "/camara.json")
+    explicit V4lCamera(const QString &dir) : m_file(dir + "/camera.json")
     {
         connect(&m_watcher, &QTimer::timeout, this, [this] { pollUsers(); });
         connect(&m_filler, &QTimer::timeout, this, [this] { writeBlack(); });

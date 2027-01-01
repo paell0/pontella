@@ -12,7 +12,7 @@
 
 enum RejectReason : char { ByUser = 1, NoSpace, DiskError, Disabled };
 
-QString FileTransfer::defaultDir() { return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/pontella/portapapeles"; }
+QString FileTransfer::defaultDir() { return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/pontella/clipboard"; }
 
 void FileTransfer::cleanup(const QString &base)
 {

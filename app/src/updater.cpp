@@ -27,7 +27,7 @@ Updater::Updater(const QString &system, QObject *parent) : QObject(parent), m_sy
     if (available()) QDir(cacheDir()).removeRecursively(); // from the previous run
 }
 
-QString Updater::cacheDir() { return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/pontella/actualizacion"; }
+QString Updater::cacheDir() { return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/pontella/updates"; }
 
 QString Updater::installedPackage()
 {

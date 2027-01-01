@@ -6,6 +6,8 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [0.4.0] - 2027-01-01
 
+On first launch, Pontella renames existing profile files in place. Your identity, trusted computers, display layout and settings are preserved. No reinstall is needed.
+
 ### Added
 
 - Portable macOS ZIPs for Apple Silicon and Intel and Linux AppImages for Ubuntu 24.04 and 26.04 keep their data alongside the app.
