@@ -12,7 +12,7 @@ run_one() {
   fi
   local r=$?
   [ $r = 0 ] && grep -q '^Totals:.* 0 failed' "$f" && return
-  { echo "== $1 (exit $r)"; tail -n 60 "$f"; [ -f "$o" ] && tail -n 20 "$o"; } > "$f.fail"
+  { echo "== $1 (exit $r)"; cat "$f"; [ -f "$o" ] && tail -n 20 "$o"; } > "$f.fail"
   return 0 # report all failures together after xargs finishes
 }
 if [ "$1" = --one ]; then
@@ -31,6 +31,14 @@ L=$(printf '%s\n' "$tags" | tr -d '\r' | awk '
 ')
 N=$(wc -l <<< "$L")
 [ "$(grep -c '^windows:' <<< "$L")" -ge 13 ] && [ "$N" -gt 40 ] || { echo "Only $N tests found:"; echo "$L"; exit 2; }
+# Keep the event-loop latency probes away from other CPU-heavy tests on Intel Macs.
+if [[ $OSTYPE == darwin* && $(uname -m) == x86_64 ]]; then
+  for probe in largeChannel filesTransfer; do
+    grep -qx "$probe" <<< "$L" || exit 2
+    run_one "$probe"
+  done
+  L=$(grep -vxE 'largeChannel|filesTransfer' <<< "$L")
+fi
 xargs -P"${2:-2}" -I{} bash "$0" --one '{}' <<< "$L" || exit 1
 count=$(find "$T" -name '*.txt' | wc -l)
 [ "$count" -eq "$N" ] || { echo "Only $count of $N logs produced"; exit 1; }

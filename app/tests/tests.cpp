@@ -718,7 +718,9 @@ private Q_SLOTS:
         QVERIFY(c->pending() > 0);
         c->send('e');
         c->send('z', "end");
-        QTRY_COMPARE_WITH_TIMEOUT(types, QByteArray("pez"), 20000);
+        QVERIFY(waitUntil([&] { return types.size() >= 3; }, 20000));
+        tick.stop();
+        QCOMPARE(types, QByteArray("pez"));
         QVERIFY(received == big);
         QTRY_COMPARE(c->pending(), 0);
         qInfo("60 MB; longest stall %lld ms", (long long)worst);
@@ -1035,9 +1037,22 @@ private Q_SLOTS:
         FileTransfer x(ra), y(rb);
         int copied = 0;
         y.clipboardSeq = [&] { return copied; };
-        connect(&b.net, &Network::channel, this, [&](Channel *c) { y.setChannel(c, true); connect(c, &Channel::closed, this, [&, c] { y.setChannel(nullptr); c->deleteLater(); }); c->start(); });
-        Channel *c = nullptr;
-        const auto openCh = [&] { c = a.net.openChannel("archivos", 0); x.setChannel(c); connect(c, &Channel::closed, this, [&, q = c] { x.setChannel(nullptr); q->deleteLater(); }); c->start(); };
+        // Bind callbacks to the local transfers even when an assertion returns early.
+        const auto attach = [](FileTransfer &transfer, Channel *channel, bool ready) {
+            transfer.setChannel(channel, ready);
+            connect(channel, &Channel::closed, &transfer, [&transfer, channel] {
+                if (transfer.m_channel == channel) transfer.setChannel(nullptr);
+                channel->deleteLater();
+            });
+            channel->start();
+        };
+        connect(&b.net, &Network::channel, &y, [&y, attach](Channel *channel) { attach(y, channel, true); });
+        const auto openCh = [&] { attach(x, a.net.openChannel("archivos", 0), false); };
+        // Creation and removal may both still be queued when cancellation is reported.
+        const auto receivedEntries = [&] {
+            QMetaObject::invokeMethod(y.m_disk, [] {}, Qt::BlockingQueuedConnection);
+            return entryCount(rb);
+        };
         QSignalSpy ready(&y, &FileTransfer::readyFiles);
         using N = FileTransfer::Notice;
         // A small folder copied before the channel opens: sent automatically as soon as possible
@@ -1078,45 +1093,46 @@ private Q_SLOTS:
         x.offer({big});
         QTRY_VERIFY(x.waiting());
         QCOMPARE(x.pending().bytes, len);
-        qint64 prev = 0, worst = 0;
-        int updates = 0;
-        bool regressed = false;
-        connect(&y, &FileTransfer::changed, &x, [&] { if (y.receiving().active) { regressed = regressed || (y.receiving().bytes == len && y.receiving().done < prev); prev = y.receiving().done; ++updates; } });
-        QElapsedTimer pulse, total;
-        QTimer tick;
-        connect(&tick, &QTimer::timeout, this, [&] { worst = qMax(worst, pulse.restart()); });
-        pulse.start();
-        total.start();
-        tick.start(1);
         // Canceled from either side: nothing left behind, and can be sent again
         const int before = entryCount(rb);
         for (const bool senderCancels : {true, false}) {
             x.sendPending();
-            QTRY_VERIFY(y.receiving().done > 5 << 20);
+            QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
             if (senderCancels) x.cancelSend(); else y.cancelReceive();
             QTRY_VERIFY(!x.sending().active && !y.receiving().active && x.notice() == N::Canceled && y.notice() == N::Canceled);
-            QTRY_COMPARE(entryCount(rb), before);
+            QCOMPARE(receivedEntries(), before);
             QVERIFY(x.waiting());
-            prev = 0;
         }
         x.sendPending();
-        QTRY_VERIFY(y.receiving().done > 5 << 20);
-        c->m_sock->abort();
+        QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
+        QVERIFY(x.m_channel && x.m_channel->m_sock);
+        x.m_channel->m_sock->abort();
         QTRY_VERIFY(x.notice() == N::Dropped && y.notice() == N::Dropped && x.waiting());
-        QTRY_COMPARE(entryCount(rb), before);
+        QCOMPARE(receivedEntries(), before);
         openCh();
         QTest::qWait(400);
         QVERIFY(!x.sending().active);
-        prev = updates = 0;
-        total.restart();
+        qint64 prev = 0, worst = 0;
+        int updates = 0;
+        bool regressed = false;
+        QTimer tick;
+        connect(&y, &FileTransfer::changed, &tick, [&] { if (y.receiving().active) { regressed = regressed || (y.receiving().bytes == len && y.receiving().done < prev); prev = y.receiving().done; ++updates; } });
+        QElapsedTimer pulse, total;
+        connect(&tick, &QTimer::timeout, this, [&] { worst = qMax(worst, pulse.restart()); });
+        pulse.start();
+        total.start();
+        tick.start(1);
         x.sendPending();
-        QTRY_VERIFY(y.receiving().done > 5 << 20);
+        QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
         x.offer({d}); // copying something else doesn't cancel what was requested: it queues after
         QVERIFY(ready.wait(40000)); // real loop: QTRY sleeps between polls and prevents accurate timing
+        tick.stop();
         const auto elapsed = total.elapsed();
         QCOMPARE(ready.size(), 3);
         qInfo("%lld MB in %lld ms, %d updates, longest stall %lld ms", (long long)(len >> 20), (long long)elapsed, updates, (long long)worst);
-        QVERIFY(!regressed && updates && worst < 200);
+        QVERIFY(!regressed);
+        QVERIFY(updates > 0);
+        QVERIFY(worst < 200);
         {
             QFile f1(big), f2(ready[2][0].toStringList()[0]);
             QVERIFY(f1.open(QIODevice::ReadOnly) && f2.open(QIODevice::ReadOnly) && f1.size() == f2.size());
@@ -1129,7 +1145,7 @@ private Q_SLOTS:
         x.offer({big});
         QTRY_VERIFY(x.waiting());
         x.sendPending();
-        QTRY_VERIFY(y.receiving().done > 5 << 20);
+        QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
         ++copied;
         QTRY_VERIFY_WITH_TIMEOUT(y.notice() == N::ReadyAside, 30000);
         QCOMPARE(ready.size(), 4);
@@ -1142,7 +1158,7 @@ private Q_SLOTS:
         QVERIFY(QFile::resize(big, 1000));
         x.sendPending();
         QTRY_VERIFY(x.notice() == N::ReadError && y.notice() == N::Canceled && !x.waiting());
-        QTRY_COMPARE(entryCount(rb), remaining); // partial files are deleted on another thread
+        QCOMPARE(receivedEntries(), remaining); // partial files are deleted on another thread
         x.offer({t.path() + "/missing"});
         QTRY_VERIFY(!x.scanning() && x.notice() == N::ReadError);
         y.setEnabled(false);
@@ -1157,8 +1173,6 @@ private Q_SLOTS:
         QVERIFY(QDir(ra).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size() == 1);
         FileTransfer::cleanup(ra);
         QCOMPARE(entryCount(ra), 1);
-        a.net.disconnect(this);
-        b.net.disconnect(this);
         x.setChannel(nullptr);
         y.setChannel(nullptr);
     }
@@ -3208,7 +3222,7 @@ private Q_SLOTS:
             QTRY_VERIFY(!vb.m_recvRow.box->isVisible() && va.m_noticeRow.box->isVisible() && va.m_pendingRow.box->isVisible());
             snap(va, prefix + "9-canceled");
             QVERIFY(clickBtn(va, t("Send")));
-            QTRY_VERIFY(vb.m_session->fileTransfer()->receiving().done > 50 << 20); // the bar may still hold progress from the canceled transfer
+            QVERIFY(waitUntil([&] { return vb.m_session->fileTransfer()->receiving().done > (50 << 20); }, 5000)); // the bar may still hold progress from the canceled transfer
             // Paused progress for screenshots
             for (auto *v : {&va, &vb}) {
                 auto *q = v->m_session->fileTransfer();
