@@ -23,4 +23,10 @@ build/test-hyprland
 build/tests hyprlandLoopback
 ```
 
-The loopback test pairs two local peers over TLS and checks decoded landscape and portrait video. CI compiles the backend and runs the offscreen suite. Live compositor tests are opt-in.
+The loopback test pairs two local peers over TLS and checks decoded landscape and portrait video. CI builds the backend in an Arch container and runs the offscreen suite. It also boots a disposable KVM guest with a virtual GPU, read-only userspace and loopback networking only. Hyprland runs inside a private virtual KWin session. Missing compositor support, skipped live tests and timeouts fail the job.
+
+To reproduce on a disposable Linux host with Docker and KVM, run this from the repository root.
+
+```sh
+docker run --rm --device /dev/kvm --shm-size=512m -v "$PWD:/src:ro" archlinux:base bash /src/.github/ci/hypr-container.sh
+```

@@ -103,7 +103,9 @@ QT_QPA_PLATFORM=offscreen ./tests
 
 `tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub](../.github/workflows/tests.yml) runs `run_all.sh` on Ubuntu 24.04, Ubuntu 26.04 with KDE, Windows and macOS. On macOS, `PONTELLA_TEST_JOBS=3` runs the common tests in parallel before the native CTest suite. CI checks the workflow files, contributor verification and test selection on every pull request and push to `main`.
 
-Documentation, CLA and website notification changes need no native build. Platform-specific changes use the affected platforms. Shared application code runs on Linux, Windows and Apple Silicon. Mac changes include both Intel images. Unknown changes, nightly runs, published releases and manual Tests runs use the full matrix. Closing a PR cancels outstanding Tests jobs for that PR.
+Documentation, CLA and website notification changes need no native build. Platform-specific changes use the affected platforms. Shared application code runs on Linux, Windows and Apple Silicon. Mac-specific changes run on ARM. Intel 15 and 26 run on the nightly schedule, on published releases and on manual full runs. Unknown paths run Linux, Windows and ARM. Hyprland changes and shared integration points also run the [isolated compositor tests](hyprland.md). Closing a PR cancels outstanding Tests jobs for that PR.
+
+After a merge, the lightweight checks still run. Native jobs can reuse a successful PR run only when the merged PR, head revision, base commit and complete Git tree match its recorded result. Missing records, API failures and differences between the tested merge and the actual merge trigger normal selection.
 
 The required Apple Silicon check uses macOS 26. Select macOS 15 in a manual Tests run to compare queue times on the same revision. Check the time before the runner starts separately from the time spent building and testing. Mac jobs verify the installed DMG without access to the build directory. Use the manual Mac package workflow for standalone release packaging.
 

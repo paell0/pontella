@@ -28,10 +28,16 @@ concurrency:
 
 jobs:
   plan:
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      tree: ${{ steps.select.outputs.tree }}
+      hypr: ${{ steps.select.outputs.hypr }}
       linux: ${{ steps.select.outputs.linux }}
       windows: ${{ steps.select.outputs.windows }}
       mac: ${{ steps.select.outputs.mac }}
@@ -51,6 +57,7 @@ jobs:
           "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes=""
       - id: select
         env:
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 .github/ci/platforms.py
 
@@ -67,18 +74,18 @@ jobs:
         include:
           - { name: Ubuntu 24.04, os: ubuntu-24.04, kde: '' }
           - { name: Ubuntu 26.04 with KDE, os: ubuntu-26.04, kde: extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols }
-          - { name: Ubuntu 26.04 with Hyprland, os: ubuntu-26.04, kde: extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols libxkbcommon-dev, hypr: 'ON' }
     steps:
       - name: Require a valid test plan
         env:
           RESULT: ${{ needs.plan.result }}
+          HYPR: ${{ needs.plan.outputs.hypr }}
           WINDOWS: ${{ needs.plan.outputs.windows }}
           LINUX: ${{ needs.plan.outputs.linux }}
           MAC: ${{ needs.plan.outputs.mac }}
           INTEL: ${{ needs.plan.outputs.intel }}
         run: |
           test "$RESULT" = success
-          for flag in "$WINDOWS" "$LINUX" "$MAC" "$INTEL"; do
+          for flag in "$HYPR" "$WINDOWS" "$LINUX" "$MAC" "$INTEL"; do
             [[ "$flag" == true || "$flag" == false ]] || exit 1
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -95,11 +102,32 @@ jobs:
       - name: Compile
         if: needs.plan.outputs.linux == 'true'
         run: |
-          cmake -S app -B build -G Ninja -DPONTELLA_HYPRLAND=${{ matrix.hypr || 'OFF' }} -DPONTELLA_REQUIRE_KDE=${{ matrix.kde && 'ON' || 'OFF' }}
+          cmake -S app -B build -G Ninja -DPONTELLA_REQUIRE_KDE=${{ matrix.kde && 'ON' || 'OFF' }}
           ninja -C build
       - name: Test
         if: needs.plan.outputs.linux == 'true'
         run: bash app/tests/run_all.sh build/tests 3
+
+      # Reuse requires a successful workflow, including all selected jobs.
+      - name: PR ${{ github.event.pull_request.number }} base ${{ github.event.pull_request.base.sha }} tree ${{ needs.plan.outputs.tree }}
+        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-24.04'
+        run: echo "Recorded the tested merge tree"
+
+  hyprland:
+    name: Hyprland integration
+    needs: plan
+    if: needs.plan.outputs.hypr == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test a private Hyprland session on a virtual GPU
+        run: |
+          test -c /dev/kvm
+          docker run --rm --device /dev/kvm --shm-size=512m -v "$PWD:/src:ro" \
+            archlinux:base bash /src/.github/ci/hypr-container.sh
 
   windows:
     needs: plan
@@ -204,7 +232,7 @@ jobs:
       - name: Check the installed app without build dependencies
         run: bash app/macos/check-dmg.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.ARTIFACT != '' && (github.event_name == 'release' || github.event_name == 'workflow_dispatch' || needs.plan.outputs.intel == 'true')
+        if: env.ARTIFACT != '' && needs.plan.outputs.intel == 'true'
         with:
           name: ${{ env.ARTIFACT }}
           path: |
