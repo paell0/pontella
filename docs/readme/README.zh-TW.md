@@ -8,7 +8,8 @@
 </h1>
 
 <b>透過自己的網路，使用另一台電腦的螢幕、鍵盤、滑鼠、攝影機和聲音。</b><br>
-Windows、Linux 和 macOS 可任意搭配。不需要帳號、雲端或線材。
+Windows、Linux 和 macOS 可任意搭配。不需要帳號、雲端或線材。<br>
+<a href="https://pontella.app/en/"><b>pontella.app</b></a>
 
 <br>
 
