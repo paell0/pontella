@@ -8,7 +8,8 @@
 </h1>
 
 <b>別のコンピューターのモニター、キーボード、マウス、カメラ、音声を、自分のネットワーク経由で使えます。</b><br>
-Windows、Linux、macOS を自由に組み合わせられます。アカウントもクラウドもケーブルも不要です。
+Windows、Linux、macOS を自由に組み合わせられます。アカウントもクラウドもケーブルも不要です。<br>
+<a href="https://pontella.app/en/"><b>pontella.app</b></a>
 
 <br>
 
