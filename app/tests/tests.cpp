@@ -2146,14 +2146,30 @@ private:
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
             QTest::qWait(30);
-            // On a busy machine the scroll bar can take longer to make room
-            (void)QTest::qWaitFor([&] { for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width()) return false; return true; }, 2000);
-            for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible()) QVERIFY2(r->widget()->width() <= r->viewport()->width(), qPrintable(QString("%1 at %2: %3 in %4").arg(name).arg(t.width()).arg(r->widget()->width()).arg(r->viewport()->width())));
-            for (auto *w : v.findChildren<QWidget *>()) if (w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w))) {
-                QVERIFY2(w->parentWidget()->rect().contains(w->geometry()), qPrintable(QString("%1 at %2: overflows \"%3\"").arg(name).arg(t.width()).arg(w->accessibleName())));
-                if (lang.isEmpty()) QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
-                QVERIFY2(!w->hasHeightForWidth() || w->height() >= w->heightForWidth(w->width()), qPrintable(QString("%1 at %2: clipped \"%3\"").arg(name).arg(t.width()).arg(w->property("text").toString())));
-            }
+            // Changing columns reparents controls. The scroll area can fit before
+            // the next layout pass assigns the labels and buttons their heights.
+            const auto isTextControl = [&v](QWidget *w) {
+                return w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w));
+            };
+            const auto layoutError = [&]() -> QString {
+                for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width())
+                    return QString("%1 in %2").arg(r->widget()->width()).arg(r->viewport()->width());
+                for (auto *w : v.findChildren<QWidget *>()) if (isTextControl(w)) {
+                    if (!w->parentWidget()->rect().contains(w->geometry())) return QString("overflows \"%1\"").arg(w->accessibleName());
+                    const int required = w->hasHeightForWidth() ? w->heightForWidth(w->width()) : 0;
+                    if (w->height() < required)
+                        return QString("clipped \"%1\" (%2 px high, needs %3 at width %4)").arg(w->property("text").toString()).arg(w->height()).arg(required).arg(w->width());
+                }
+                return {};
+            };
+            QString error;
+            const bool fits = QTest::qWaitFor([&] {
+                error = layoutError();
+                return error.isEmpty();
+            }, 2000);
+            QVERIFY2(fits, qPrintable(QString("%1 at %2: %3").arg(name).arg(t.width()).arg(error)));
+            if (lang.isEmpty()) for (auto *w : v.findChildren<QWidget *>()) if (isTextControl(w))
+                QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
             if (!dir.isEmpty()) for (const bool dark : {false, true}) { v.applyTheme(dark); QTest::qWait(10); v.grab().save(QString("%1/%2-%3-%4.png").arg(dir, name, dark ? "dark" : "light").arg(t.width())); }
         }
     }
