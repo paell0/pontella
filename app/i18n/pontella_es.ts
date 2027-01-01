@@ -246,8 +246,8 @@
         <translation>No está enchufada al otro equipo.</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows no deja usarla: mira Configuración → Privacidad → Cámara en el otro equipo.</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>El otro equipo no deja usarla: mira el permiso de la cámara en sus ajustes de privacidad.</translation>
     </message>
     <message>
         <source>Camera error: %1</source>

@@ -246,8 +246,8 @@
         <translation>未连接到另一台电脑。</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows 阻止了访问：请检查另一台电脑上的设置 → 隐私 → 相机。</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>另一台电脑阻止了访问：请在那台电脑的隐私设置中检查相机权限。</translation>
     </message>
     <message>
         <source>Camera error: %1</source>

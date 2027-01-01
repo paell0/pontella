@@ -246,8 +246,8 @@
         <translation>Sie ist nicht am anderen Computer angeschlossen.</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows blockiert den Zugriff: Prüfe Einstellungen → Datenschutz → Kamera auf dem anderen Computer.</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>Der andere Computer blockiert den Zugriff: Prüfe dort in den Datenschutzeinstellungen die Kameraberechtigung.</translation>
     </message>
     <message>
         <source>Camera error: %1</source>

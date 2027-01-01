@@ -246,8 +246,8 @@
         <translation>相手のコンピューターに接続されていません。</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows によってブロックされています：相手のコンピューターで「設定 → プライバシー → カメラ」を確認してください。</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>相手のコンピューターによってブロックされています：相手のプライバシー設定でカメラの許可を確認してください。</translation>
     </message>
     <message>
         <source>Camera error: %1</source>

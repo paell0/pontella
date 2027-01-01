@@ -10,11 +10,11 @@
 #include "desk.h"
 #include "layout.h"
 #include <QtGlobal>
+#include "macos/keys.h"
 #ifdef Q_OS_LINUX
 #include "video_linux.h"
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
-#include "macos/keys.h"
 #include <QDialog>
 #include <QSet>
 #endif
@@ -1121,6 +1121,34 @@ private Q_SLOTS:
         x.setChannel(nullptr);
         y.setChannel(nullptr);
     }
+    // Linux and macOS count bytes: 200 Japanese characters don't fit in a name there
+    void longFileNames()
+    {
+        const QString japanese = QString(200, QChar(u'語')) + ".txt", emoji = QString::fromUtf8("😀").repeated(150) + ".txt";
+        for (const auto &name : {japanese, emoji, QString(400, 'a') + ".txt"})
+            for (const bool limitBytes : {false, true}) {
+                const auto r = FileTransfer::sanitizeName(name, limitBytes);
+                QVERIFY(r.size() <= 200 && r.endsWith(".txt"));
+                QCOMPARE(QString::fromUtf8(r.toUtf8()), r); // no character split in half
+                QVERIFY(!limitBytes || r.toUtf8().size() <= 240);
+            }
+        QCOMPARE(FileTransfer::sanitizeName(QString(150, QChar(u'語')), false).size(), 150); // only characters count on Windows
+        // What arrives can be written here, also when it has to be numbered
+        QTemporaryDir t;
+        DiskWorker d(t.path());
+        QSignalSpy received(&d, &DiskWorker::received);
+        const auto j = QJsonDocument(QJsonObject{{"ruta", japanese}, {"largo", 1}}).toJson(QJsonDocument::Compact);
+        QByteArray n(4, 0);
+        qToLittleEndian(quint32(j.size()), n.data());
+        d.startWrite(1, 2);
+        d.writeChunk(1, n + j + 'a' + n + j + 'b');
+        d.finishWrite(1);
+        QCOMPARE(received.size(), 1);
+        const auto paths = received[0][1].toStringList();
+        QCOMPARE(paths.size(), 2);
+        QCOMPARE(readFile(paths[0]), QByteArray("a"));
+        QCOMPARE(readFile(paths[1]), QByteArray("b"));
+    }
     void systemNotification()
     {
         if (!qEnvironmentVariableIsSet("PONTELLA_NOTIFY")) QSKIP("manual only: shows a notification");
@@ -1151,6 +1179,77 @@ private Q_SLOTS:
         clipboard.read();
         QCOMPARE(clipboard.changes(), 2);
         QCOMPARE(other.size(), 2);
+    }
+    // The state that counts is the one at the time of copying, however long reading it takes
+    void clipboardCopiedWhileMuted()
+    {
+        // Answers reads only when told to, and notices copies late, like a backend that polls
+        struct SlowClipboard : ClipboardBackend {
+            std::unique_ptr<QMimeData> data;
+            std::function<void(const QMimeData *)> pending;
+            bool hold = false, unnoticed = false;
+            void set(std::unique_ptr<QMimeData> m) override { data = std::move(m); Q_EMIT changed(); }
+            void read(std::function<void(const QMimeData *)> done) override { if (hold) pending = std::move(done); else done(data.get()); }
+            void checkNow() override { if (std::exchange(unnoticed, false)) Q_EMIT changed(); }
+            void copy(const QString &t) { auto m = std::make_unique<QMimeData>(); m->setText(t); set(std::move(m)); }
+            void answer() { std::exchange(pending, {})(data.get()); }
+        } backend;
+        Clipboard clipboard(&backend);
+        QSignalSpy copied(&clipboard, &Clipboard::copied), files(&clipboard, &Clipboard::files);
+        const auto sent = [&] {
+            Clipboard::Clip c;
+            return !copied.isEmpty() && Clipboard::unpack(copied.last()[0].toByteArray(), &c) ? c.parts[0].data : QByteArray();
+        };
+        // Sharing is back on before the copy is read, also when it is read again on reconnect
+        clipboard.setMuted(true);
+        backend.copy("secret");
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        clipboard.resend();
+        QTest::qWait(200);
+        QCOMPARE(copied.size(), 0);
+        // ...or while the backend is still answering
+        clipboard.setMuted(true);
+        backend.hold = true;
+        backend.copy("slow secret");
+        QTRY_VERIFY(backend.pending);
+        clipboard.setMuted(false);
+        backend.answer();
+        QTest::qWait(200);
+        QCOMPARE(copied.size(), 0);
+        backend.hold = false;
+        // ...or before the backend has even noticed it
+        clipboard.setMuted(true);
+        auto m = std::make_unique<QMimeData>();
+        m->setText("unnoticed secret");
+        backend.data = std::move(m);
+        backend.unnoticed = true;
+        clipboard.setMuted(false);
+        backend.checkNow(); // the next poll
+        QTest::qWait(400);
+        QCOMPARE(copied.size(), 0);
+        // Images and files too
+        clipboard.setMuted(true);
+        auto image = std::make_unique<QMimeData>();
+        QImage pixels(8, 8, QImage::Format_RGB32);
+        pixels.fill(Qt::red);
+        image->setImageData(pixels);
+        backend.set(std::move(image));
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        QTemporaryDir t;
+        QVERIFY(writeFile(t.path() + "/secret.txt", "secret"));
+        clipboard.setMuted(true);
+        auto list = std::make_unique<QMimeData>();
+        list->setUrls({QUrl::fromLocalFile(t.path() + "/secret.txt")});
+        backend.set(std::move(list));
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        QCOMPARE(copied.size(), 0);
+        QCOMPARE(files.size(), 0);
+        // What is copied afterwards goes as usual
+        backend.copy("this one yes");
+        QTRY_COMPARE(sent(), QByteArray("this one yes"));
     }
     void clipboardBetweenSessions()
     {
@@ -1222,6 +1321,31 @@ private Q_SLOTS:
         QTRY_VERIFY(!user.net.link());
         sl.reset();
         su.reset();
+    }
+    // The other computer may run any system: don't send people to a Windows setting
+    void cameraBlockedMessage()
+    {
+#ifdef Q_OS_LINUX
+        QTemporaryDir t;
+        const auto camera = VirtualCamera::create(t.path()); // not opened: no device is touched
+        camera->onReport({{"error", "NotAllowedError"}});
+        QString state;
+        QVERIFY(QMetaObject::invokeMethod(camera.get(), "Estado", Q_RETURN_ARG(QString, state)));
+        const auto error = QJsonDocument::fromJson(state.toUtf8()).object()["error"].toString();
+        QVERIFY2(!error.isEmpty() && !error.contains("Windows"), qPrintable(error));
+#else
+        QSKIP("only Linux shows this message");
+#endif
+    }
+    void macIsoKeys()
+    {
+        // Spanish keyboard: the key left of 1 is evdev 41, the one next to left Shift is 86. An ISO Mac reports 10 and 50
+        QCOMPARE(int(Mac::keys[Mac::isoCode(10, true)]), 41);
+        QCOMPARE(int(Mac::keys[Mac::isoCode(50, true)]), 86);
+        QCOMPARE(Mac::macKey(41, true), 10);
+        QCOMPARE(Mac::macKey(86, true), 50);
+        QCOMPARE(Mac::macKey(41), 50); // other keyboards keep their codes
+        for (int i = 0; i < int(Mac::keys.size()); ++i) if (const int c = Mac::keys[Mac::isoCode(i, true)]) QCOMPARE(Mac::macKey(uint16_t(c), true), i);
     }
     void audioBuffer()
     {

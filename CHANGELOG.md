@@ -14,6 +14,14 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 - Select a computer to see its status and actions together. Numbered screens show which displays mirror each other. Review what you share before connecting.
 - The session view groups input and clipboard controls alongside camera and microphone activity. Incoming requests explain where to turn confirmation back on.
+
+### Fixed
+
+- Something copied while clipboard sharing is off can no longer be sent by turning it back on right away.
+- Linux: when the other computer blocks its camera, the message no longer blames Windows if it is a Mac or Linux.
+- Copying a file with a very long name in Japanese, Chinese or another non-Latin alphabet to a Linux or Mac computer no longer fails.
+- Mac with a European keyboard: the keys left of 1 and next to left Shift (º and < on a Spanish one) are no longer swapped.
+
 ## [0.3.2] - 2026-12-30
 
 It still connects to 0.3.1, 0.3.0 and 0.2.x.

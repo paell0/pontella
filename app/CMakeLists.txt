@@ -44,7 +44,7 @@ elseif(APPLE)
     "-framework AppKit" "-framework ApplicationServices" "-framework IOKit"
     "-framework AVFoundation" "-framework AudioToolbox"
     "-framework CoreMedia" "-framework CoreVideo" "-framework VideoToolbox"
-    "-framework ScreenCaptureKit" "-framework QuartzCore")
+    "-framework ScreenCaptureKit" "-framework QuartzCore" "-framework Carbon")
 else()
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(AV REQUIRED IMPORTED_TARGET libavcodec libavutil libswscale)

@@ -49,7 +49,13 @@ public:
 
     static QString defaultDir();
     static void cleanup(const QString &base); // older than a day
-    static QString sanitizeName(const QString &n);
+    // A name can take 255 UTF-16 units on Windows, but 255 bytes of UTF-8 on Linux and macOS
+#ifdef Q_OS_WIN
+    static constexpr bool NamesLimitedInBytes = false;
+#else
+    static constexpr bool NamesLimitedInBytes = true;
+#endif
+    static QString sanitizeName(const QString &n, bool limitBytes = NamesLimitedInBytes);
     static Listing scan(const QStringList &paths, const std::atomic<bool> &stop);
     std::function<int()> clipboardSeq = [] { return 0; }; // changes every time something is copied
 Q_SIGNALS:

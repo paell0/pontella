@@ -248,7 +248,7 @@ public:
         if (o.contains("error")) {
             const auto e = o["error"].toString();
             m_error = e == "NotReadableError" ? tr("Another program on the other computer is using it. Close it and try again.") : e == "NotFoundError" ? tr("It is not plugged into the other computer.")
-                : e == "NotAllowedError" ? tr("Windows is blocking it: check Settings → Privacy → Camera on the other computer.") : tr("Camera error: %1").arg(e);
+                : e == "NotAllowedError" ? tr("The other computer is blocking it: check the camera permission in its privacy settings.") : tr("Camera error: %1").arg(e);
         } else {
             m_error.clear();
             m_caps = o["capacidades"].toObject();
