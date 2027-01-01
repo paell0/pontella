@@ -6,6 +6,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
 - Connect using the direction and display mode of your last successful outgoing connection, or choose **Change mode** to review them first.
 - See this computer's local IPv4 address on the home screen. Hover over it for other addresses.
 
@@ -13,7 +14,6 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 - Select a computer to see its status and actions together. Numbered screens show which displays mirror each other. Review what you share before connecting.
 - The session view groups input and clipboard controls alongside camera and microphone activity. Incoming requests explain where to turn confirmation back on.
-
 ## [0.3.2] - 2026-12-30
 
 It still connects to 0.3.1, 0.3.0 and 0.2.x.
