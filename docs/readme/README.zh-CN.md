@@ -121,7 +121,7 @@ Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无
 | 无需额外硬件或线缆 | ❌ | ✅ |
 | 电脑之间复制粘贴 | ❌ | ✅ |
 | 免费且开源 | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | 无压缩画面、无额外延迟 | ✅ | ❌ |
 
 如果要玩快节奏游戏，或需要查看 BIOS，KVM 切换器仍是更好的选择。Pontella 适合在舒适的桌面上办公，不必额外购买设备，也不用拔插线缆。
@@ -132,7 +132,7 @@ Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无
 
 **Windows**：运行 `Pontella-<version>-instalador.exe`。安装程序尚未签名，因此 SmartScreen 会发出警告。
 
-**macOS 14 及以上，Apple Silicon：** 请下载 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行构建](../macos.md#build-and-test)。打开后，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。应用尚未经过 Apple 签名，macOS 会阻止首次打开，请在 **系统设置 → 隐私与安全性** 中允许打开。
+**macOS 14 及以上，Apple Silicon / Intel (0.4.0+)：** 请下载 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行构建](../macos.md#build-and-test)。打开后，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。应用尚未经过 Apple 签名，macOS 会阻止首次打开，请在 **系统设置 → 隐私与安全性** 中允许打开。
 
 - 要从 Mac 控制另一台电脑，请选择 **借出我的显示器**，按 **Control + Option + Esc** 返回 Mac。
 - 要从另一台电脑控制 Mac，请打开 **Mac 权限**，点击 **允许屏幕录制** 和 **允许辅助功能**，重新打开 Pontella，然后选择 **镜像** 或 **扩展**。
@@ -229,7 +229,7 @@ flowchart LR
 <details>
 <summary><b>支持 X11 或 macOS 吗？</b></summary>
 
-Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon 上运行。权限和设置说明见指南。
+Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon / Intel (0.4.0+) 上运行。权限和设置说明见指南。
 </details>
 
 ## 文档

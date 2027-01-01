@@ -28,7 +28,7 @@ body:
     attributes:
       label: Pontella version / Versión de Pontella
       description: The one in the installer's name / La del nombre del instalador
-      placeholder: 0.3.2
+      placeholder: 0.4.0
     validations:
       required: true
   - type: input

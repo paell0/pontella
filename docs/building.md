@@ -36,7 +36,7 @@ For [experimental Hyprland support](hyprland.md), add `-DPONTELLA_HYPRLAND=ON` t
 To let KDE Plasma *use* another computer's monitors you also need Extra CMake Modules, KGuiAddons, plasma-wayland-protocols and, from Plasma 6.8 on, KPipeWire. On Ubuntu 26.04:
 
 ```bash
-sudo apt install extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols
+sudo apt install extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols libxkbcommon-dev
 ```
 
 ## Compile

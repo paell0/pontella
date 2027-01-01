@@ -121,7 +121,7 @@ Développé sous Arch Linux avec Plasma 6, Ubuntu 24.04 et 26.04 avec GNOME, et 
 | Aucun matériel ni câble supplémentaire | ❌ | ✅ |
 | Copier-coller entre les ordinateurs | ❌ | ✅ |
 | Gratuit et open source | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | Image non compressée, sans latence ajoutée | ✅ | ❌ |
 
 Pour les jeux rapides, ou pour afficher le BIOS, un switch KVM reste préférable. Pontella sert à travailler sur un bon bureau sans acheter de switch KVM ni rebrancher de câbles.
@@ -132,7 +132,7 @@ Installez Pontella sur les **deux** ordinateurs. Téléchargez les paquets pour 
 
 **Windows** : lancez `Pontella-<version>-instalador.exe`. Il n’est pas encore signé, SmartScreen affichera donc un avertissement.
 
-**macOS 14 ou ultérieur, Apple Silicon :** téléchargez le [DMG](https://github.com/paell0/pontella/releases/latest) ou [compilez-le vous-même](../macos.md#build-and-test). Ouvrez-le, glissez **Pontella** dans **Applications**, éjectez l’image disque et ouvrez l’application. Autorisez l’accès au réseau local et les connexions entrantes sur un réseau de confiance. L’application n’est pas encore signée par Apple, macOS bloquera donc le premier lancement : autorisez-la dans **Réglages Système → Confidentialité et sécurité**.
+**macOS 14 ou ultérieur, Apple Silicon / Intel (0.4.0+) :** téléchargez le [DMG](https://github.com/paell0/pontella/releases/latest) ou [compilez-le vous-même](../macos.md#build-and-test). Ouvrez-le, glissez **Pontella** dans **Applications**, éjectez l’image disque et ouvrez l’application. Autorisez l’accès au réseau local et les connexions entrantes sur un réseau de confiance. L’application n’est pas encore signée par Apple, macOS bloquera donc le premier lancement : autorisez-la dans **Réglages Système → Confidentialité et sécurité**.
 
 - Pour contrôler un autre ordinateur depuis le Mac, choisissez **Lui prêter les miens**. Appuyez sur **Control + Option + Esc** pour revenir au Mac.
 - Pour contrôler le Mac depuis un autre ordinateur, ouvrez **Autorisations du Mac**, cliquez sur **Autoriser l’enregistrement de l’écran** et **Autoriser l’accessibilité**, relancez Pontella et choisissez **Dupliquer** ou **Étendre**.
@@ -229,7 +229,7 @@ Lorsque Windows est l’ordinateur contrôlé, les entrées n’atteignent ni le
 <details>
 <summary><b>Est-ce que cela fonctionne sous X11 ou macOS ?</b></summary>
 
-Sous Linux, Wayland est nécessaire. La [version macOS](../macos.md) fonctionne sur Apple Silicon. Vous trouverez les autorisations et la configuration dans le guide.
+Sous Linux, Wayland est nécessaire. La [version macOS](../macos.md) fonctionne sur Apple Silicon / Intel (0.4.0+). Vous trouverez les autorisations et la configuration dans le guide.
 </details>
 
 ## Documentation

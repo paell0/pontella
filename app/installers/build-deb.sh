@@ -10,7 +10,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 R=$T/pontella; mkdir -p "$R/DEBIAN" "$T/debian"
 
 K=OFF; dpkg --compare-versions "$VERSION_ID" ge 26.04 && K=ON # 24.04 does not have Plasma 6
-cmake -S .. -B "$T/c" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPONTELLA_TESTS=OFF -DCMAKE_SKIP_RPATH=ON -DPONTELLA_REQUIRE_KDE=$K >/dev/null
+cmake -S .. -B "$T/c" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPONTELLA_TESTS=OFF -DCMAKE_SKIP_RPATH=ON -DPONTELLA_REQUIRE_KDE=$K -DPONTELLA_HYPRLAND=$K >/dev/null
 ninja -C "$T/c" pontella
 CFLAGS="-O2 -D_FORTIFY_SOURCE=2 -fstack-protector-strong" LDFLAGS="-Wl,-z,relro,-z,now" ./stage.sh "$T/c" "$R"
 install -d "$R/usr/share/doc/pontella"

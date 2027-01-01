@@ -121,7 +121,7 @@ Arch Linux（Plasma 6）、Ubuntu 24.04 および 26.04（GNOME）、Windows 11 
 | 追加の機器やケーブルが不要 | ❌ | ✅ |
 | コンピューター間でのコピー＆ペースト | ❌ | ✅ |
 | 無料かつオープンソース | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | 非圧縮映像で遅延の増加なし | ✅ | ❌ |
 
 動きの速いゲームや BIOS 画面の確認には、今でも KVM スイッチのほうが向いています。Pontella は、専用機器を買ったりケーブルを差し替えたりせず、普段の快適なデスクで作業するためのツールです。
@@ -132,7 +132,7 @@ Arch Linux（Plasma 6）、Ubuntu 24.04 および 26.04（GNOME）、Windows 11 
 
 **Windows**：`Pontella-<version>-instalador.exe` を実行します。まだ署名されていないため、SmartScreen の警告が表示されます。
 
-**macOS 14 以降、Apple Silicon：** [DMG](https://github.com/paell0/pontella/releases/latest) をダウンロードするか、[自分でビルド](../macos.md#build-and-test)します。DMG を開き、**Pontella** を **アプリケーション** フォルダへドラッグしてからディスクイメージを排出し、アプリを起動します。信頼できるネットワークでは、ローカルネットワークへのアクセスと着信接続を許可してください。まだ Apple の署名がないため、初回起動は macOS にブロックされます。**システム設定 → プライバシーとセキュリティ** で許可します。
+**macOS 14 以降、Apple Silicon / Intel (0.4.0+)：** [DMG](https://github.com/paell0/pontella/releases/latest) をダウンロードするか、[自分でビルド](../macos.md#build-and-test)します。DMG を開き、**Pontella** を **アプリケーション** フォルダへドラッグしてからディスクイメージを排出し、アプリを起動します。信頼できるネットワークでは、ローカルネットワークへのアクセスと着信接続を許可してください。まだ Apple の署名がないため、初回起動は macOS にブロックされます。**システム設定 → プライバシーとセキュリティ** で許可します。
 
 - Mac から別のコンピューターを操作するには **自分のモニターを貸し出す** を選びます。Mac に戻るには **Control + Option + Esc** を押します。
 - 別のコンピューターから Mac を操作するには **Mac のアクセス権** を開き、**画面収録を許可** と **アクセシビリティを許可** を選んで Pontella を再起動し、**複製** または **拡張** を選びます。
@@ -229,7 +229,7 @@ Windows が操作される側の場合、管理者として実行中のウィン
 <details>
 <summary><b>X11 や macOS でも動きますか？</b></summary>
 
-Linux では Wayland が必要です。[macOS 版](../macos.md) は Apple Silicon で動作します。権限と設定についてはガイドをご覧ください。
+Linux では Wayland が必要です。[macOS 版](../macos.md) は Apple Silicon / Intel (0.4.0+) で動作します。権限と設定についてはガイドをご覧ください。
 </details>
 
 ## ドキュメント

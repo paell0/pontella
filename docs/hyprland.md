@@ -1,6 +1,6 @@
 # Hyprland (experimental)
 
-Build Pontella on the Hyprland computer to use another computer's monitors, keyboard and mouse. You can mirror an existing screen, extend your desktop with virtual monitors or combine both. This option is off in standard builds.
+Install Pontella on the Hyprland computer to use another computer's monitors, keyboard and mouse. You can mirror an existing screen, extend your desktop with virtual monitors or combine both. The Arch Linux and Ubuntu 26.04 packages include this backend from 0.4.0. Ubuntu 24.04 lacks the required Wayland and KDE development libraries. Source builds keep this option off by default.
 
 Follow the [Linux build instructions](building.md). Also install libxkbcommon, KGuiAddons 6, Extra CMake Modules and wayland-protocols with the staging image capture source, image copy capture and foreign toplevel list XML files. On Arch the additional packages are `libxkbcommon kguiaddons extra-cmake-modules wayland-protocols`.
 

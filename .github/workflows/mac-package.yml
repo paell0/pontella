@@ -41,6 +41,20 @@ jobs:
           ./app/macos/setup.sh
           ./app/macos/build.sh
           ./app/macos/package.sh "$RUNNER_TEMP/out"
+      - name: Capture the Spanish UI with test peers
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PONTELLA_SCREENSHOTS: ${{ runner.temp }}/screens
+        run: |
+          mkdir -p "$PONTELLA_SCREENSHOTS"
+          "$HOME/Library/Caches/pontella-build/build-macos/tests" windows:es
+          test -s "$PONTELLA_SCREENSHOTS/es-1-home-light-680.png"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: screens-${{ matrix.arch }}
+          path: ${{ runner.temp }}/screens/*.png
+          if-no-files-found: error
+          retention-days: 7
       - name: Check the installed app without build dependencies
         run: bash app/macos/check-dmg.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

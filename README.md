@@ -26,7 +26,7 @@ Windows, Linux and macOS. No account, no cloud, no cables.<br>
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-2563EB?style=flat-square)
 ![Status](https://img.shields.io/badge/status-in%20development-F59E0B?style=flat-square)
 
-**Download 0.3.2:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst) · [macOS](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-macOS-arm64.dmg)
+**[Download the latest stable version](https://pontella.app/#descargar)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux · macOS
 
 **Pontella for Mac:** [Mac guide](docs/macos.md) · [Build it yourself](docs/building.md#macos)
 
@@ -111,7 +111,7 @@ The app follows your system's light or dark theme, and is available in English, 
 <sub>¹ **Microphone on Windows:** needs [VB-CABLE](https://vb-audio.com/Cable/), a free driver you install separately.</sub><br>
 <sub>² **Camera on Linux:** needs the `v4l2loopback` module. On Ubuntu, the `.deb` package recommends it, so `apt` normally installs it too. On Arch it is optional: install `v4l2loopback-dkms`.</sub>
 
-Experimental [Hyprland support](docs/hyprland.md) is available when building from source.
+Experimental [Hyprland support](docs/hyprland.md) is included in the Arch Linux and Ubuntu 26.04 packages from 0.4.0 (Hyprland 0.57.2 or later).
 
 Developed on Arch Linux with Plasma 6, Ubuntu 24.04 and 26.04 with GNOME, and Windows 11. On Linux it needs Wayland. Windows 10 (1809 or later) should work, except for the virtual camera, but has not been tested.
 
@@ -123,18 +123,18 @@ Developed on Arch Linux with Plasma 6, Ubuntu 24.04 and 26.04 with GNOME, and Wi
 | No extra hardware or cables | ❌ | ✅ |
 | Copy and paste between computers | ❌ | ✅ |
 | Free and open source | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | Uncompressed picture, no added delay | ✅ | ❌ |
 
 For fast games, or to see the BIOS, a KVM switch is still the better choice. Pontella is for working on a good desk without buying one or moving cables.
 
 ## Install
 
-Install Pontella on **both** computers. Download 0.3.2 for [Windows](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella_0.3.2_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.2/pontella-0.3.2-1-x86_64.pkg.tar.zst), [macOS](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-macOS-arm64.dmg), see [all releases](https://github.com/paell0/pontella/releases), or [build it yourself](docs/building.md#packages). Use the same version on both.
+Install Pontella on **both** computers. [Download the latest release](https://github.com/paell0/pontella/releases/latest) or [build it yourself](docs/building.md#packages). Use the same version on both.
 
 **Windows**: run `Pontella-<version>-instalador.exe`. It is not signed yet, so SmartScreen will warn you.
 
-**macOS 14 or later, Apple Silicon:** download the [DMG](https://github.com/paell0/pontella/releases/download/v0.3.2/Pontella-0.3.2-macOS-arm64.dmg) or [build it from source](docs/macos.md#build-and-test). Open it, drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. It is not signed by Apple yet, so macOS will block the first launch: allow it in **System Settings → Privacy & Security**.
+**macOS 14 or later, Apple Silicon / Intel (0.4.0+):** download the [DMG](https://github.com/paell0/pontella/releases/latest) or [build it from source](docs/macos.md#build-and-test). Open it, drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. It is not signed by Apple yet, so macOS will block the first launch: allow it in **System Settings → Privacy & Security**.
 
 - To control another computer from the Mac, choose **Lend it mine**. Press **Control + Option + Esc** to return to the Mac. Use **Switch to…** to resume.
 - To control the Mac from another computer, open **Mac permissions**, click **Allow screen recording** and **Allow accessibility**, then quit and reopen Pontella. Choose **Use its monitors** and either **Mirror** or **Extend**.
@@ -231,7 +231,7 @@ When Windows is the computer being controlled, input doesn't reach windows runni
 <details>
 <summary><b>Does it work on X11 or macOS?</b></summary>
 
-Linux requires Wayland. The [macOS version](docs/macos.md) runs on Apple Silicon. See [Install](#install) for permissions and setup.
+Linux requires Wayland. The [macOS version](docs/macos.md) runs on Apple Silicon / Intel (0.4.0+). See [Install](#install) for permissions and setup.
 </details>
 
 ## Documentation

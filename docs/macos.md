@@ -1,10 +1,10 @@
 # Pontella on Mac
 
-This version of Pontella for **Apple Silicon** (`arm64`) requires **macOS 14 or later**. It uses version 2 of the [Pontella protocol](protocol.md). It is best to install the same Pontella version on both computers.
+This version of Pontella for **Apple Silicon** (`arm64`) and **Intel** (`x86_64`) requires **macOS 14 or later**. It uses version 2 of the [Pontella protocol](protocol.md). It is best to install the same Pontella version on both computers.
 
 ## Install
 
-1. Download `Pontella-<version>-macOS-arm64.dmg` from the [latest release](https://github.com/paell0/pontella/releases/latest), or build it as described below, and open it. Drag **Pontella** to **Applications** and eject the disk image. If you already have `Pontella.app`, you can also copy it directly.
+1. Download `Pontella-<version>-macOS-arm64.dmg` (Apple Silicon) or `Pontella-<version>-macOS-x86_64.dmg` (Intel, from 0.4.0) from the [latest release](https://github.com/paell0/pontella/releases/latest), or build it as described below, and open it. Drag **Pontella** to **Applications** and eject the disk image. If you already have `Pontella.app`, you can also copy it directly.
 2. Open **Pontella** from **Applications**. The app bundles Qt, FFmpeg, x264 and OpenSSL. The DMG does not install drivers or services.
 3. On a trusted network, allow **Local Network** access and incoming connections for Pontella if macOS asks. Put both computers on the same network.
 
@@ -62,7 +62,7 @@ You need Xcode Command Line Tools with a recent SDK, Python 3 with `venv` and `p
 
 - `setup.sh` downloads the tools and Qt, verifies the SHA-256 of the pkgconf, OpenSSL, x264 and FFmpeg source archives and builds them in `~/Library/Caches/pontella-build/`. Set an absolute `PONTELLA_CACHE` path to relocate all three steps and adjust parallelism with `JOBS` (4 by default). It needs neither `sudo` nor Homebrew.
 - `build.sh` builds Release and runs CTest. Automated tests use headless Qt, local connections and test data. `tests macPermissions macReceiver` checks permission prompts and the session window with simulated video and audio. `tests-mac` covers Retina, keyboard and mouse through in-memory AppKit events, video, sound, a private pasteboard and the viewer.
-- `package.sh` collects the `arm64` binaries, signs and checks the bundle, verifies OpenSSL loading and creates the DMG with the Applications link. It stores the app, DMG and SHA-256 checksum in `dist/<version>/`. If they already exist, choose another folder: `./app/macos/package.sh dist/another-copy`. To verify the image, run `shasum -a 256 -c *.dmg.sha256` from the output folder.
+- `package.sh` collects binaries for the build machine’s architecture, signs and checks the bundle, verifies OpenSSL loading and creates the DMG with the Applications link. It stores the app, DMG and SHA-256 checksum in `dist/<version>/`. If they already exist, choose another folder: `./app/macos/package.sh dist/another-copy`. To verify the image, run `shasum -a 256 -c *.dmg.sha256` from the output folder.
 
 **Optional display tests:** they require a graphical session, screen and accessibility permissions and the virtual display API. They capture only the temporary displays they create and remove them at the end. They check video, pause, color mirroring and a local session with two monitors. Keyboard and mouse events are checked in memory without posting them to the desktop. These tests do not capture sound or save images. ScreenCaptureKit needs the Cocoa event loop.
 

@@ -121,7 +121,7 @@ Entwickelt auf Arch Linux mit Plasma 6, Ubuntu 24.04 und 26.04 mit GNOME sowie W
 | Keine zusätzliche Hardware oder Kabel | ❌ | ✅ |
 | Zwischen den Computern kopieren und einfügen | ❌ | ✅ |
 | Kostenlos und Open Source | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | Unkomprimiertes Bild ohne zusätzliche Verzögerung | ✅ | ❌ |
 
 Für schnelle Spiele oder um das BIOS zu sehen, ist ein KVM-Switch weiterhin die bessere Wahl. Pontella ist dafür gedacht, an einem guten Arbeitsplatz zu arbeiten, ohne einen KVM-Switch zu kaufen oder Kabel umzustecken.
@@ -132,7 +132,7 @@ Installiere Pontella auf **beiden** Computern. Die Pakete für Windows, Ubuntu 2
 
 **Windows**: Starte `Pontella-<version>-instalador.exe`. Das Installationsprogramm ist noch nicht signiert, deshalb warnt SmartScreen.
 
-**macOS 14 oder neuer, Apple Silicon:** Lade das [DMG](https://github.com/paell0/pontella/releases/latest) herunter oder [baue es selbst](../macos.md#build-and-test). Öffne es, ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Die App ist noch nicht von Apple signiert, deshalb blockiert macOS den ersten Start: Gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
+**macOS 14 oder neuer, Apple Silicon / Intel (0.4.0+):** Lade das [DMG](https://github.com/paell0/pontella/releases/latest) herunter oder [baue es selbst](../macos.md#build-and-test). Öffne es, ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Die App ist noch nicht von Apple signiert, deshalb blockiert macOS den ersten Start: Gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
 
 - Um einen anderen Computer vom Mac aus zu bedienen, wähle **Meine verleihen**. Mit **Control + Option + Esc** kehrst du zum Mac zurück.
 - Um den Mac von einem anderen Computer aus zu bedienen, öffne **Mac-Berechtigungen**, klicke auf **Bildschirmaufnahme erlauben** und **Bedienungshilfen erlauben**, starte Pontella neu und wähle **Spiegeln** oder **Erweitern**.
@@ -229,7 +229,7 @@ Wenn Windows der gesteuerte Computer ist, erreichen Eingaben keine Fenster mit A
 <details>
 <summary><b>Funktioniert es unter X11 oder macOS?</b></summary>
 
-Unter Linux wird Wayland benötigt. Die [macOS-Version](../macos.md) läuft auf Apple Silicon. Hinweise zu Berechtigungen und Einrichtung stehen in der Anleitung.
+Unter Linux wird Wayland benötigt. Die [macOS-Version](../macos.md) läuft auf Apple Silicon / Intel (0.4.0+). Hinweise zu Berechtigungen und Einrichtung stehen in der Anleitung.
 </details>
 
 ## Dokumentation

@@ -121,7 +121,7 @@ Desenvolvido no Arch Linux com Plasma 6, Ubuntu 24.04 e 26.04 com GNOME, e Windo
 | Sem hardware nem cabos extras | ❌ | ✅ |
 | Copiar e colar entre computadores | ❌ | ✅ |
 | Gratuito e de código aberto | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | Imagem sem compressão, sem atraso adicional | ✅ | ❌ |
 
 Para jogos rápidos, ou para ver a BIOS, um switch KVM ainda é a melhor opção. O Pontella foi feito para trabalhar em uma boa mesa sem comprar um nem mexer em cabos.
@@ -132,7 +132,7 @@ Instale o Pontella nos **dois** computadores. Baixe os pacotes para Windows, Ubu
 
 **Windows**: execute `Pontella-<version>-instalador.exe`. Ele ainda não é assinado, por isso o SmartScreen mostra um aviso.
 
-**macOS 14 ou posterior, Apple Silicon:** baixe o [DMG](https://github.com/paell0/pontella/releases/latest) ou [compile você mesmo](../macos.md#build-and-test). Abra-o, arraste **Pontella** para **Aplicativos**, ejete a imagem e abra o aplicativo. Permita o acesso à rede local e conexões de entrada em uma rede confiável. O aplicativo ainda não é assinado pela Apple, então o macOS bloqueará a primeira abertura: autorize-a em **Ajustes do Sistema → Privacidade e Segurança**.
+**macOS 14 ou posterior, Apple Silicon / Intel (0.4.0+):** baixe o [DMG](https://github.com/paell0/pontella/releases/latest) ou [compile você mesmo](../macos.md#build-and-test). Abra-o, arraste **Pontella** para **Aplicativos**, ejete a imagem e abra o aplicativo. Permita o acesso à rede local e conexões de entrada em uma rede confiável. O aplicativo ainda não é assinado pela Apple, então o macOS bloqueará a primeira abertura: autorize-a em **Ajustes do Sistema → Privacidade e Segurança**.
 
 - Para controlar outro computador a partir do Mac, escolha **Emprestar os meus**. Pressione **Control + Option + Esc** para voltar ao Mac.
 - Para controlar o Mac a partir de outro computador, abra **Permissões do Mac**, clique em **Permitir gravação da tela** e **Permitir acessibilidade**, reabra o Pontella e escolha **Duplicar** ou **Estender**.
@@ -229,7 +229,7 @@ Quando o Windows é o computador controlado, as entradas não chegam a janelas e
 <details>
 <summary><b>Funciona no X11 ou no macOS?</b></summary>
 
-No Linux, é necessário usar Wayland. A [versão para macOS](../macos.md) funciona em Apple Silicon. Consulte o guia para permissões e configuração.
+No Linux, é necessário usar Wayland. A [versão para macOS](../macos.md) funciona em Apple Silicon / Intel (0.4.0+). Consulte o guia para permissões e configuração.
 </details>
 
 ## Documentação
