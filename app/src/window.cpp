@@ -279,8 +279,8 @@ private:
 class ComputerButton : public QPushButton
 {
 public:
-    ComputerButton(const QString &name, const QString &detail, Landscape scene, ColorMember status)
-        : QPushButton(escape(name)), m_name(name), m_detail(detail), m_scene(scene), m_status(status)
+    ComputerButton(const QString &name, const QString &detail, ColorMember status)
+        : QPushButton(escape(name)), m_name(name), m_detail(detail), m_status(status)
     {
         initControl(this);
         setFont(makeFont(font(), 15, true));
@@ -302,12 +302,11 @@ protected:
         p.setPen(isChecked() ? QPen(c.accent) : QPen(Qt::NoPen));
         p.setBrush(isChecked() ? c.accentSoft : underMouse() ? c.raised : c.side);
         p.drawRoundedRect(r, 10, 10);
-        if (m_status == &Colors::offline) p.setOpacity(.6);
-        drawComputer(p, m_compact ? QRectF(width() / 2. - 24, 6, 48, 34) : QRectF(10, 15, 58, 41), m_scene);
-        p.setOpacity(1);
+        const QRectF icon = m_compact ? QRectF(width() / 2. - 14, 8, 28, 28) : QRectF(13, 21, 30, 30);
+        drawMonitor(p, icon, isChecked() ? c.accentText : c.muted);
         p.setPen(c.text);
-        const int space = width() - (m_compact ? 14 : 102);
-        const int x = m_compact ? 7 : 76;
+        const int space = width() - (m_compact ? 14 : 81);
+        const int x = m_compact ? 7 : 55;
         const int flags = m_compact ? Qt::AlignCenter : Qt::AlignVCenter;
         if (m_compact) p.setFont(makeFont(font(), 13, true));
         p.drawText(x, m_compact ? 39 : 11, space, 24, flags, p.fontMetrics().elidedText(m_name, Qt::ElideRight, space));
@@ -322,7 +321,6 @@ protected:
 private:
     static QString escape(QString name) { return name.replace('&', "&&"); }
     QString m_name, m_detail;
-    Landscape m_scene;
     ColorMember m_status;
     bool m_compact = false;
 };
@@ -834,7 +832,7 @@ void Window::buildHome()
     footer->setObjectName("localComputer");
     auto *row = boxLayout(footer, QBoxLayout::LeftToRight, 12, {20, 12, 20, 12});
     auto *local = new QHBoxLayout;
-    local->addWidget(new Icon(Icon::Computer, {32, 32}));
+    local->addWidget(new Icon(Icon::Computer, {25, 25}, &Colors::muted));
     auto *name = new Label(m_self->name(), 14, true);
     name->setToolTip("<qt>" + m_self->name().toHtmlEscaped() + "</qt>");
     local->addWidget(name, 1);
@@ -909,11 +907,6 @@ void Window::buildHome()
     addSection(m_nearbyBox, tr("On this network"), m_nearbyCount, m_nearbyList);
     auto *ve = boxLayout(m_empty = new QWidget, QBoxLayout::TopToBottom, 12, {10, 10, 10, 10});
     ve->addStretch();
-    auto *welcome = new QHBoxLayout;
-    welcome->addStretch();
-    welcome->addWidget(new ComputerArt(285, 185), 4);
-    welcome->addStretch();
-    ve->addLayout(welcome, 2);
     for (auto *l : {new Label(tr("No computers in your list yet"), 18, true), new Label(tr("Open Pontella on the other computer, on this same network, and it will show up here so you can pair them once. If it doesn't, type its IP address."), 14, false, &Colors::muted)}) { l->setAlignment(Qt::AlignCenter); ve->addWidget(l); }
     ve->addStretch();
     h->bodyLayout->addWidget(m_empty, 1);
@@ -930,11 +923,8 @@ void Window::buildHome()
     status->addWidget(m_homeInfo = new Label({}, 13, false, &Colors::muted));
     status->addStretch();
     detail->addLayout(status);
-    auto *picture = new QHBoxLayout;
-    picture->addStretch();
-    picture->addWidget(m_homeArt = new ComputerArt(380, 260), 6);
-    picture->addStretch();
-    detail->addLayout(picture, 1);
+    detail->addWidget(m_homeDesk = new Desk, 1);
+    detail->addWidget(m_homeIcon = new Icon(Icon::Computer, {68, 68}, &Colors::muted), 1, Qt::AlignCenter);
     detail->addWidget(m_previous = new Label({}, 14, false, &Colors::muted));
     m_previous->setAlignment(Qt::AlignCenter);
     auto *actions = new QHBoxLayout;
@@ -974,8 +964,7 @@ void Window::buildHome()
     connect(m_addrEdit, &QLineEdit::returnPressed, this, &Window::pairManual);
     h->onResizeMode = [this, row, detail](bool narrow) {
         detail->setSpacing(narrow ? 6 : 10);
-        m_homeArt->setMinimumHeight(narrow ? 62 : 92);
-        m_homeArt->setMaximumHeight(narrow ? 105 : 260);
+        m_homeDesk->setMaximumHeight(narrow ? 92 : 214);
         arrangeComputers();
         row->setDirection(narrow ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
         row->setSpacing(narrow ? 6 : 12);
@@ -987,7 +976,7 @@ void Window::buildHome()
         if (!e) return;
         m_dialingName = e->name;
         showMessage(Kind::Forget, tr("Forget “%1”?").arg(e->name), tr("To connect them again you will have to pair them again."), tr("Forget"), tr("Cancel"), e->system);
-        m_onYes = [this, h = e->fingerprint] { m_self->forget(h); showHome(); };
+        m_onYes = [this, h = e->fingerprint] { m_lastDisplays.remove(h); m_self->forget(h); showHome(); };
     });
     connect(m_askBtn, &QPushButton::clicked, this, [this, selected] {
         if (const auto *e = selected()) { auto c = *e; c.autoAccept = {}; m_self->save(c); }
@@ -1030,21 +1019,23 @@ void Window::buildSetup()
     v->addWidget(m_setupPeer = new Label({}, 23, true));
     f->insertLayout(1, v, 1);
     // Each group in its own container so radios in one don't uncheck the other
-    const auto addGroup = [h](const QString &t, QBoxLayout::Direction d) {
+    const auto addGroup = [h](Label *title, QBoxLayout::Direction d) {
         auto *v = new QVBoxLayout;
         v->setSpacing(6);
-        v->addWidget(new Label(t, 16, true));
+        v->addWidget(title);
         auto *w = new QWidget;
-        w->setAccessibleName(t);
+        w->setAccessibleName(title->text());
         auto *l = boxLayout(w, d, 6);
         v->addWidget(w);
         h->topLayout->addLayout(v);
         return l;
     };
-    auto *gd = addGroup(tr("Direction"), QBoxLayout::LeftToRight);
+    auto *directionTitle = new Label(tr("Direction"), 16, true);
+    auto *gd = addGroup(directionTitle, QBoxLayout::LeftToRight);
     gd->addWidget(m_dirRadio[0] = new Option<QRadioButton>(tr("Use its monitors"), false), 1);
     gd->addWidget(m_dirRadio[1] = new Option<QRadioButton>(tr("Lend it mine"), false), 1);
-    auto *gm = addGroup(tr("Display mode"), QBoxLayout::TopToBottom);
+    auto *modeTitle = new Label(tr("Display mode"), 16, true);
+    auto *gm = addGroup(modeTitle, QBoxLayout::TopToBottom);
     for (int i = 0; i < 3; ++i) gm->addWidget(m_modeRadio[i] = new Option<QRadioButton>(modeName(Mode(i)), true, i), 1);
     h->bottomLayout->addWidget(m_connectBtn = new Button(tr("Connect now"), Button::Primary, true));
 
@@ -1056,27 +1047,24 @@ void Window::buildSetup()
     h->bodyLayout->addStretch();
     auto *share = new CardBox(&Colors::bg, &Colors::border);
     auto *info = boxLayout(share, QBoxLayout::LeftToRight, 12, {12, 12, 12, 12});
-    info->addWidget(new Icon(Icon::Computer, {28, 28}));
+    info->addWidget(new Icon(Icon::Computer, {23, 23}, &Colors::muted));
     info->addWidget(m_sharing = new Label({}, 14, false), 1);
-    h->onResizeMode = [this, h, gm, share](bool narrow) {
+    h->onResizeMode = [this, h, gm, share, info, directionTitle, modeTitle](bool narrow) {
+        directionTitle->setVisible(!narrow);
+        modeTitle->setVisible(!narrow);
+        info->setContentsMargins(narrow ? QMargins(8, 6, 8, 6) : QMargins(12, 12, 12, 12));
         gm->setDirection(narrow ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
         // Keep the sharing notice above the fold, even with a scrollable preview.
         if (narrow) h->bodyLayout->insertWidget(1, share);
         else h->bodyLayout->addWidget(share);
         h->bodyLayout->setSpacing(narrow ? 6 : 12);
-        m_desk->setMaximumHeight(narrow ? 148 : 246);
+        m_desk->setMaximumHeight(narrow ? 100 : 198);
     };
     connect(back, &QPushButton::clicked, this, [this] { showHome(); });
     for (auto *r : {m_dirRadio[0], m_dirRadio[1], m_modeRadio[0], m_modeRadio[1], m_modeRadio[2]}) connect(r, &QRadioButton::toggled, this, [this](bool on) { if (on) refreshDesk(); });
     connect(m_connectBtn, &QPushButton::clicked, this, [this] {
-        const auto *q = m_self->peer(m_selected);
-        if (!q) { showHome(); return; }
-        auto e = *q;
-        const auto role = chosenRole();
-        e.mode = chosenMode();
-        e.role = toText(role);
-        m_self->save(e);
-        dialPeer(e.fingerprint, role, e.mode);
+        if (!m_self->peer(m_selected)) { showHome(); return; }
+        dialPeer(m_selected, chosenRole(), chosenMode());
     });
 }
 
@@ -1097,7 +1085,7 @@ void Window::buildMessage()
     h->topLayout->addWidget(m_peerCard.box, 1);
     h->bottomLayout->addWidget(m_selfBottomCard.box);
     auto *vq = boxLayout(m_whoBox = new QWidget, QBoxLayout::TopToBottom, 10);
-    vq->addWidget(m_senderArt = new ComputerArt(196, 138), 1);
+    vq->addWidget(new Icon(Icon::Computer, {44, 44}, &Colors::muted), 0, Qt::AlignCenter);
     vq->addWidget(m_whoName = new Label({}, 18, true));
     vq->addWidget(m_whoSystem = new Label({}, 13, false, &Colors::muted));
     vq->addWidget(m_pairedBadge = new Badge(tr("Paired"), &Colors::onlineText, &Colors::onlineSoft, true), 0, Qt::AlignCenter);
@@ -1148,8 +1136,6 @@ void Window::buildMessage()
     connect(m_noBtn, &QPushButton::clicked, this, [this] { if (m_updater && m_dropClock.isValid()) m_updater->checkIfEnabled(); m_dropClock.invalidate(); m_retryTimer.stop(); if (m_net->link()) m_net->closeLink(); else showHome(); });
     h->onResizeMode = [=, this](bool narrow) {
         for (auto *l : {h->topLayout, vq}) l->setDirection(narrow ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
-        m_senderArt->setMinimumHeight(narrow ? 52 : 135);
-        m_senderArt->setMaximumSize(narrow ? QSize(95, 68) : QSize(196, 138));
         m_arrowIcon->setHorizontal(narrow);
         for (auto *l : {m_whoName, m_whoSystem}) l->setAlignment(narrow ? Qt::AlignLeft | Qt::AlignVCenter : Qt::AlignCenter);
         h->bottom->setVisible(!narrow && m_kind == Kind::Dropped); // redundant in single-column layout: it's this same computer
@@ -1241,7 +1227,7 @@ void Window::buildConnected()
     v->addWidget(m_controlLabel = new Label({}, 13, false, &Colors::muted));
     h->bodyLayout->addWidget(m_shortcutBox);
     h->onResizeMode = [this, h](bool narrow) {
-        m_activeDesk->setMaximumHeight(narrow ? 176 : 242);
+        m_activeDesk->setMaximumHeight(narrow ? 120 : 198);
         const bool visible = !m_controlBox->isHidden();
         if (narrow) h->bodyLayout->addWidget(m_controlBox);
         else h->topLayout->addWidget(m_controlBox);
@@ -1342,7 +1328,6 @@ void Window::selectComputer(const QString &key)
     const bool online = !e || m_net->findDiscovered(e->fingerprint);
     m_homeName->setText(name);
     m_homeInfo->setText(systemLabel(system) + (e ? QString() : " · " + nearby.address));
-    m_homeArt->setScene(landscapeFor(system), online);
     static_cast<Badge *>(m_homeStatus)->set(!e ? tr("New computer") : online ? tr("Online") : tr("Not seen now"),
         !e ? &Colors::accentText : online ? &Colors::onlineText : &Colors::muted,
         !e ? &Colors::accentSoft : online ? &Colors::onlineSoft : &Colors::offlineSoft);
@@ -1350,12 +1335,21 @@ void Window::selectComputer(const QString &key)
     m_forgetBtn->setAccessibleName(tr("Forget “%1”").arg(name));
     const bool canConnect = m_net->canDo(Role::Use) || m_net->canDo(Role::Lend);
     const bool repeat = e && canRepeat(*e);
+    const bool hasLast = e && (e->role == toText(Role::Lend) || e->role == toText(Role::Use));
+    m_homeIcon->setVisible(!hasLast);
+    m_homeDesk->setVisible(hasLast);
+    if (hasLast) {
+        const auto role = e->role == toText(Role::Lend) ? Role::Lend : Role::Use;
+        const int known = m_lastDisplays.value(e->fingerprint);
+        m_homeDesk->showLayout(m_self->name(), name, role, e->mode, known, !known);
+        m_homeDesk->setAccessibleName(tr("Last used") + " · " + modeName(e->mode));
+    }
     m_changeMode->setVisible(repeat);
     m_homeAction->setVisible(!e || canConnect);
     m_homeAction->setText(e ? tr("Connect") : tr("Pair"));
     m_homeAction->setAccessibleName((e ? tr("Connect to “%1”") : tr("Pair with “%1”")).arg(name));
     QString last;
-    if (repeat) last = tr("Last used") + " · " + (e->role == toText(Role::Lend) ? tr("You lend your monitors") : tr("You use its monitors")) + " · " + modeName(e->mode);
+    if (hasLast && canConnect) last = tr("Last used") + " · " + (e->role == toText(Role::Lend) ? tr("You lend your monitors") : tr("You use its monitors")) + " · " + modeName(e->mode);
     else if (e && !canConnect) last = tr("This computer can't lend its monitors or use another one's yet.");
     m_previous->setText(last);
     m_previous->setVisible(!last.isEmpty());
@@ -1396,7 +1390,7 @@ void Window::rebuildLists()
     clearLayout(m_nearbyList);
     QStringList keys;
     const auto add = [&](QVBoxLayout *list, const QString &key, const QString &name, const QString &system, const QString &detail, ColorMember status) {
-        auto *b = new ComputerButton(name, systemLabel(system) + " · " + detail, landscapeFor(system), status);
+        auto *b = new ComputerButton(name, systemLabel(system) + " · " + detail, status);
         b->setProperty("key", key);
         keys << key;
         list->addWidget(b);
@@ -1462,6 +1456,7 @@ void Window::showHome(const QString &banner, bool isError)
     m_banner->setVisible(!banner.isEmpty());
     if (m_pages->currentIndex() == Home) { if (!banner.isEmpty()) m_sheets[Home]->scrollTop(); return; }
     m_pages->setCurrentIndex(Home);
+    selectComputer(m_homeKey);
     m_sheets[Home]->scrollTop();
     refreshAddresses();
     // A changed selection must never turn Enter into a call.
@@ -1489,7 +1484,6 @@ void Window::showMessage(Kind kind, const QString &title, const QString &text, c
     m_peerCard.detail->setText(systemLabel(system));
     m_peerCard.detail->setVisible(!system.isEmpty());
     m_whoBox->setVisible(solo);
-    m_senderArt->setScene(landscapeFor(system));
     m_whoName->setText(m_dialingName);
     m_whoSystem->setText(systemLabel(system));
     m_sheets[Message]->bottom->setVisible(kind == Kind::Dropped && !m_sheets[Message]->isNarrow());
@@ -1615,7 +1609,8 @@ void Window::refreshDesk()
     const auto local = m_parts.monitors().size();
     const QString n = quote(q->name);
     m_lastUsed->setVisible(q->role == toText(role) && q->mode == mode);
-    m_desk->showLayout(m_self->name(), q->name, role, mode, int(local), true);
+    const int known = lending ? int(local) : q->role == toText(Role::Use) ? m_lastDisplays.value(m_selected) : 0;
+    m_desk->showLayout(m_self->name(), q->name, role, mode, known, true);
     QString sharing = lending ? tr("You work on %1 from here, with your keyboard and mouse. ").arg(n) : tr("The keyboard and mouse of %1 control this computer. ").arg(n);
     QString t;
     if (mode == Mode::Extend) t += lending ? tr("Your monitors become new displays for %1.").arg(n) : tr("Its monitors become new displays for this computer.");
@@ -1634,7 +1629,7 @@ void Window::refreshDesk()
     m_sharing->setText(sharing.simplified());
     m_explain->setText(t);
     m_desk->setAccessibleName(tr("Drawing of how the desk will look"));
-    m_desk->setAccessibleDescription(t);
+    m_desk->setAccessibleDescription(m_desk->accessibleDescription() + ". " + t);
 }
 
 void Window::dialPeer(const QByteArray &fingerprint, Role role, Mode mode)
@@ -1655,6 +1650,18 @@ void Window::dialPeer(const QByteArray &fingerprint, Role role, Mode mode)
 
 void Window::onOpened()
 {
+    // Only a call that we placed and actually opened sets the next quick-connect choice.
+    const auto *link = m_net->link();
+    if (!link->incoming()) {
+        m_lastDisplays.remove(link->peer().fingerprint);
+        const auto *peer = m_self->peer(link->peer().fingerprint);
+        if (peer && (peer->role != toText(link->role()) || peer->mode != link->mode())) {
+            auto updated = *peer;
+            updated.role = toText(link->role());
+            updated.mode = link->mode();
+            m_self->save(updated);
+        }
+    }
     m_dropClock.invalidate();
     m_errorText.clear();
     m_onYes = nullptr;
@@ -1760,6 +1767,7 @@ void Window::refreshConnected()
         ? (lending ? tr("The other computer's screen is shown here, plus %1 extending it.").arg(monitorCountText(n - 1))
                    : tr("This computer's screen is shown on the other one, plus %1 extending it.").arg(monitorCountText(n - 1)))
         : (lending ? tr("The other computer's screen is shown here.") : tr("This computer's screen is shown on the other one."));
+    if (n && m_net->lastOutgoing()) m_lastDisplays.insert(m_session->peerFingerprint(), n);
     m_layoutBox->setVisible(n);
     m_activeDesk->showLayout(m_self->name(), m_dialingName, m_session->role(), mode, n, false);
     m_activeDesk->setAccessibleName(t);

@@ -1,9 +1,7 @@
 #include "desk.h"
 #include <QPainter>
 #include <QPainterPath>
-#include <QStyle>
-#include <QVariantAnimation>
-#include <cmath>
+#include <algorithm>
 
 static const Colors Dark{
     .bg = 0x111926, .side = 0x162131, .card = 0x1B283C, .raised = 0x23334B, .border = 0x2B3E59, .borderStrong = 0x3E5678, .field = 0x5B789F,
@@ -31,6 +29,21 @@ QFont makeFont(QFont f, int px, bool bold)
     return f;
 }
 
+void drawMonitor(QPainter &p, const QRectF &bounds, QColor color)
+{
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing);
+    p.translate(bounds.center());
+    const qreal side = qMin(bounds.width(), bounds.height());
+    p.scale(side / 32, side / 32);
+    p.setPen(QPen(color, side > 40 ? 1.2 : 1.8, Qt::SolidLine, Qt::RoundCap));
+    p.setBrush(Qt::NoBrush);
+    p.drawRoundedRect(QRectF(-14, -12, 28, 19), 2, 2);
+    p.drawLine(QPointF(0, 7), QPointF(0, 12));
+    p.drawLine(QPointF(-6, 12), QPointF(6, 12));
+    p.restore();
+}
+
 void Icon::paintEvent(QPaintEvent *)
 {
     const auto &c = colors();
@@ -41,29 +54,7 @@ void Icon::paintEvent(QPaintEvent *)
     pen(c.*m_color, 2);
     switch (m_kind) {
     case Computer:
-        scale(60, 60);
-        p.setPen(QPen(c.accentBorder, 2));
-        p.setBrush(c.accentSoft);
-        p.drawRoundedRect(QRectF(1, 1, 58, 58), 12, 12);
-        p.setBrush(Qt::NoBrush);
-        pen(c.*m_color, 2.5);
-        p.drawRoundedRect(QRectF(18.75, 20, 22.5, 16.25), 2.5, 2.5);
-        p.drawLine(QPointF(25, 40), QPointF(35, 40));
-        p.drawLine(QPointF(30, 36.25), QPointF(30, 40));
-        break;
-    case Empty:
-        scale(84, 44);
-        pen(c.*m_color, 1.8);
-        p.setBrush(c.card);
-        p.drawRoundedRect(QRectF(4, 3, 30, 22), 4, 4);
-        p.drawLine(QPointF(13, 30), QPointF(25, 30));
-        p.drawLine(QPointF(19, 25), QPointF(19, 30));
-        pen(c.field, 1.8);
-        p.drawLine(QPointF(59, 38), QPointF(71, 38));
-        p.drawLine(QPointF(65, 33), QPointF(65, 38));
-        p.setPen(QPen(c.field, 1.8, Qt::DashLine));
-        p.setBrush(c.side);
-        p.drawRoundedRect(QRectF(50, 11, 30, 22), 4, 4);
+        drawMonitor(p, rect(), c.*m_color);
         break;
     case Warning:
         scale(24, 24);
@@ -98,200 +89,63 @@ void Icon::paintEvent(QPaintEvent *)
     }
 }
 
-Landscape landscapeFor(const QString &system)
-{
-    if (system == "macos") return Landscape::Sunset;
-    if (system == "linux") return Landscape::Pines;
-    return Landscape::Bridge;
-}
-
-static void bridge(QPainter &p)
-{
-    // The two offset arches from the app icon, with the deck between them.
-    const auto arch = [&](QPointF a, QPointF peak, QPointF b, QColor silver, QColor blue, qreal weight) {
-        const auto half = [&](QPointF start, QColor color) {
-            QPainterPath arc(start);
-            arc.quadTo({(start.x() + peak.x()) / 2, peak.y()}, peak);
-            p.setPen(QPen(QColor(0x102F49), weight + 2, Qt::SolidLine, Qt::FlatCap));
-            p.drawPath(arc);
-            p.setPen(QPen(color, weight, Qt::SolidLine, Qt::FlatCap));
-            p.drawPath(arc);
-        };
-        p.setPen(QPen(silver, 1.8));
-        for (qreal x = a.x() + 21; x < b.x() - 12; x += 21) {
-            const QPointF end = x < peak.x() ? a : b;
-            const qreal u = (x - peak.x()) / (end.x() - peak.x());
-            const qreal top = peak.y() + u * u * (end.y() - peak.y()), base = 136 - .195 * x;
-            if (top < base) p.drawLine(QPointF(x, top), QPointF(x, base));
-        }
-        half(a, silver);
-        half(b, blue);
-    };
-    arch({10, 134}, {115, 30}, {217, 96}, 0xA8BFCE, 0x5795B3, 5);
-    p.setPen(QPen(QColor(0x0A253C), 10));
-    p.drawLine(-5, 142, 300, 83);
-    p.setPen(QPen(QColor(0xB8D3E2), 5));
-    p.drawLine(-5, 136, 302, 77);
-    p.setPen(QPen(QColor(0x519FC5), 2));
-    p.drawLine(-5, 143, 302, 84);
-    arch({40, 150}, {154, 26}, {261, 126}, 0xE1EDF6, 0x38BDF8, 8);
-}
-
-static void landscape(QPainter &p, Landscape scene)
-{
-    const bool day = colors().bg.lightness() > 128;
-    const bool sunset = scene == Landscape::Sunset, pines = scene == Landscape::Pines;
-    const bool light = scene == Landscape::Lighthouse;
-    const auto polygon = [&](QRgb color, const QPolygonF &points) {
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor(color));
-        p.drawPolygon(points);
-    };
-    p.fillRect(0, 0, 320, 200, QColor(sunset ? 0xFFC987 : pines ? 0x99E3D8 : day ? 0x9AE1F7 : 0x134A73));
-    p.setPen(Qt::NoPen);
-    if (!light) {
-        p.setBrush(QColor(day ? 0xFFF5BF : 0xFFCE77));
-        p.drawEllipse(QPointF(pines ? 93 : 240, 68), 32, 32);
-    }
-    p.setBrush(QColor(230, 248, 255, day ? 195 : 75));
-    p.drawEllipse(QRectF(30, 34, 58, 9));
-    p.drawEllipse(QRectF(46, 28, 27, 14));
-    polygon(sunset ? 0xE48B68 : pines ? 0x4CAAA9 : day ? 0x5EBDD8 : 0x216B93,
-        {{0, 76}, {32, 58}, {97, 105}, {151, 70}, {203, 100}, {231, 82}, {265, 108}, {320, 76}, {320, 145}, {0, 145}});
-    polygon(sunset ? 0x884758 : pines ? 0x176278 : day ? 0x2489A9 : 0x14507A,
-        {{0, 104}, {80, 57}, {134, 111}, {178, 94}, {221, 110}, {290, 92}, {320, 104}, {320, 145}, {0, 145}});
-    polygon(0x103B59, {{0, 117}, {98, 134}, {176, 118}, {210, 135}, {280, 100}, {320, 117}, {320, 145}, {0, 145}});
-    p.fillRect(0, 137, 320, 63, QColor(sunset ? 0xC96A59 : day ? 0x25AFC3 : 0x0A86A5));
-    for (int i = 0; i < 21; ++i)
-        p.fillRect(i * 83 % 320, 140 + i * 19 % 57 + i % 8, 9 + i * 7 % 27, 2, QColor(165, 235, 248, 135));
-    if (scene == Landscape::Bridge) {
-        bridge(p);
-        polygon(0x09253E, {{239, 141}, {280, 80}, {304, 76}, {320, 96}, {320, 141}});
-        for (int i = 0; i < 4; ++i) p.fillRect(219 + i * 5, 140 + i * 6, 41 - i * 8, 2, QColor(0xFFE0A2));
-    } else if (light) {
-        polygon(0x0A2C46, {{92, 139}, {144, 124}, {182, 126}, {227, 137}});
-        polygon(0xF5F6EC, {{153, 126}, {159, 75}, {169, 75}, {176, 126}});
-        p.fillRect(156, 96, 16, 11, QColor(0xEC8560));
-        p.fillRect(153, 64, 22, 16, QColor(0x0A2C46));
-        p.fillRect(156, 67, 16, 9, QColor(0xFFD684));
-        polygon(0x0A2C46, {{149, 64}, {164, 53}, {179, 64}});
-    } else {
-        polygon(0xFAF6E9, {{56, 80}, {80, 57}, {108, 85}, {86, 74}, {78, 80}, {70, 75}});
-    }
-    p.save();
-    p.translate(light ? 72 : 171, 165);
-    polygon(0x08263B, {{0, 0}, {32, 0}, {25, 6}, {5, 6}});
-    polygon(0xF3FBFF, {{15, -34}, {15, -3}, {0, -3}});
-    polygon(0xFFD887, {{18, -25}, {18, -3}, {30, -3}});
-    p.restore();
-    if (light) { p.translate(320, 0); p.scale(-1, 1); }
-    polygon(0x0B3D51, {{0, 110}, {53, 147}, {109, 176}, {183, 200}, {0, 200}});
-    for (int i = 0; i < (pines ? 7 : 4); ++i) {
-        p.save();
-        p.translate(11 + i * 21, (light ? 63 : 92) + 18 * i);
-        p.scale(2.2 - .24 * i, 2.2 - .24 * i);
-        polygon(0x081F31, {{0, 0}, {-10, 21}, {-5, 21}, {-15, 34}, {-8, 34}, {-18, 53}, {18, 53}, {8, 34}, {15, 34}, {5, 21}, {10, 21}});
-        p.restore();
-    }
-}
-
-void drawComputer(QPainter &p, const QRectF &bounds, Landscape scene, bool laptop)
-{
-    p.save();
-    p.setRenderHint(QPainter::Antialiasing);
-    const qreal scale = qMin(bounds.width() / 360, bounds.height() / 248);
-    p.translate(bounds.center().x() - 180 * scale, bounds.bottom() - 248 * scale);
-    p.scale(scale, scale);
-    p.setPen(Qt::NoPen);
-    p.setBrush(colors().field);
-    if (laptop) {
-        p.drawRoundedRect(QRectF(0, 234, 360, 13), 7, 7);
-        p.translate(0, 18);
-    } else {
-        p.drawPolygon(QPolygonF{{165, 212}, {195, 212}, {199, 240}, {231, 244}, {231, 248}, {129, 248}, {129, 244}, {161, 240}});
-    }
-    p.setPen(QPen(QColor(0x71869D), 1.5));
-    p.setBrush(QColor(0x0B1524));
-    p.drawRoundedRect(QRectF(12, 0, 336, 216), 10, 10);
-    p.translate(20, 8);
-    p.setClipRect(QRectF(0, 0, 320, 200), Qt::IntersectClip);
-    landscape(p, scene);
-    p.restore();
-}
-
-ComputerArt::ComputerArt(int w, int h)
-{
-    setMaximumSize(w, h);
-    setMinimumSize(56, qMin(h, 92));
-    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-}
-
-void ComputerArt::setScene(Landscape scene, bool online)
-{
-    m_scene = scene;
-    m_online = online;
-    update();
-}
-
-void ComputerArt::paintEvent(QPaintEvent *)
-{
-    QPainter p(this);
-    if (!m_online) p.setOpacity(.63);
-    const qreal h = qMin(qreal(height()), width() * 248. / 360);
-    drawComputer(p, {0, (height() - h) / 2, qreal(width()), h}, m_scene);
-}
-
-Desk::Desk() : m_reveal(new QVariantAnimation(this))
+Desk::Desk()
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-    m_reveal->setDuration(240);
-    m_reveal->setEasingCurve(QEasingCurve::OutCubic);
-    m_reveal->setStartValue(0.);
-    m_reveal->setEndValue(1.);
-    connect(m_reveal, &QVariantAnimation::valueChanged, this, [this] { update(); });
 }
 
 void Desk::showLayout(const QString &self, const QString &peer, Role role, Mode mode, int count, bool preview)
 {
-    const bool changed = mode != m_mode || (role == Role::Lend) != m_lending;
-    m_mode = mode;
     m_lending = role == Role::Lend;
     m_source = m_lending ? peer : self;
     m_destination = m_lending ? self : peer;
-    // The remote count isn't known yet. Show an example, not a measured layout.
-    m_count = preview && !m_lending ? (mode == Mode::Mixed ? 2 : 1) : qMax(1, count);
-    if (preview && changed && isVisible() && style()->styleHint(QStyle::SH_Widget_Animate, nullptr, this)) {
-        m_reveal->stop();
-        m_reveal->start();
+    m_left = {1};
+    m_right.clear();
+    const int shown = preview ? (mode == Mode::Mixed && count >= 2 ? 2 : 1) : qBound(0, count, Monitor::Max);
+    for (int i = 0; i < shown; ++i) {
+        if (mode == Mode::Mirror && i > 0) m_left << i + 1;
+        m_right << i + (mode == Mode::Extend ? 2 : 1);
     }
+    const auto numbers = [](const QList<int> &group) {
+        QStringList result;
+        for (int n : group) result << QString::number(n);
+        return result.join(", ");
+    };
+    setAccessibleDescription(m_source + " · " + numbers(m_left) + " / " + m_destination + " · " + numbers(m_right));
     update();
 }
 
 void Desk::paintEvent(QPaintEvent *)
 {
+    if (m_left.isEmpty() || m_right.isEmpty()) return;
+    const auto &c = colors();
     QPainter p(this);
-    p.setFont(makeFont(font(), 14, true));
-    const QFontMetricsF fm(p.font());
-    const int shown = qMin(m_count, Monitor::Max);
-    const qreal gap = 12, unit = qMin(292., (width() - gap) / (shown + 1));
-    const qreal left = (width() - (shown + 1) * unit - gap) / 2;
-    const qreal h = qMin(height() - 32., unit * 248 / 360);
-    const qreal y = (height() - h - 28) / 2;
-    drawComputer(p, {left, y, unit, h}, Landscape::Bridge, !m_lending);
-    const qreal x = left + unit + gap;
-    for (int i = 0; i < shown; ++i) {
-        const bool extra = m_mode == Mode::Extend || (i && m_mode == Mode::Mixed);
-        const QRectF screen(x + i * unit, y, unit, h);
-        p.save();
-        if (m_reveal->state() == QAbstractAnimation::Running)
-            p.setClipRect(screen.adjusted(0, 0, -unit * (1 - m_reveal->currentValue().toReal()), 0));
-        drawComputer(p, screen, extra ? Landscape::Lighthouse : Landscape::Bridge, m_lending && !i);
-        p.restore();
-    }
-    p.setPen(colors().text);
-    const auto label = [&](qreal start, qreal w, const QString &name) {
-        p.drawText(QRectF(start, y + h + 6, w, 22), Qt::AlignCenter, fm.elidedText(name, Qt::ElideRight, w));
+    p.setRenderHint(QPainter::Antialiasing);
+    const int total = int(m_left.size() + m_right.size());
+    const qreal gap = width() < 440 ? 6 : 9;
+    const qreal divide = width() < 440 ? 18 : 30;
+    const qreal w = std::min({230., (height() - 34.) * 1.65, (width() - 4. - divide - gap * (total - 2)) / total});
+    if (w < 1) return;
+    const qreal h = w / 1.65, y = (height() - h - 31) / 2;
+    const qreal left = (width() - w * total - divide - gap * (total - 2)) / 2;
+    const auto group = [&](qreal x, const QList<int> &numbers, const QString &name, bool other) {
+        const qreal start = x;
+        p.setFont(makeFont(font(), qBound(12, qRound(h * .48), 64), true));
+        for (int n : numbers) {
+            const QRectF screen(x, y, w, h);
+            p.setPen(QPen(other ? c.accent : c.field, 1.5));
+            p.setBrush(other ? c.accentSoft : c.raised);
+            p.drawRoundedRect(screen, 6, 6);
+            p.setPen(other ? c.accentText : c.text);
+            p.drawText(screen, Qt::AlignCenter, QString::number(n));
+            x += w + gap;
+        }
+        p.setFont(makeFont(font(), width() < 440 ? 13 : 14, true));
+        p.setPen(c.text);
+        const QRectF label(start, y + h + 8, x - gap - start, 22);
+        p.drawText(label, Qt::AlignCenter, p.fontMetrics().elidedText(name, Qt::ElideRight, int(label.width())));
+        return x - gap;
     };
-    label(left, unit, m_source);
-    label(x, shown * unit, m_destination);
+    const qreal end = group(left, m_left, m_source, m_lending);
+    group(end + divide, m_right, m_destination, !m_lending);
 }

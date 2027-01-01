@@ -19,7 +19,6 @@
 #include <QSet>
 #endif
 #include <QApplication>
-#include <QVariantAnimation>
 #include <QAction>
 #include <cmath>
 #include <QClipboard>
@@ -2143,12 +2142,7 @@ private:
     void snapshot(Window &v, const QString &name, const QString &lang = {})
     {
         const auto dir = qEnvironmentVariable("PONTELLA_SCREENSHOTS");
-        if (!dir.isEmpty()) {
-            // Use an example address and capture the final frame of the mode preview.
-            v.m_addresses->setText(Window::tr("This computer") + " · 192.0.2.10");
-            for (auto *a : v.findChildren<QVariantAnimation *>())
-                if (a->state() == QAbstractAnimation::Running) a->setCurrentTime(a->duration());
-        }
+        if (!dir.isEmpty()) v.m_addresses->setText(Window::tr("This computer") + " · 192.0.2.10");
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
             QTest::qWait(30);
@@ -2898,6 +2892,10 @@ private Q_SLOTS:
             va.m_dirRadio[d]->click();
             va.m_modeRadio[m]->click();
             QVERIFY(va.m_dirRadio[d]->isChecked() && va.m_modeRadio[m]->isChecked());
+            const auto first = d ? a.self.peers().first().name : a.self.name();
+            const auto second = d ? a.self.name() : a.self.peers().first().name;
+            const auto displays = m == 0 ? "2" : m == 2 && d ? "1, 2" : "1";
+            QVERIFY(va.m_desk->accessibleDescription().startsWith(first + " · 1 / " + second + " · " + displays + ". "));
             snap(va, prefix + "2-" + (d ? "lend-" : "use-") + modeNames[m]);
         }
         monCount = 1;
@@ -2909,6 +2907,8 @@ private Q_SLOTS:
         snap(va, prefix + "2-lend-mixed-4");
         va.m_dirRadio[0]->click();
         snap(va, prefix + "2-use-mixed-4");
+        // Four local monitors tell us nothing about the remote count.
+        QVERIFY(va.m_desk->accessibleDescription().contains(a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1. "));
         monCount = 2;
         QVERIFY(clickBtn(va, t("Connect now")));
         QCOMPARE(va.m_kind, Window::Kind::Calling);
@@ -2916,6 +2916,7 @@ private Q_SLOTS:
         QTRY_VERIFY(b.requested);
         QCOMPARE(b.net.link()->mode(), Mode::Mixed);
         QCOMPARE(b.net.link()->role(), Role::Lend);
+        QVERIFY(a.self.peers().first().role.isEmpty()); // still waiting for acceptance
         QVERIFY(vb.focusWidget() == vb.m_noBtn && !vb.m_yesBtn->isEnabled()); // cannot be accepted right after appearing
         QTRY_VERIFY(vb.m_yesBtn->isEnabled());
         snap(vb, prefix + "4-request");
@@ -2923,6 +2924,7 @@ private Q_SLOTS:
         QVERIFY(clickBtn(vb, t("Accept")));
         QTRY_VERIFY(a.opened && b.opened);
         QVERIFY(b.self.autoAccept(a.self.fingerprint(), Role::Lend) && !b.self.autoAccept(a.self.fingerprint(), Role::Use));
+        QVERIFY(b.self.peers().first().role.isEmpty()); // receiving a call does not set an outgoing preference
         // Selection is remembered, including after connecting and reopening the app
         { Identity other(a.dir.path()); QString e; QVERIFY(other.prepare(&e)); QCOMPARE(other.peers()[0].mode, Mode::Mixed); QCOMPARE(other.peers()[0].role, QString("usar")); }
         QTRY_VERIFY(log.contains("start 0") && log.contains("start 1"));
@@ -3032,9 +3034,12 @@ private Q_SLOTS:
         QVERIFY(!b.self.autoAccept(a.self.fingerprint(), Role::Lend));
         QVERIFY(!clickBtn(vb, t("Ask again")));
         QVERIFY(va.m_changeMode->isVisible());
+        QCOMPARE(va.m_homeDesk->accessibleDescription(), a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1, 2");
         snap(va, prefix + "1c-repeat");
         QVERIFY(clickBtn(va, t("Change mode")));
         QVERIFY(va.m_modeRadio[2]->isChecked() && va.m_dirRadio[0]->isChecked() && va.m_lastUsed->isVisible());
+        QVERIFY(va.m_desk->accessibleDescription().startsWith(va.m_homeDesk->accessibleDescription() + ". "));
+        snap(va, prefix + "2-use-mixed-known");
         QVERIFY(clickBtn(va, t("← Back")));
         a.net.setCapabilities(true, false);
         QVERIFY(!va.canRepeat(a.self.peers().first()));
@@ -3048,6 +3053,27 @@ private Q_SLOTS:
         vb.m_noBtn->click();
         QTRY_VERIFY(!a.net.link() && !b.net.link());
         va.showHome();
+        // Rejecting a different direction and mode keeps the last successful choice, also on disk.
+        QVERIFY(clickBtn(va, t("Change mode")));
+        va.m_dirRadio[1]->click();
+        va.m_modeRadio[1]->click();
+        b.requested = false;
+        QVERIFY(clickBtn(va, t("Connect now")));
+        QTRY_VERIFY(b.requested);
+        QCOMPARE(b.net.link()->role(), Role::Use);
+        QCOMPARE(b.net.link()->mode(), Mode::Mirror);
+        vb.m_noBtn->click();
+        QTRY_VERIFY(!a.net.link() && !b.net.link());
+        va.showHome();
+        QCOMPARE(a.self.peers().first().role, toText(Role::Use));
+        QCOMPARE(a.self.peers().first().mode, Mode::Mixed);
+        {
+            Identity restored(a.dir.path());
+            QString error;
+            QVERIFY(restored.prepare(&error));
+            QCOMPARE(restored.peers().first().role, toText(Role::Use));
+            QCOMPARE(restored.peers().first().mode, Mode::Mixed);
+        }
         // Ones that depend on network failure, manually
         va.m_dialingName = a.self.peers()[0].name;
         va.m_lastPeer = a.self.peers()[0].fingerprint;

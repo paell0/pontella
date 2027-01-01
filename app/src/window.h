@@ -3,8 +3,8 @@
 #include "updater.h"
 #include <QElapsedTimer>
 #include <QWidget>
+#include <QHash>
 #include <functional>
-class ComputerArt;
 class Desk;
 class Icon;
 class Sheet;
@@ -93,7 +93,9 @@ private:
     QString m_homeKey;
     QWidget *m_detail, *m_permission;
     QLabel *m_homeName, *m_homeInfo, *m_homeStatus, *m_previous, *m_permissionText, *m_addresses;
-    ComputerArt *m_homeArt, *m_senderArt;
+    Desk *m_homeDesk;
+    Icon *m_homeIcon;
+    QHash<QByteArray, int> m_lastDisplays; // observed in outgoing sessions in this window
     QTimer m_addressTimer;
 #ifdef Q_OS_MACOS
     struct MacPermissions { bool screen, control; };

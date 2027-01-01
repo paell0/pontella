@@ -18,10 +18,12 @@ const Colors &colors();
 void setColors(bool dark);
 QFont makeFont(QFont f, int px, bool bold);
 
+void drawMonitor(QPainter &p, const QRectF &bounds, QColor color);
+
 class Icon : public QWidget
 {
 public:
-    enum Kind { Computer, Empty, Warning, Camera, Mic, Arrow };
+    enum Kind { Computer, Warning, Camera, Mic, Arrow };
     Icon(Kind k, QSize size, ColorMember color = &Colors::accent) : m_kind(k), m_color(color) { setFixedSize(size); }
     void setHorizontal(bool on) { m_horizontal = on; update(); }
 protected:
@@ -32,36 +34,20 @@ private:
     bool m_horizontal = false;
 };
 
-// These are illustrations. No pixels from a peer's desktop are used.
-enum class Landscape { Bridge, Sunset, Pines, Lighthouse };
-Landscape landscapeFor(const QString &system);
-void drawComputer(QPainter &p, const QRectF &bounds, Landscape scene, bool laptop = false);
-
-class ComputerArt : public QWidget
-{
-public:
-    ComputerArt(int width, int height);
-    void setScene(Landscape scene, bool online = true);
-protected:
-    void paintEvent(QPaintEvent *) override;
-private:
-    Landscape m_scene = Landscape::Bridge;
-    bool m_online = true;
-};
-
+// A number identifies an image, not a physical output. Both sides of a mirrored
+// pair show the same number. Before negotiation, only show the primary pair
+// unless an additional screen is known to be available for mixed mode.
 class Desk : public QWidget
 {
 public:
     Desk();
     void showLayout(const QString &self, const QString &peer, Role role, Mode mode, int count, bool preview);
-    QSize sizeHint() const override { return {400, 220}; }
-    QSize minimumSizeHint() const override { return {180, 125}; }
+    QSize sizeHint() const override { return {400, 194}; }
+    QSize minimumSizeHint() const override { return {160, 92}; }
 protected:
     void paintEvent(QPaintEvent *) override;
 private:
     QString m_source, m_destination;
     bool m_lending = false;
-    Mode m_mode = Mode::Extend;
-    int m_count = 1;
-    class QVariantAnimation *m_reveal;
+    QList<int> m_left, m_right;
 };
