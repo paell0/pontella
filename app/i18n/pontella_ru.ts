@@ -9,113 +9,6 @@
     </message>
 </context>
 <context>
-    <name>Desk</name>
-    <message>
-        <source>Monitor %1</source>
-        <translation>Монитор %1</translation>
-    </message>
-    <message>
-        <source>%1 · the other computer</source>
-        <translation>%1 · другой компьютер</translation>
-    </message>
-    <message>
-        <source>%1 · this computer</source>
-        <translation>%1 · этот компьютер</translation>
-    </message>
-    <message>
-        <source>Its screen</source>
-        <translation>Его экран</translation>
-    </message>
-    <message>
-        <source>New display</source>
-        <translation>Новый экран</translation>
-    </message>
-    <message>
-        <source>Same as its screen</source>
-        <translation>Как на его экране</translation>
-    </message>
-    <message>
-        <source>Extends its desktop</source>
-        <translation>Расширяет его экран</translation>
-    </message>
-    <message>
-        <source>If it has more screens</source>
-        <translation>Если у него больше экранов</translation>
-    </message>
-    <message>
-        <source>Your monitors</source>
-        <translation>Ваши мониторы</translation>
-    </message>
-    <message>
-        <source>Your screen</source>
-        <translation>Ваш экран</translation>
-    </message>
-    <message>
-        <source>Its monitors</source>
-        <translation>Его мониторы</translation>
-    </message>
-    <message>
-        <source>New displays for this computer</source>
-        <translation>Новые экраны этого компьютера</translation>
-    </message>
-    <message>
-        <source>Same as here</source>
-        <translation>То же, что здесь</translation>
-    </message>
-    <message>
-        <source>The main one</source>
-        <translation>Основной</translation>
-    </message>
-    <message>
-        <source>Same as your screen</source>
-        <translation>Как на вашем экране</translation>
-    </message>
-    <message>
-        <source>The rest</source>
-        <translation>Остальные</translation>
-    </message>
-    <message>
-        <source>If it has more than one</source>
-        <translation>Если их больше одного</translation>
-    </message>
-    <message>
-        <source>Extends your desktop</source>
-        <translation>Расширяет ваш экран</translation>
-    </message>
-    <message>
-        <source>Mirror</source>
-        <translation>Повтор</translation>
-    </message>
-    <message>
-        <source>Extra</source>
-        <translation>Доп.</translation>
-    </message>
-    <message>
-        <source>Shown on your monitors</source>
-        <translation>Показано на ваших мониторах</translation>
-    </message>
-    <message>
-        <source>Shown on its monitors</source>
-        <translation>Показано на его мониторах</translation>
-    </message>
-    <message>
-        <source>Your keyboard</source>
-        <translation>Ваша клавиатура</translation>
-    </message>
-    <message>
-        <source>Its keyboard</source>
-        <translation>Его клавиатура</translation>
-    </message>
-    <message>
-        <source>Your mouse</source>
-        <translation>Ваша мышь</translation>
-    </message>
-    <message>
-        <source>Its mouse</source>
-        <translation>Его мышь</translation>
-    </message>
-</context>
-<context>
     <name>GnomeTarget</name>
     <message>
         <source>GNOME won&apos;t create displays: %1</source>
@@ -530,14 +423,6 @@
         <translation>Подключиться</translation>
     </message>
     <message>
-        <source>How your desk will look</source>
-        <translation>Как будет выглядеть ваш стол</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Предпросмотр</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>Состояние</translation>
     </message>
@@ -564,22 +449,6 @@
     <message>
         <source>Disconnect</source>
         <translation>Отключиться</translation>
-    </message>
-    <message>
-        <source>Connected to</source>
-        <translation>Подключено к</translation>
-    </message>
-    <message>
-        <source>Mode and direction</source>
-        <translation>Режим и направление</translation>
-    </message>
-    <message>
-        <source>Active displays</source>
-        <translation>Активные экраны</translation>
-    </message>
-    <message>
-        <source>What each monitor shows</source>
-        <translation>Что показывает каждый монитор</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -842,6 +711,14 @@
         <translation>Новый компьютер</translation>
     </message>
     <message>
+        <source>Change mode</source>
+        <translation>Сменить режим</translation>
+    </message>
+    <message>
+        <source>To undo this, select the computer in My computers and choose Ask again.</source>
+        <translation>Чтобы отменить разрешение, выберите компьютер в разделе «Мои компьютеры» и нажмите «Спрашивать снова».</translation>
+    </message>
+    <message>
         <source>The other computer</source>
         <translation>Другой компьютер</translation>
     </message>
@@ -968,6 +845,14 @@
     <message>
         <source> You also share your Mac’s audio and clipboard.</source>
         <translation> Вы также предоставите доступ к звуку и буферу обмена Mac.</translation>
+    </message>
+    <message>
+        <source>You also share your camera, sound and clipboard.</source>
+        <translation>Вы также предоставляете доступ к камере, звуку и буферу обмена.</translation>
+    </message>
+    <message>
+        <source>Its camera, sound and clipboard are shared too.</source>
+        <translation>Вам также будут доступны камера, звук и буфер обмена другого компьютера.</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1104,22 +989,6 @@
     <message>
         <source>Getting the monitors ready…</source>
         <translation>Подготовка мониторов…</translation>
-    </message>
-    <message>
-        <source>1 mirror</source>
-        <translation>Повтор: 1</translation>
-    </message>
-    <message>
-        <source>%1 mirrors</source>
-        <translation>Повтор: %1</translation>
-    </message>
-    <message>
-        <source>1 extra</source>
-        <translation>Доп.: 1</translation>
-    </message>
-    <message>
-        <source>%1 extras</source>
-        <translation>Доп.: %1</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>
