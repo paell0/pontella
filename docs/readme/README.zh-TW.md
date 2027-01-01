@@ -130,7 +130,7 @@ Windows、Linux 和 macOS 可任意搭配。不需要帳號、雲端或線材。
 
 請在**兩台**電腦上都安裝 Pontella。你可以從[最新發行頁面](https://github.com/paell0/pontella/releases/latest)下載 Windows、Ubuntu 24.04 / 26.04、Arch Linux 與 macOS 的安裝檔，瀏覽[所有發行版本](https://github.com/paell0/pontella/releases)，或[自行建置](../building.md#packages)。兩台電腦請使用相同版本。
 
-**Windows**：執行 `Pontella-<version>-instalador.exe`。安裝程式尚未簽署，因此 SmartScreen 會顯示警告。
+**Windows**：執行 `Pontella-<version>-Windows-x64-installer.exe`。安裝程式尚未簽署，因此 SmartScreen 會顯示警告。
 
 **macOS 14 以上，Apple Silicon / Intel (0.4.0+)：** 請下載 [DMG](https://github.com/paell0/pontella/releases/latest)，或[自行建置](../macos.md#build-and-test)。開啟後，將 **Pontella** 拖入 **應用程式**，退出磁碟映像並開啟應用程式。請在受信任的網路上允許存取本機網路和傳入連線。應用程式尚未經過 Apple 簽署，macOS 會封鎖首次開啟，請在 **系統設定 → 隱私權與安全性** 中允許開啟。
 
@@ -249,11 +249,11 @@ Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon / Intel 
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella 是自由軟體，採用 [GNU 通用公眾授權條款](../../LICENSE)第 3 版或（依你選擇的）任何更新版本（`GPL-3.0-or-later`）。你可以自由使用、修改與分享；若你要散布本軟體（無論是否修改），都必須以相同的授權條款提供原始碼。本軟體不提供任何擔保。Windows 安裝程式中的第三方元件各自保留[原本的授權條款](../../app/installers/licenses/TERCEROS.txt)。
+Pontella 是自由軟體，採用 [GNU 通用公眾授權條款](../../LICENSE)第 3 版或（依你選擇的）任何更新版本（`GPL-3.0-or-later`）。你可以自由使用、修改與分享；若你要散布本軟體（無論是否修改），都必須以相同的授權條款提供原始碼。本軟體不提供任何擔保。Windows 安裝程式中的第三方元件各自保留[原本的授權條款](../../app/installers/licenses/THIRD-PARTY.txt)。
 
 ## 致謝
 
-Mac 套件包含[這些第三方元件及其授權](../../app/macos/TERCEROS.txt)。
+Mac 套件包含[這些第三方元件及其授權](../../app/macos/THIRD-PARTY.txt)。
 
 Pontella 建構於 [Qt](https://www.qt.io/)、[FFmpeg](https://ffmpeg.org/)、[OpenSSL](https://www.openssl.org/)、[PipeWire](https://pipewire.org/)、[KPipeWire](https://invent.kde.org/plasma/kpipewire)、[v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) 與 [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) 之上。
 

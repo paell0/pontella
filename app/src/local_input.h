@@ -14,5 +14,5 @@ Q_SIGNALS:
     void used(); // on start, and several times per second while it continues
 };
 #ifdef Q_OS_LINUX
-QString bothCtrlPath(); // path to pontella-dosctrl; empty if missing
+QString bothCtrlPath(); // path to pontella-bothctrl; empty if missing
 #endif

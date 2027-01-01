@@ -130,7 +130,7 @@ Arch Linux（Plasma 6）、Ubuntu 24.04 および 26.04（GNOME）、Windows 11 
 
 **両方**のコンピューターに Pontella をインストールしてください。Windows、Ubuntu 24.04 / 26.04、Arch Linux、macOS 向けのパッケージは[最新リリース](https://github.com/paell0/pontella/releases/latest)からダウンロードできます。[すべてのリリース](https://github.com/paell0/pontella/releases)を見るか、[自分でビルド](../building.md#packages)することもできます。両方で同じバージョンを使ってください。
 
-**Windows**：`Pontella-<version>-instalador.exe` を実行します。まだ署名されていないため、SmartScreen の警告が表示されます。
+**Windows**：`Pontella-<version>-Windows-x64-installer.exe` を実行します。まだ署名されていないため、SmartScreen の警告が表示されます。
 
 **macOS 14 以降、Apple Silicon / Intel (0.4.0+)：** [DMG](https://github.com/paell0/pontella/releases/latest) をダウンロードするか、[自分でビルド](../macos.md#build-and-test)します。DMG を開き、**Pontella** を **アプリケーション** フォルダへドラッグしてからディスクイメージを排出し、アプリを起動します。信頼できるネットワークでは、ローカルネットワークへのアクセスと着信接続を許可してください。まだ Apple の署名がないため、初回起動は macOS にブロックされます。**システム設定 → プライバシーとセキュリティ** で許可します。
 
@@ -249,11 +249,11 @@ Linux では Wayland が必要です。[macOS 版](../macos.md) は Apple Silico
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella は [GNU 一般公衆利用許諾書](../../LICENSE) バージョン 3、または希望に応じてそれ以降のバージョン（`GPL-3.0-or-later`）のもとで提供される自由ソフトウェアです。使用、改変、共有ができ、改変の有無にかかわらず配布する場合は同じライセンスでソースコードを提供する必要があります。無保証で提供されます。Windows インストーラーに含まれるサードパーティ製コンポーネントには[それぞれのライセンス](../../app/installers/licenses/TERCEROS.txt)が適用されます。
+Pontella は [GNU 一般公衆利用許諾書](../../LICENSE) バージョン 3、または希望に応じてそれ以降のバージョン（`GPL-3.0-or-later`）のもとで提供される自由ソフトウェアです。使用、改変、共有ができ、改変の有無にかかわらず配布する場合は同じライセンスでソースコードを提供する必要があります。無保証で提供されます。Windows インストーラーに含まれるサードパーティ製コンポーネントには[それぞれのライセンス](../../app/installers/licenses/THIRD-PARTY.txt)が適用されます。
 
 ## 謝辞
 
-Mac パッケージには[これらのサードパーティー製コンポーネントとライセンス](../../app/macos/TERCEROS.txt)が含まれています。
+Mac パッケージには[これらのサードパーティー製コンポーネントとライセンス](../../app/macos/THIRD-PARTY.txt)が含まれています。
 
 Pontella は [Qt](https://www.qt.io/)、[FFmpeg](https://ffmpeg.org/)、[OpenSSL](https://www.openssl.org/)、[PipeWire](https://pipewire.org/)、[KPipeWire](https://invent.kde.org/plasma/kpipewire)、[v4l2loopback](https://github.com/v4l2loopback/v4l2loopback)、[Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) の上に成り立っています。
 

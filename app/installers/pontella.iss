@@ -20,7 +20,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; Windows 10 1809, minimum for Qt 6.12
 MinVersion=10.0.17763
-OutputBaseFilename=Pontella-{#Version}-instalador
+OutputBaseFilename=Pontella-{#Version}-Windows-x64-installer
 SetupIconFile=..\pontella.ico
 UninstallDisplayIcon={app}\Pontella.exe
 Compression=lzma2/max
@@ -95,6 +95,9 @@ ru.Data=Удалить также идентификатор этого комп
 Name: "arranque"; Description: "{cm:Autostart}"; Flags: unchecked
 
 [InstallDelete]
+; Remove obsolete helper binaries after stopping the previous service.
+Type: files; Name: "{app}\pontella-pantallas.exe"
+Type: files; Name: "{app}\pontella-camara.dll"
 ; FFmpeg DLLs carry the version in their name: remove old ones when upgrading
 Type: files; Name: "{app}\avcodec-*.dll"
 Type: files; Name: "{app}\avutil-*.dll"
@@ -117,7 +120,7 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Pontella (TCP)"" dir=in action=allow program=""{app}\Pontella.exe"" protocol=TCP localport={#Port} profile=private"; Flags: runhidden; StatusMsg: "{cm:Firewall}"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Pontella (UDP)"" dir=in action=allow program=""{app}\Pontella.exe"" protocol=UDP localport={#Port} profile=private"; Flags: runhidden; StatusMsg: "{cm:Firewall}"
 ; Creates virtual monitors when using another computer's. If this fails, Pontella can still lend
-Filename: "{app}\pontella-pantallas.exe"; Parameters: "--instalar"; Flags: runhidden; StatusMsg: "{cm:Displays}"
+Filename: "{app}\pontella-displays.exe"; Parameters: "--instalar"; Flags: runhidden; StatusMsg: "{cm:Displays}"
 Filename: "{app}\Pontella.exe"; Description: "{cm:LaunchProgram,Pontella}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 ; When auto-updating, relaunch without asking
 Filename: "{app}\Pontella.exe"; Flags: nowait runasoriginaluser; Check: IsUpdating
@@ -126,7 +129,7 @@ Filename: "{app}\Pontella.exe"; Flags: nowait runasoriginaluser; Check: IsUpdati
 Type: filesandordirs; Name: "{app}\pantallas"
 
 [UninstallRun]
-Filename: "{app}\pontella-pantallas.exe"; Parameters: "--quitar"; Flags: runhidden; RunOnceId: "Displays"
+Filename: "{app}\pontella-displays.exe"; Parameters: "--quitar"; Flags: runhidden; RunOnceId: "Displays"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\Pontella.exe"""; Flags: runhidden; RunOnceId: "Firewall"
 
 [Code]
@@ -158,6 +161,8 @@ begin
   Result := '';
   if FileExists(ExpandConstant('{app}\pontella-pantallas.exe')) then
     Exec(ExpandConstant('{app}\pontella-pantallas.exe'), '--quitar', '', SW_HIDE, ewWaitUntilTerminated, R);
+  if FileExists(ExpandConstant('{app}\pontella-displays.exe')) then
+    Exec(ExpandConstant('{app}\pontella-displays.exe'), '--quitar', '', SW_HIDE, ewWaitUntilTerminated, R);
 end;
 
 function InitializeUninstall: Boolean;

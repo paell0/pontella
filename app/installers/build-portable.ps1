@@ -13,12 +13,12 @@ $exe = Get-Item -LiteralPath "$Build/pontella-portable.exe"
 $runtime = (Resolve-Path -LiteralPath $Package).Path
 # Only ship runtime binaries and license texts. Never archive a used profile.
 $files = @(Get-ChildItem -LiteralPath $runtime -File -Filter '*.dll' |
-    Where-Object Name -ne 'pontella-camara.dll')
-foreach ($dir in 'platforms','generic','imageformats','networkinformation','styles','tls','licencias') {
-    $filter = if ($dir -eq 'licencias') { '*.txt' } else { '*.dll' }
+    Where-Object Name -ne 'pontella-camera.dll')
+foreach ($dir in 'platforms','generic','imageformats','networkinformation','styles','tls','licenses') {
+    $filter = if ($dir -eq 'licenses') { '*.txt' } else { '*.dll' }
     $files += Get-ChildItem -LiteralPath "$runtime/$dir" -File -Filter $filter
 }
-foreach ($needed in 'platforms/qwindows.dll','tls/qopensslbackend.dll','Qt6Core.dll','licencias/GPL-3.0.txt') {
+foreach ($needed in 'platforms/qwindows.dll','tls/qopensslbackend.dll','Qt6Core.dll','licenses/GPL-3.0.txt') {
     if (!(Test-Path -LiteralPath "$runtime/$needed" -PathType Leaf)) { throw "Missing $needed" }
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem

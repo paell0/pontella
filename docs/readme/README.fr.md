@@ -130,7 +130,7 @@ Pour les jeux rapides, ou pour afficher le BIOS, un switch KVM reste préférabl
 
 Installez Pontella sur les **deux** ordinateurs. Téléchargez les paquets pour Windows, Ubuntu 24.04 / 26.04, Arch Linux et macOS depuis la [dernière version](https://github.com/paell0/pontella/releases/latest), consultez [toutes les versions](https://github.com/paell0/pontella/releases) ou [compilez-le vous-même](../building.md#packages). Utilisez la même version sur les deux.
 
-**Windows** : lancez `Pontella-<version>-instalador.exe`. Il n’est pas encore signé, SmartScreen affichera donc un avertissement.
+**Windows** : lancez `Pontella-<version>-Windows-x64-installer.exe`. Il n’est pas encore signé, SmartScreen affichera donc un avertissement.
 
 **macOS 14 ou ultérieur, Apple Silicon / Intel (0.4.0+) :** téléchargez le [DMG](https://github.com/paell0/pontella/releases/latest) ou [compilez-le vous-même](../macos.md#build-and-test). Ouvrez-le, glissez **Pontella** dans **Applications**, éjectez l’image disque et ouvrez l’application. Autorisez l’accès au réseau local et les connexions entrantes sur un réseau de confiance. L’application n’est pas encore signée par Apple, macOS bloquera donc le premier lancement : autorisez-la dans **Réglages Système → Confidentialité et sécurité**.
 
@@ -249,11 +249,11 @@ Le code, les commentaires et les messages de commit sont en anglais. Les traduct
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella est un logiciel libre distribué sous la [Licence publique générale GNU](../../LICENSE), version 3 ou, à votre convenance, toute version ultérieure (`GPL-3.0-or-later`). Vous pouvez l’utiliser, le modifier et le partager ; si vous le distribuez, modifié ou non, vous devez fournir le code source sous la même licence. Il est fourni sans aucune garantie. Les composants tiers inclus dans l’installateur Windows conservent [leurs propres licences](../../app/installers/licenses/TERCEROS.txt).
+Pontella est un logiciel libre distribué sous la [Licence publique générale GNU](../../LICENSE), version 3 ou, à votre convenance, toute version ultérieure (`GPL-3.0-or-later`). Vous pouvez l’utiliser, le modifier et le partager ; si vous le distribuez, modifié ou non, vous devez fournir le code source sous la même licence. Il est fourni sans aucune garantie. Les composants tiers inclus dans l’installateur Windows conservent [leurs propres licences](../../app/installers/licenses/THIRD-PARTY.txt).
 
 ## Remerciements
 
-Le paquet Mac inclut [ces composants tiers et leurs licences](../../app/macos/TERCEROS.txt).
+Le paquet Mac inclut [ces composants tiers et leurs licences](../../app/macos/THIRD-PARTY.txt).
 
 Pontella s’appuie sur [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) et [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver).
 

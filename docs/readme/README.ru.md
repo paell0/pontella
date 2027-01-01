@@ -130,7 +130,7 @@ Windows, Linux и macOS в любом сочетании. Без учётной 
 
 Установите Pontella на **оба** компьютера. Скачайте пакеты для Windows, Ubuntu 24.04 / 26.04, Arch Linux и macOS со страницы [последнего выпуска](https://github.com/paell0/pontella/releases/latest), посмотрите [все выпуски](https://github.com/paell0/pontella/releases) или [соберите программу сами](../building.md#packages). Используйте одну и ту же версию на обоих компьютерах.
 
-**Windows**: запустите `Pontella-<version>-instalador.exe`. Установщик пока не подписан, поэтому SmartScreen покажет предупреждение.
+**Windows**: запустите `Pontella-<version>-Windows-x64-installer.exe`. Установщик пока не подписан, поэтому SmartScreen покажет предупреждение.
 
 **macOS 14 или новее, Apple Silicon / Intel (0.4.0+):** скачайте [DMG](https://github.com/paell0/pontella/releases/latest) или [соберите его самостоятельно](../macos.md#build-and-test). Откройте его, перетащите **Pontella** в **Программы**, извлеките образ и откройте приложение. В доверенной сети разрешите доступ к локальной сети и входящие подключения. Приложение пока не подписано Apple, поэтому macOS заблокирует первый запуск: разрешите его в **Системные настройки → Конфиденциальность и безопасность**.
 
@@ -249,11 +249,11 @@ flowchart LR
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella — свободное программное обеспечение под [Стандартной общественной лицензией GNU (GNU General Public License)](../../LICENSE) версии 3 или, по вашему выбору, любой более поздней версии (`GPL-3.0-or-later`). Вы можете использовать, изменять и распространять её; при распространении, с изменениями или без них, необходимо предоставлять исходный код под той же лицензией. Программа поставляется без каких-либо гарантий. Сторонние компоненты в установщике Windows сохраняют [собственные лицензии](../../app/installers/licenses/TERCEROS.txt).
+Pontella — свободное программное обеспечение под [Стандартной общественной лицензией GNU (GNU General Public License)](../../LICENSE) версии 3 или, по вашему выбору, любой более поздней версии (`GPL-3.0-or-later`). Вы можете использовать, изменять и распространять её; при распространении, с изменениями или без них, необходимо предоставлять исходный код под той же лицензией. Программа поставляется без каких-либо гарантий. Сторонние компоненты в установщике Windows сохраняют [собственные лицензии](../../app/installers/licenses/THIRD-PARTY.txt).
 
 ## Благодарности
 
-Пакет для Mac включает [эти сторонние компоненты и их лицензии](../../app/macos/TERCEROS.txt).
+Пакет для Mac включает [эти сторонние компоненты и их лицензии](../../app/macos/THIRD-PARTY.txt).
 
 Pontella опирается на [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) и [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver).
 

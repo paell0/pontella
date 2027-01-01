@@ -75,4 +75,4 @@ QT_QPA_PLATFORM=cocoa PONTELLA_VIRTUAL_MAC=1 \
 
 **Testing between computers:** check keyboard and mouse in both directions, audio capture and playback, and the camera. A device showing up in diagnostics only means it is available.
 
-[Third-party components and licenses](../app/macos/TERCEROS.txt) · [Application notes (Spanish)](../app/LEEME.md) · [English build notes](building.md#macos)
+[Third-party components and licenses](../app/macos/THIRD-PARTY.txt) · [Application notes (Spanish)](../app/README.es.md) · [English build notes](building.md#macos)

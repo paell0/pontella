@@ -28,11 +28,11 @@ License: GPL-3.0-or-later
  .
  On Debian systems, the full text is in /usr/share/common-licenses/GPL-3.
 A
-strip --strip-unneeded "$R/usr/bin/pontella" "$R"/usr/lib/pontella/pontella-{wifi,dosctrl,camara,actualizar}
+strip --strip-unneeded "$R/usr/bin/pontella" "$R"/usr/lib/pontella/pontella-{wifi,bothctrl,camera,update}
 
 # Linked libraries are found by dpkg-shlibdeps; runtime-loaded or invoked tools are listed manually
 printf 'Source: pontella\n\nPackage: pontella\nArchitecture: any\n' > "$T/debian/control"
-D=$(cd "$T" && dpkg-shlibdeps -O pontella/usr/bin/pontella pontella/usr/lib/pontella/pontella-{wifi,dosctrl,camara,actualizar} | sed -n 's/^shlibs:Depends=//p')
+D=$(cd "$T" && dpkg-shlibdeps -O pontella/usr/bin/pontella pontella/usr/lib/pontella/pontella-{wifi,bothctrl,camera,update} | sed -n 's/^shlibs:Depends=//p')
 [ -n "$D" ] || { echo "Could not determine library dependencies."; exit 1; }
 N=v4l2loopback-dkms
 if [ $K = ON ]; then N+=", libkscreen-bin"; else echo "Warning: built without KDE support; on Plasma it can lend but not use."; fi
@@ -53,12 +53,12 @@ A
 cat > "$R/DEBIAN/postinst" <<'A'
 #!/bin/sh
 set -e
-if [ "$1" = configure ]; then /usr/lib/pontella/pontella-sistema poner; fi
+if [ "$1" = configure ]; then /usr/lib/pontella/pontella-system poner; fi
 A
 cat > "$R/DEBIAN/prerm" <<'A'
 #!/bin/sh
 set -e
-if [ "$1" = remove ]; then /usr/lib/pontella/pontella-sistema quitar; fi
+if [ "$1" = remove ]; then /usr/lib/pontella/pontella-system quitar; fi
 A
 cat > "$R/DEBIAN/postrm" <<'A'
 #!/bin/sh

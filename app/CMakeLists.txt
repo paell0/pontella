@@ -145,14 +145,14 @@ if(WIN32)
   target_link_libraries(pontella-portable PRIVATE base)
   set_source_files_properties(pontella.rc PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/pontella.ico) # otherwise changing the icon doesn't trigger a rebuild
   # The service that creates virtual monitors. No Qt or custom DLLs: runs as administrator
-  add_executable(pontella-pantallas src/service_win.cpp)
-  set_target_properties(pontella-pantallas PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY MultiThreaded)
-  target_link_libraries(pontella-pantallas PRIVATE swdevice advapi32 crypt32)
+  add_executable(pontella-displays src/service_win.cpp)
+  set_target_properties(pontella-displays PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY MultiThreaded)
+  target_link_libraries(pontella-displays PRIVATE swdevice advapi32 crypt32)
   # The virtual camera, loaded by the Windows 11 camera service
-  add_library(pontella-camara MODULE src/camera_dll.cpp src/camera_dll.def)
-  set_target_properties(pontella-camara PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY MultiThreaded)
-  target_link_libraries(pontella-camara PRIVATE advapi32 mfplat mfuuid mfsensorgroup ole32 strmiids runtimeobject)
-  target_compile_options(pontella-camara PRIVATE /wd4324) # from the WRL headers
+  add_library(pontella-camera MODULE src/camera_dll.cpp src/camera_dll.def)
+  set_target_properties(pontella-camera PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY MultiThreaded)
+  target_link_libraries(pontella-camera PRIVATE advapi32 mfplat mfuuid mfsensorgroup ole32 strmiids runtimeobject)
+  target_compile_options(pontella-camera PRIVATE /wd4324) # from the WRL headers
 endif()
 target_link_libraries(pontella PRIVATE base)
 
@@ -172,7 +172,7 @@ if(PONTELLA_TESTS)
   if(WIN32)
     target_include_directories(tests PRIVATE ${FFMPEG_DIR}/include)
     target_link_libraries(tests PRIVATE ${FFMPEG_DIR}/lib/avutil.lib gdi32 mfplat mfreadwrite mfuuid ole32)
-    add_dependencies(tests pontella-camara)
+    add_dependencies(tests pontella-camera)
   else()
     target_link_libraries(tests PRIVATE PkgConfig::AV)
     if(PlasmaWaylandProtocols_FOUND AND KF6GuiAddons_FOUND AND ECM_FOUND)

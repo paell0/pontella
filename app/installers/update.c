@@ -1,4 +1,4 @@
-// pontella-actualizar <version> <system> <signature> <package>: installs a new version. Called by Pontella via pkexec, so it runs as
+// pontella-update <version> <system> <signature> <package>: installs a new version. Called by Pontella via pkexec, so it runs as
 // root and does not trust the caller: copies the package where no one else can touch it, and installs it only if signed and newer than this one.
 #include "../src/signature.h"
 #include <errno.h>
@@ -20,7 +20,7 @@ static int done(const char *reason)
 
 int main(int argc, char **argv)
 {
-    if (argc != 5 || geteuid()) { fprintf(stderr, "Usage, as root: pontella-actualizar <version> <system> <signature> <package>\n"); return 2; }
+    if (argc != 5 || geteuid()) { fprintf(stderr, "Usage, as root: pontella-update <version> <system> <signature> <package>\n"); return 2; }
     const char *version = argv[1], *system = argv[2];
     if (pontella_version(version) <= pontella_version(PONTELLA_VERSION)) { fprintf(stderr, "Pontella: not a newer version.\n"); return 1; }
     const int arch = !strcmp(system, "arch");

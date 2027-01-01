@@ -30,7 +30,7 @@ Windows, Linux y macOS. Sin cuentas, sin nube y sin cables.<br>
 
 **Pontella para Mac:** [Guía del Mac](../macos.md) · [Compílalo tú](../macos.md#build-and-test)
 
-[Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](../../app/LEEME.md#compilar)
+[Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](../../app/README.es.md#compilar)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../img/hero-still.webp">
@@ -130,9 +130,9 @@ Para juegos rápidos, o para ver la BIOS, sigue siendo mejor un switch KVM. Pont
 
 ## Instalar
 
-Instala Pontella en **los dos** equipos. [Descarga la última versión](https://github.com/paell0/pontella/releases/latest) o [compílala tú](../../app/installers/LEEME.md). Usa la misma versión en ambos.
+Instala Pontella en **los dos** equipos. [Descarga la última versión](https://github.com/paell0/pontella/releases/latest) o [compílala tú](../../app/installers/README.es.md). Usa la misma versión en ambos.
 
-**Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
+**Windows**: ejecuta `Pontella-<versión>-Windows-x64-installer.exe`. Todavía no va firmado, así que SmartScreen avisará.
 
 **Windows portable**: extrae todo el ZIP en una carpeta privada con permisos de escritura y abre `Pontella.exe`. Conserva `Data` al mover o actualizar la aplicación y no compartas esa carpeta. Puedes prestar monitores y duplicar Windows. Para ampliar el escritorio de Windows y registrar la cámara virtual necesitas el instalador completo.
 
@@ -188,7 +188,7 @@ flowchart LR
     L <-- "portapapeles" --> U
 ```
 
-Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena el ratón. Las pantallas las crean KWin y Mutter en Linux, y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) en Windows. En Mac se usa ScreenCaptureKit para capturar la pantalla y VideoToolbox para el vídeo H.264. Los detalles están en el [protocolo](../../app/PROTOCOLO.md).
+Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena el ratón. Las pantallas las crean KWin y Mutter en Linux, y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) en Windows. En Mac se usa ScreenCaptureKit para capturar la pantalla y VideoToolbox para el vídeo H.264. Los detalles están en el [protocolo](../../app/PROTOCOL.es.md).
 
 ## Seguridad y privacidad
 
@@ -242,14 +242,14 @@ En Linux necesita Wayland. La [versión para Mac](../macos.md) funciona con Appl
 
 | | |
 |---|---|
-| [Aplicación](../../app/LEEME.md) | Compilar, probar y situarse en el código |
+| [Aplicación](../../app/README.es.md) | Compilar, probar y situarse en el código |
 | [Guía del Mac](../macos.md) | Instalación, permisos, dispositivos y diagnóstico |
-| [Instaladores](../../app/installers/LEEME.md) | Hacer los paquetes de cada sistema |
-| [Protocolo](../../app/PROTOCOLO.md) | Emparejado, sesiones, modos y canales |
+| [Instaladores](../../app/installers/README.es.md) | Hacer los paquetes de cada sistema |
+| [Protocolo](../../app/PROTOCOL.es.md) | Emparejado, sesiones, modos y canales |
 | [Colaborar](../../CONTRIBUTING.md) | Avisar de un problema o proponer un cambio (en inglés) |
 | [Seguridad](../../SECURITY.md) | Avisar de una vulnerabilidad en privado (en inglés) |
 | [Cambios](../../CHANGELOG.md) | Qué trae cada versión (en inglés) |
-| [Versión original](../../LEEME.md) | La anterior, a la que sustituye esta |
+| [Versión original](../../README.es.md) | La anterior, a la que sustituye esta |
 
 El código, los comentarios y los mensajes de commit están en inglés; las traducciones de la interfaz están en [`app/i18n/`](../../app/i18n).
 
@@ -257,10 +257,10 @@ El código, los comentarios y los mensajes de commit están en inglés; las trad
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella es software libre con la [Licencia Pública General de GNU](../../LICENSE), versión 3 o, si lo prefieres, cualquier posterior (`GPL-3.0-or-later`). Puedes usarla, cambiarla y compartirla; si la distribuyes, modificada o no, tienes que dar el código con la misma licencia. No tiene garantía. Los componentes de terceros que van en el instalador de Windows conservan [sus propias licencias](../../app/installers/licenses/TERCEROS.txt).
+Pontella es software libre con la [Licencia Pública General de GNU](../../LICENSE), versión 3 o, si lo prefieres, cualquier posterior (`GPL-3.0-or-later`). Puedes usarla, cambiarla y compartirla; si la distribuyes, modificada o no, tienes que dar el código con la misma licencia. No tiene garantía. Los componentes de terceros que van en el instalador de Windows conservan [sus propias licencias](../../app/installers/licenses/THIRD-PARTY.txt).
 
 ## Agradecimientos
 
-El paquete de Mac incluye [estos componentes de terceros y sus licencias](../../app/macos/TERCEROS.txt).
+El paquete de Mac incluye [estos componentes de terceros y sus licencias](../../app/macos/THIRD-PARTY.txt).
 
 Pontella se apoya en [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver).

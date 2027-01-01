@@ -1,6 +1,6 @@
 # Building Pontella
 
-[← Back to the README](../README.md) · Installers: [app/installers/README.md](../app/installers/README.md) · Spanish: [app/LEEME.md](../app/LEEME.md), [app/installers/LEEME.md](../app/installers/LEEME.md)
+[← Back to the README](../README.md) · Installers: [app/installers/README.md](../app/installers/README.md) · Spanish: [app/README.es.md](../app/README.es.md), [app/installers/README.es.md](../app/installers/README.es.md)
 
 The application lives in [`app/`](../app). `arch/` and `windows/` hold the original version, which it replaces. All commands below run from `app/`. Code, comments and commit messages are written in English.
 
@@ -146,7 +146,7 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/macos/` | AppKit input, ScreenCaptureKit, VideoToolbox, AVFoundation, AudioToolbox, NSPasteboard and temporary displays |
 | `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_win`) |
 | `src/video_linux.*`, `src/video_win.*` | Getting each display's picture and compressing it |
-| `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-pantallas`, the Windows service that creates virtual monitors |
+| `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-displays`, the Windows service that creates virtual monitors |
 | `src/devices*`, `src/audio_win.*` | Sound and camera, both real and virtual |
 | `src/camera_dll.cpp` | The Windows 11 virtual camera |
 | `src/clipboard.*` | Clipboard text and images |
@@ -157,7 +157,7 @@ Pontella uses the first language in your system's list that it knows, or English
 
 ## Good to know
 
-- **Firewall.** On Windows, port 47810 is opened on private networks only. On Linux, only if `ufw` is active, and only for the networks connected at install time. For another network, run `sudo /usr/lib/pontella/pontella-sistema poner`.
+- **Firewall.** On Windows, port 47810 is opened on private networks only. On Linux, only if `ufw` is active, and only for the networks connected at install time. For another network, run `sudo /usr/lib/pontella/pontella-system poner`.
 - **Virtual monitors on Windows** come from [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) and exist only during a session. Mirroring doesn't need them. Uninstalling removes the service but leaves the driver in the Windows driver store, in case another program uses it.
 - **Sound on Windows.** While using another computer's monitors, sound plays there and is muted here. The microphone needs VB-CABLE: choose *CABLE Output* in your apps, and don't use VB-CABLE as the Windows output.
 - **Wayland.** No program can grab the keyboard from outside, so the windows covering the monitors do it. GNOME asks the first time. If those windows lose focus, for example when the session locks, control returns on its own.
@@ -168,7 +168,7 @@ The version lives in `app/CMakeLists.txt`, and the packages take it from there. 
 
 To release: move those notes to the new version, update `app/CMakeLists.txt` and `pkgver` in the `PKGBUILD`, commit, and tag that commit with `git tag -a v0.2.0`. A change that breaks the protocol also raises `Link::Version`.
 
-Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Portable packages and Mac installers](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
+Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `update.json` and an identical `actualizar.json` for older clients. Upload both files to the release along with the packages, **with the same file names**. The Mac version does not use this update channel: the [Portable packages and Mac installers](../.github/workflows/mac-package.yml) workflow builds its DMG on GitHub, and you attach that file to the release too.
 
 ### Portable downloads
 
@@ -178,7 +178,7 @@ For Linux, install squashfs-tools and build on Ubuntu 24.04 or 26.04 with the sa
 
 ### Update signatures
 
-Pontella looks for `releases/latest/download/actualizar.json`, and for each system it finds the name, size and SHA-256 of the package, and an Ed25519 signature of this text:
+Pontella looks for `releases/latest/download/update.json`, and for each system it finds the name, size and SHA-256 of the package, and an Ed25519 signature of this text:
 
 ```
 pontella-actualizacion
@@ -187,6 +187,6 @@ pontella-actualizacion
 <sha256>
 ```
 
-The public key is in `app/src/signature.h`. The private one is not in the project: it belongs to the maintainer and needs a backup, because losing it means everyone has to install the next version by hand. Pontella only announces a version that is newer than itself and correctly signed for its system. On Linux the package is installed by `pontella-actualizar`, which runs as root through `pkexec` and checks everything again on its own copy.
+The public key is in `app/src/signature.h`. The private one is not in the project: it belongs to the maintainer and needs a backup, because losing it means everyone has to install the next version by hand. Pontella only announces a version that is newer than itself and correctly signed for its system. On Linux the package is installed by `pontella-update`, which runs as root through `pkexec` and checks everything again on its own copy.
 
 To try it without the real key, change `PONTELLA_PUBLIC_KEY` and the CMake variable `PONTELLA_RELEASES_URL`, and sign with `PONTELLA_PRIVATE_KEY=<key> PONTELLA_VERSION=<version>`. Copies that were not installed from a package never look for updates.

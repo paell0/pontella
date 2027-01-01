@@ -160,7 +160,7 @@ constexpr int OutW = 1280, OutH = 720;
 // PipeWire only inspects the device when it appears: re-announce it so it offers (or hides) the camera
 void announceCamera(const QString &path)
 {
-    if (const QString p = "/usr/lib/pontella/pontella-camara"; QFile::exists(p)) { QProcess::startDetached(p, {}); return; }
+    if (const QString p = "/usr/lib/pontella/pontella-camera"; QFile::exists(p)) { QProcess::startDetached(p, {}); return; }
     const auto tell = [f = "/sys/devices/virtual/video4linux/" + QFileInfo(path).fileName() + "/uevent"](const char *what) {
         QFile u(f);
         if (!u.open(QIODevice::WriteOnly | QIODevice::Unbuffered) || u.write(what) < 0) qWarning("camera: cannot announce to PipeWire");

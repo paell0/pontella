@@ -27,7 +27,7 @@ find "$app" -type f \( -name '.DS_Store' -o -name '._*' \) -delete
 plutil -lint "$r"/*.lproj/InfoPlist.strings
 mkdir -p "$f" "$r/Licenses"
 cp -X "$APP/installers/licenses/"{Apache-2.0,GPL-3.0,LGPL-3.0}.txt "$r/Licenses/"
-cp -X "$APP/macos/TERCEROS.txt" "$r/Licenses/"
+cp -X "$APP/macos/THIRD-PARTY.txt" "$r/Licenses/"
 echo '[Paths]' > "$r/qt.conf"
 
 # The Qt SDK is universal. Keep this chip's slice of each required library.
@@ -80,9 +80,9 @@ for bin in "$exe" "$f/"*.dylib "$p/"*/*.dylib "$f/"*.framework/Versions/A/Qt*; d
 done
 env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$exe" --lang en --check | grep '^encryption: openssl, OpenSSL 3\.'
 env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$exe" --idioma es --comprobar | grep '^cifrado: openssl, OpenSSL 3\.'
-cp -X "$APP/macos/LEEME.txt" "$tmp/image/LEEME.txt"
+cp -X "$APP/macos/README.txt" "$tmp/image/README.txt"
 # The notes name the chip this image is for.
-[[ $ARCH == arm64 ]] || sed -i '' 's/Apple Silicon/Intel/g' "$tmp/image/LEEME.txt"
+[[ $ARCH == arm64 ]] || sed -i '' 's/Apple Silicon/Intel/g' "$tmp/image/README.txt"
 ln -s /Applications "$tmp/image/Applications"
 if [[ -n $(find "$tmp/image" \( -name '.*' -o -name '__MACOSX' \) -print -quit) ]]; then
     echo "Unexpected metadata in disk image." >&2

@@ -16,10 +16,10 @@ set /p R=<"%VS%\VC\Auxiliary\Build\Microsoft.VCRedistVersion.default.txt"
 for /d %%d in ("%VS%\VC\Redist\MSVC\%R%\x64\Microsoft.VC*.CRT") do copy /y "%%d\*.dll" "%P%" >nul
 if not exist "%P%\vcruntime140.dll" echo Missing Visual C++ runtime in "%VS%".& exit /b 1
 
-mkdir "%P%\licencias"
-copy /y "%~dp0licenses\*.txt" "%P%\licencias" >nul || exit /b 1
-copy /y "%~dp0controlador\LICENSE" "%P%\licencias\Virtual-Display-Driver.txt" >nul || exit /b 1
-copy /y "%~3\LICENSE.txt" "%P%\licencias\FFmpeg.txt" >nul || exit /b 1
+mkdir "%P%\licenses"
+copy /y "%~dp0licenses\*.txt" "%P%\licenses" >nul || exit /b 1
+copy /y "%~dp0driver\LICENSE" "%P%\licenses\Virtual-Display-Driver.txt" >nul || exit /b 1
+copy /y "%~3\LICENSE.txt" "%P%\licenses\FFmpeg.txt" >nul || exit /b 1
 
 if /i "%~6"=="--stage-only" exit /b 0
 set ISCC=

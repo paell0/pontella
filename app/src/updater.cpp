@@ -39,7 +39,7 @@ QString Updater::installedPackage()
 #ifdef Q_OS_WIN
     return QFileInfo::exists(QFileInfo(exe).path() + "/unins000.exe") ? QStringLiteral("windows") : QString();
 #else
-    if (exe != "/usr/bin/pontella" || !QFileInfo::exists("/usr/lib/pontella/pontella-actualizar")) return {};
+    if (exe != "/usr/bin/pontella" || !QFileInfo::exists("/usr/lib/pontella/pontella-update")) return {};
     QHash<QString, QString> d;
     QFile f("/etc/os-release");
     if (f.open(QIODevice::ReadOnly)) for (const auto &l : QString::fromUtf8(f.readAll()).split('\n')) d[l.section('=', 0, 0)] = l.section('=', 1).remove('"').trimmed();
@@ -78,7 +78,7 @@ void Updater::checkNow() { if (available()) check(true); }
 void Updater::check(bool manual)
 {
     if (m_state == State::Downloading || m_state == State::Installing) return;
-    auto *q = request("/latest/download/actualizar.json");
+    auto *q = request("/latest/download/update.json");
     connect(q, &QNetworkReply::readyRead, q, [q] { if (q->bytesAvailable() > 65536) q->abort(); });
     connect(q, &QNetworkReply::finished, this, [this, q, manual] {
         q->deleteLater();
@@ -215,6 +215,6 @@ void Updater::runInstaller()
     p->setProcessChannelMode(QProcess::ForwardedChannels);
     connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { p->deleteLater(); onInstalled(false); } });
     connect(p, &QProcess::finished, this, [this, p](int r, QProcess::ExitStatus e) { p->deleteLater(); onInstalled(e == QProcess::NormalExit && !r); });
-    p->start("/usr/bin/pkexec", {"/usr/lib/pontella/pontella-actualizar", m_version, m_system, m_sig, m_file.fileName()});
+    p->start("/usr/bin/pkexec", {"/usr/lib/pontella/pontella-update", m_version, m_system, m_sig, m_file.fileName()});
 }
 #endif

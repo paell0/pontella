@@ -1,5 +1,5 @@
-// pontella-camara: re-announces Pontella's virtual camera to PipeWire (removes and re-adds it). Runs under the "video" group,
-// the only one allowed to write to its "uevent" (70-pontella-camara.rules). Takes no arguments and does nothing else.
+// pontella-camera: re-announces Pontella's virtual camera to PipeWire (removes and re-adds it). Runs under the "video" group,
+// the only one allowed to write to its "uevent" (70-pontella-camera.rules). Takes no arguments and does nothing else.
 #include <dirent.h>
 #include <fcntl.h>
 #include <stdio.h>

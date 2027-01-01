@@ -132,7 +132,7 @@ For fast games, or to see the BIOS, a KVM switch is still the better choice. Pon
 
 Install Pontella on **both** computers. [Download the latest release](https://github.com/paell0/pontella/releases/latest) or [build it yourself](docs/building.md#packages). Use the same version on both.
 
-**Windows**: run `Pontella-<version>-instalador.exe`. It is not signed yet, so SmartScreen will warn you.
+**Windows**: run `Pontella-<version>-Windows-x64-installer.exe`. It is not signed yet, so SmartScreen will warn you.
 
 **Windows portable**: extract the entire ZIP into a private, writable folder and open `Pontella.exe`. Keep `Data` private when moving or updating the app. You can lend monitors and mirror Windows. Extending Windows and registering the virtual camera require the full installer.
 
@@ -255,10 +255,10 @@ Code, comments and commit messages are in English. Interface translations live i
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella is free software under the [GNU General Public License](LICENSE), version 3 or, at your option, any later version (`GPL-3.0-or-later`). You can use, change and share it; if you distribute it, modified or not, you must provide the source under the same license. It comes with no warranty. The third-party components in the Windows installer keep [their own licenses](app/installers/licenses/TERCEROS.txt).
+Pontella is free software under the [GNU General Public License](LICENSE), version 3 or, at your option, any later version (`GPL-3.0-or-later`). You can use, change and share it; if you distribute it, modified or not, you must provide the source under the same license. It comes with no warranty. The third-party components in the Windows installer keep [their own licenses](app/installers/licenses/THIRD-PARTY.txt).
 
 ## Acknowledgements
 
-The Mac package includes [these third-party components and licenses](app/macos/TERCEROS.txt).
+The Mac package includes [these third-party components and licenses](app/macos/THIRD-PARTY.txt).
 
 Pontella is built on [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) and [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver).

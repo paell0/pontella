@@ -1,4 +1,4 @@
-// On Wayland no app sees input outside its windows: pontella-dosctrl reads the real devices and reports it.
+// On Wayland no app sees input outside its windows: pontella-bothctrl reads the real devices and reports it.
 // Input from the peer enters through the compositor and bypasses them.
 #include "local_input.h"
 #include <QFile>
@@ -7,7 +7,7 @@
 // From the package or from install-system.sh
 QString bothCtrlPath()
 {
-    for (const char *p : {"/usr/lib/pontella/pontella-dosctrl", "/usr/local/bin/pontella-dosctrl"}) if (QFile::exists(p)) return p;
+    for (const char *p : {"/usr/lib/pontella/pontella-bothctrl", "/usr/local/bin/pontella-bothctrl", "/usr/local/bin/pontella-dosctrl"}) if (QFile::exists(p)) return p;
     return {};
 }
 

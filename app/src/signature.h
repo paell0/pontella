@@ -1,4 +1,4 @@
-/* Verifies that a package was built by Pontella's author. Plain C without Qt: also used by pontella-actualizar, which runs as root.
+/* Verifies that a package was built by Pontella's author. Plain C without Qt: also used by pontella-update, which runs as root.
    Signs a text containing the version, system and package hash: none of the three can be altered on its own. */
 #pragma once
 #include <openssl/evp.h>

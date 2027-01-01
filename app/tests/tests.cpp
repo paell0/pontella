@@ -363,9 +363,9 @@ class Tests : public QObject
             QTest::qWait(700);
             QVERIFY2(!s.remoteControl(), "switched back on its own");
             for (auto *v : s.displays()) QVERIFY(!v->isVisible());
-            // fake_input doesn't go through the kernel, which is where pontella-dosctrl listens: switch back like the window button
+            // fake_input doesn't go through the kernel, which is where pontella-bothctrl listens: switch back like the window button
             if (qEnvironmentVariable("PONTELLA_TYPE") == "kwin") s.switchControl(true); else pressBothCtrl(!(round % 2));
-            QTRY_VERIFY2(s.remoteControl(), "pontella-dosctrl did not fire");
+            QTRY_VERIFY2(s.remoteControl(), "pontella-bothctrl did not fire");
             for (auto *v : s.displays()) QTRY_VERIFY(v->isExposed());
             QTRY_VERIFY(QGuiApplication::focusWindow());
             QTest::qWait(700);
@@ -851,7 +851,7 @@ private Q_SLOTS:
             QJsonObject p{{"nombre", "p.bin"}, {"bytes", pkg.size()}, {"sha256", QString(64, '1')}, {"firma", GoodSig}}, o{{"version", "0.0.2"}};
             for (auto i = changes.begin(); i != changes.end(); ++i) if (i.key() == "version") o["version"] = i.value(); else p[i.key()] = i.value();
             o["paquetes"] = QJsonObject{{"prueba", p}};
-            files["/latest/download/actualizar.json"] = QJsonDocument(o).toJson();
+            files["/latest/download/update.json"] = QJsonDocument(o).toJson();
         };
         const auto detects = [&](const QString &current = "0.0.1", const QString &system = "prueba") {
             Updater a(system);
@@ -937,7 +937,7 @@ private Q_SLOTS:
         a.m_current = "0.0.2";
         QCOMPARE(ask(), int(Updater::CheckResult::UpToDate));
         QCOMPARE(a.state(), Updater::State::Idle);
-        files["/latest/download/actualizar.json"] = "not json";
+        files["/latest/download/update.json"] = "not json";
         QCOMPARE(ask(), int(Updater::CheckResult::Failed));
         files.clear();
         QCOMPARE(ask(), int(Updater::CheckResult::Failed));
@@ -1443,7 +1443,7 @@ private Q_SLOTS:
         // The same DLL Windows loads, read directly: neither registered nor exposing any camera
         QFETCH(bool, yuy2);
         using Microsoft::WRL::ComPtr;
-        const HMODULE m = LoadLibraryW(L"pontella-camara.dll");
+        const HMODULE m = LoadLibraryW(L"pontella-camera.dll");
         QVERIFY(m);
         const auto getClass = reinterpret_cast<HRESULT(STDAPICALLTYPE *)(REFCLSID, REFIID, LPVOID *)>(GetProcAddress(m, "DllGetClassObject"));
         QVERIFY(getClass);

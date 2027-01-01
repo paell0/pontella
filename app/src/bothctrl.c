@@ -1,4 +1,4 @@
-// pontella-dosctrl: writes a line whenever both Ctrl keys are pressed together. With "actividad", whenever a local mouse,
+// pontella-bothctrl: writes a line whenever both Ctrl keys are pressed together. With "actividad", whenever a local mouse,
 // trackpad or keyboard is used: at most four times per second so typing cannot be traced.
 // Runs under the "input" group to read them, so it reports nothing else: not even which keys. Exits when stdin closes.
 #include <dirent.h>
