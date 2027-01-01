@@ -56,6 +56,8 @@ struct DisplayWindow::Presentation {
     std::atomic<bool> native = false;
     AVSampleBufferDisplayLayer *layer = nil;
     std::unique_ptr<QBackingStore> surface;
+    QTimer placement;
+    int retries = 0;
 
     void removeLayer()
     {
@@ -114,6 +116,8 @@ DisplayWindow::DisplayWindow(int n, const Monitor &m, bool hidden)
     : m_presentation(std::make_unique<Presentation>()), m_n(n), m_mon(m), m_hidden(hidden)
 {
     if (!hidden) {
+        m_presentation->placement.setSingleShot(true);
+        connect(&m_presentation->placement, &QTimer::timeout, this, [this] { setShown(true); });
         setTitle(QStringLiteral("Pontella %1").arg(n + 1));
         setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
         setCursor(Qt::BlankCursor);
@@ -132,13 +136,18 @@ DisplayWindow::~DisplayWindow()
 void DisplayWindow::setShown(bool on)
 {
     if (m_hidden) return;
-    if (!on) { hide(); return; }
+    auto &p = *m_presentation;
+    p.placement.stop();
+    if (!on) { p.retries = 0; hide(); return; }
+    const auto id = m_mon.name.toUInt();
+    if (!id) return;
     for (auto *s : QGuiApplication::screens()) {
-        if (Mac::displayId(s) != m_mon.name.toUInt()) continue;
+        if (Mac::displayId(s) != id) continue;
+        // CoreGraphics can report a temporary 1x1 display before Qt and AppKit settle.
+        const auto bounds = QRectF::fromCGRect(CGDisplayBounds(id)).toRect();
+        if (bounds.width() <= 1 || bounds.height() <= 1 || s->geometry() != bounds) break;
+        p.retries = 0;
         setScreen(s);
-        // Qt can retain the previous display's geometry while macOS reuses a display ID.
-        const auto bounds = QRectF::fromCGRect(CGDisplayBounds(m_mon.name.toUInt())).toRect();
-        if (bounds.isEmpty()) return;
         setGeometry(bounds);
         // One window per display without switching Spaces.
         Mac::cover(this);
@@ -146,13 +155,16 @@ void DisplayWindow::setShown(bool on)
         // AppKit can reposition a new window on the main screen during show().
         NSWindow *window = ((__bridge NSView *)reinterpret_cast<void *>(winId())).window;
         for (NSScreen *screen in NSScreen.screens) {
-            if ([screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue] != m_mon.name.toUInt()) continue;
+            if ([screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue] != id) continue;
             [window setFrame:screen.frame display:YES];
             break;
         }
         if (m_n == 0) requestActivate();
-        break;
+        return;
     }
+    // Never open the viewer on a different monitor. Hiding cancels pending placement.
+    if (p.retries++ < 100) p.placement.start(50);
+    else p.retries = 0;
 }
 
 void DisplayWindow::exposeEvent(QExposeEvent *) { paint(); }

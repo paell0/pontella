@@ -255,21 +255,14 @@ private Q_SLOTS:
         };
         QTRY_VERIFY(available() && CGDisplayIsActive(id));
         QVERIFY(!CGDisplayIsMain(id) && !CGDisplayIsInMirrorSet(id));
-        const auto aligned = [id] {
-            auto bounds = QRectF::fromCGRect(CGDisplayBounds(id)).toRect();
-            if (bounds.size() != QSize(800, 600)) return false;
-            for (auto *s : QGuiApplication::screens())
-                if (Mac::displayId(s) == id && s->geometry() == bounds) return true;
-            return false;
-        };
-        qInfo() << "Virtual bounds" << QRectF::fromCGRect(CGDisplayBounds(id)) << QGuiApplication::screens();
-        QTRY_VERIFY_WITH_TIMEOUT(aligned(), 6000);
+        qInfo() << "Initial virtual display bounds" << QRectF::fromCGRect(CGDisplayBounds(id));
         const Monitor m{0, 0, 800, 600, QString::number(id)};
         {
             DisplayWindow projector(1, m, false), receiver(0, m, true);
             projector.setFlag(Qt::WindowDoesNotAcceptFocus);
             projector.setShown(true);
-            QTRY_VERIFY(projector.isExposed());
+            QTRY_VERIFY_WITH_TIMEOUT(projector.isExposed(), 6000);
+            QCOMPARE(projector.size(), QSize(800, 600));
             QTRY_COMPARE(Mac::displayId(projector.screen()), id);
             QTRY_COMPARE(projector.geometry(), QRectF::fromCGRect(CGDisplayBounds(id)).toRect());
             Encoder c(800, 600, Encoder::Screen{});
@@ -305,17 +298,12 @@ private Q_SLOTS:
                     QVERIFY(paused.red() > 210);
                     target->setPaused(0, false);
                 }
-                QRgb previous = 0;
                 const auto matches = [&] {
                     const QColor center(receiver.stats().center), pattern(color);
-                    if (previous != center.rgb()) {
-                        previous = center.rgb();
-                        qInfo() << "Mirror color" << center << "hardware" << projector.stats().hw << receiver.stats().hw;
-                    }
                     return qAbs(center.red() - pattern.red()) < 36 && qAbs(center.green() - pattern.green()) < 36 &&
                            qAbs(center.blue() - pattern.blue()) < 36;
                 };
-                QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || matches(), 10000);
+                QTRY_VERIFY2_WITH_TIMEOUT(!error.isEmpty() || matches(), qPrintable(QColor(receiver.stats().center).name()), 10000);
                 QVERIFY2(error.isEmpty(), qPrintable(error));
                 QCOMPARE(receiver.videoSize(), QSize(800, 600));
             }

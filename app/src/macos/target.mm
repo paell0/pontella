@@ -436,7 +436,10 @@ private:
         for (const auto &p : m_displays) {
             if (!CGDisplayIsActive(p.id) || (p.virtualDisplay && (CGDisplayIsMain(p.id) || CGDisplayIsInMirrorSet(p.id)))) return false;
             const auto r = CGDisplayBounds(p.id);
-            if (CGRectIsEmpty(r)) return false;
+            if (r.size.width <= 1 || r.size.height <= 1) return false;
+            // Virtual displays are created without HiDPI. Wait for the requested mode
+            // before starting capture or mapping pointer coordinates.
+            if (p.virtualDisplay && (r.size.width != p.pixels.width() || r.size.height != p.pixels.height())) return false;
             rects << QRectF(r.origin.x, r.origin.y, r.size.width, r.size.height);
         }
         if (m_rects != rects) {
