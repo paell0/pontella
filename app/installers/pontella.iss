@@ -126,6 +126,7 @@ Filename: "{app}\Pontella.exe"; Description: "{cm:LaunchProgram,Pontella}"; Flag
 Filename: "{app}\Pontella.exe"; Flags: nowait runasoriginaluser; Check: IsUpdating
 
 [UninstallDelete]
+Type: filesandordirs; Name: "{app}\displays"
 Type: filesandordirs; Name: "{app}\pantallas"
 
 [UninstallRun]

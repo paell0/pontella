@@ -72,7 +72,7 @@ public:
     }
     HRESULT create(const std::vector<SIZE> &l)
     {
-        const auto dir = exeDir() + L"\\pantallas";
+        const auto dir = exeDir() + L"\\displays";
         CreateDirectoryW(dir.c_str(), nullptr);
         if (!writeConfig(dir, l)) return HRESULT_FROM_WIN32(GetLastError());
         wchar_t v[MAX_PATH * 4];
