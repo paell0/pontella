@@ -8,7 +8,7 @@ case "$VERSION_ID" in
         kde=OFF
         extra=(python3-pip libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
                libxcb-render-util0 libxcb-randr0 libxcb-shape0 libxcb-xfixes0 libxcb-sync1 libxcb-xinerama0
-               libfontconfig1 libdbus-1-3 libgl-dev libegl-dev libxkbcommon-dev libx11-dev libsm6 libice6)
+               libfontconfig1 libdbus-1-3 libgl-dev libegl-dev libxkbcommon-dev libx11-dev libsm6 libice6 libxrender1 libxext6 libxi6 libglib2.0-0 libxcb-util1 libx11-xcb1 libxcb-xkb1)
         ;;
     26.04)
         kde=ON
@@ -24,7 +24,7 @@ apt-get install -qy --no-install-recommends build-essential cmake ninja-build pk
 if [[ $kde == OFF ]]; then
     # Jammy ships Qt 6.2. Use a newer Qt built against a compatible glibc.
     python3 -m pip install 'aqtinstall==3.3.0'
-    aqt install-qt linux desktop 6.7.3 linux_gcc_64 -O /opt/qt --archives qtbase qtwayland qtdeclarative
+    aqt install-qt linux desktop 6.7.3 linux_gcc_64 -O /opt/qt --archives qtbase qtwayland qtdeclarative icu
     export CMAKE_PREFIX_PATH=/opt/qt/6.7.3/gcc_64
     export QMAKE="$CMAKE_PREFIX_PATH/bin/qmake"
     export LD_LIBRARY_PATH="$CMAKE_PREFIX_PATH/lib"
