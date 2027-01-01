@@ -31,6 +31,8 @@ sudo apt install build-essential cmake ninja-build pkg-config qt6-base-dev \
   libswscale-dev libpipewire-0.3-dev libwayland-dev wayland-protocols
 ```
 
+For [experimental Hyprland support](hyprland.md), add `-DPONTELLA_HYPRLAND=ON` to the Linux configuration command.
+
 To let KDE Plasma *use* another computer's monitors you also need Extra CMake Modules, KGuiAddons, plasma-wayland-protocols and, from Plasma 6.8 on, KPipeWire. On Ubuntu 26.04:
 
 ```bash

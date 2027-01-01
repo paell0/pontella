@@ -1774,6 +1774,43 @@ private Q_SLOTS:
         sl.reset();
         su.reset();
     }
+#ifdef PONTELLA_HYPRLAND
+    void hyprlandLoopback()
+    {
+        if (qEnvironmentVariable("PONTELLA_TEST_ISOLATED_HYPRLAND") != "1" ||
+            QGuiApplication::platformName() != "wayland" || qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"))
+            QSKIP("Needs a disposable Hyprland session");
+        const auto count = qGuiApp->screens().size();
+        PeerSide desk, laptop;
+        pairPeers(desk, laptop);
+        Session::Parts receiver, sender;
+        receiver.hidden = sender.hidden = true;
+        receiver.capture = [] { return std::make_unique<NullCapture>(); };
+        receiver.monitors = [] { return QList<Monitor>{{0, 0, 800, 600}, {800, 0, 600, 800}}; };
+        sender.target = [] { return Target::create({}); };
+        QString error;
+        std::unique_ptr<Session> view, source;
+        connect(&desk.net, &Network::opened, this, [&] {
+            view = std::make_unique<Session>(&desk.net, receiver);
+        });
+        connect(&laptop.net, &Network::opened, this, [&] {
+            source = std::make_unique<Session>(&laptop.net, sender);
+            connect(source.get(), &Session::failed, this, [&](const QString &s) { error = s; });
+        });
+        laptop.net.connectTo(desk.self.fingerprint(), Role::Use, Mode::Extend);
+        QTRY_VERIFY(desk.requested);
+        desk.net.link()->reply(true);
+        QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || (view && view->remoteControl() &&
+            view->displays().size() == 2 && !view->displays()[0]->videoSize().isEmpty() &&
+            !view->displays()[1]->videoSize().isEmpty()), 15000);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(view->displays()[0]->videoSize(), QSize(800, 600));
+        QCOMPARE(view->displays()[1]->videoSize(), QSize(600, 800));
+        source.reset();
+        view.reset();
+        QTRY_COMPARE(qGuiApp->screens().size(), count);
+    }
+#endif
     // On the using side, its owner is in charge: via its toggles, and just by touching their mouse or keyboard
     void ownerHasPriority()
     {

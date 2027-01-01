@@ -24,6 +24,13 @@
     </message>
 </context>
 <context>
+    <name>HyprDesktop</name>
+    <message>
+        <source>Hyprland could not share the display.</source>
+        <translation>O Hyprland não conseguiu compartilhar a tela.</translation>
+    </message>
+</context>
+<context>
     <name>Identity</name>
     <message>
         <source>Unnamed computer</source>
