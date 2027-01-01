@@ -12,3 +12,10 @@
 - [ ] The changelog has a line, if people will notice the change
 - [ ] New interface texts are translated
 - [ ] If the protocol changes, so do its document and `Link::Version`
+
+## Contributor agreement
+
+Read the [CLA](https://github.com/paell0/pontella/blob/main/CLA.md).
+Each contributor signs individually in a separate PR comment using the text
+in the Contributor agreement workflow summary. List third-party sources and
+licenses here. Do not include private contact details.
