@@ -1,6 +1,6 @@
 # Arch, as a regular user: BUILDDIR=/tmp/pontella makepkg -s. Builds this checkout; downloads nothing.
 pkgname=pontella
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc='Use the monitors, keyboard and mouse of another computer'
 arch=(x86_64)

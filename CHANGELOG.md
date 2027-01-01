@@ -4,6 +4,18 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-02
+
+### Fixed
+
+- On macOS, wait for the real display dimensions before presenting or capturing video. This fixes a black mirror window on Intel Macs when a new display initially reports a size of 1 × 1.
+- The standard Linux AppImage now starts on Ubuntu 22.04 and 24.04, including offline. The Ubuntu 26.04 build retains KDE and experimental Hyprland support.
+
+### Changed
+
+- AppImage filenames no longer include Linux. The standard build ends in `x86_64.AppImage` and the Ubuntu 26.04 build in `x86_64_26.04.AppImage`.
+- Isolate latency tests on Intel Macs and wait for canceled transfers to finish cleaning up before checking files.
+
 ## [0.4.0] - 2027-01-01
 
 On first launch, Pontella renames existing profile files in place. Your identity, trusted computers, display layout and settings are preserved. No reinstall is needed.
@@ -118,7 +130,8 @@ First version of the app for any mix of Windows, Ubuntu and KDE.
 - Whoever is at the controlled computer comes first, and can turn off the other's mouse or keyboard.
 - Installers for Windows, Ubuntu and Arch. English and Spanish.
 
-[Unreleased]: https://github.com/paell0/pontella/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/paell0/pontella/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/paell0/pontella/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/paell0/pontella/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/paell0/pontella/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/paell0/pontella/compare/v0.3.0...v0.3.1
