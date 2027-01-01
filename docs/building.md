@@ -101,7 +101,11 @@ If you used `install.sh` before, delete `~/.local/bin/pontella` and `~/.local/sh
 QT_QPA_PLATFORM=offscreen ./tests
 ```
 
-`tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub](../.github/workflows/tests.yml) runs `run_all.sh` on Ubuntu 24.04, Ubuntu 26.04 with KDE and Windows, and both CTest suites on macOS Apple Silicon, for every pull request and every change to `main`. It covers everything that works without real screens, devices or a second computer.
+`tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub](../.github/workflows/tests.yml) runs `run_all.sh` on Ubuntu 24.04, Ubuntu 26.04 with KDE, Windows and macOS. On macOS, `PONTELLA_TEST_JOBS=3` runs the common tests in parallel before the native CTest suite. CI checks the workflow files, contributor verification and test selection on every pull request and push to `main`.
+
+Documentation, CLA and website notification changes need no native build. Platform-specific changes use the affected platforms. Shared application code runs on Linux, Windows and Apple Silicon. Mac changes include both Intel images. Unknown changes, nightly runs, published releases and manual Tests runs use the full matrix. Closing a PR cancels outstanding Tests jobs for that PR.
+
+The required Apple Silicon check uses macOS 26. Select macOS 15 in a manual Tests run to compare queue times on the same revision. Check the time before the runner starts separately from the time spent building and testing. Mac jobs verify the installed DMG without access to the build directory. Use the manual Mac package workflow for standalone release packaging.
 
 By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `-o results.txt,txt` to see the output.
 

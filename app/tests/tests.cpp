@@ -1868,12 +1868,18 @@ private Q_SLOTS:
         // Toggles on using and lending sides: independent, and video continues
         const auto check = [&](Session &s, bool m, bool k) {
             s.allowInput(m, k);
-            QTest::qWait(60);
-            log.removeIf([](const QString &x) { return x.startsWith("control"); });
+            if (&s == su.get() && !QTest::qWaitFor([&] {
+                return sl->peerAllowsMouse() == m && sl->peerAllowsKeyboard() == k;
+            }, 5000)) return false;
             log.clear();
             sendAll();
-            QTest::qWait(60);
-            return log == (m ? mouse : QStringList()) + (k ? keys : QStringList());
+            // The control change follows the input on the same connection. Wait
+            // for that marker even when neither device should produce events.
+            input->switchControl(false);
+            if (!QTest::qWaitFor([&] { return log.contains("control 0"); }, 5000)) return false;
+            const bool correct = log == (m ? mouse : QStringList()) + (k ? keys : QStringList()) + QStringList{"control 0"};
+            input->switchControl(true);
+            return correct && QTest::qWaitFor([&] { return su->remoteControl(); }, 5000);
         };
         for (auto *s : {su.get(), sl.get()}) {
             QVERIFY(check(*s, false, true));
@@ -1891,7 +1897,13 @@ private Q_SLOTS:
         // While mouse is touched, still doesn't send even when allowed
         Q_EMIT local->used();
         sl->allowInput(true, true);
-        QVERIFY(check(*su, true, true) == false && log.isEmpty());
+        su->allowInput(true, true);
+        QTRY_VERIFY(!sl->peerAllowsMouse() && !sl->peerAllowsKeyboard());
+        log.clear();
+        sendAll();
+        input->switchControl(false);
+        QTRY_COMPARE(log, QStringList({"control 0"}));
+        QVERIFY(su->localInputActive());
         user.net.closeLink();
         QTRY_VERIFY(!lender.net.link());
     }
@@ -2306,7 +2318,9 @@ private:
         if (!dir.isEmpty()) v.m_addresses->setText(Window::tr("This computer") + " · 192.0.2.10");
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
-            QTest::qWait(30);
+            // Drain the resize and deferred layout events before measuring.
+            QCoreApplication::processEvents();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
             // Changing columns reparents controls. The scroll area can fit before
             // the next layout pass assigns the labels and buttons their heights.
             const auto isTextControl = [&v](QWidget *w) {
