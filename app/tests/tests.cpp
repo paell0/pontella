@@ -1831,12 +1831,18 @@ private Q_SLOTS:
         // Toggles on using and lending sides: independent, and video continues
         const auto check = [&](Session &s, bool m, bool k) {
             s.allowInput(m, k);
-            QTest::qWait(60);
-            log.removeIf([](const QString &x) { return x.startsWith("control"); });
+            if (&s == su.get() && !QTest::qWaitFor([&] {
+                return sl->peerAllowsMouse() == m && sl->peerAllowsKeyboard() == k;
+            }, 5000)) return false;
             log.clear();
             sendAll();
-            QTest::qWait(60);
-            return log == (m ? mouse : QStringList()) + (k ? keys : QStringList());
+            // The control change follows the input on the same connection. Wait
+            // for that marker even when neither device should produce events.
+            input->switchControl(false);
+            if (!QTest::qWaitFor([&] { return log.contains("control 0"); }, 5000)) return false;
+            const bool correct = log == (m ? mouse : QStringList()) + (k ? keys : QStringList()) + QStringList{"control 0"};
+            input->switchControl(true);
+            return correct && QTest::qWaitFor([&] { return su->remoteControl(); }, 5000);
         };
         for (auto *s : {su.get(), sl.get()}) {
             QVERIFY(check(*s, false, true));
@@ -1854,7 +1860,13 @@ private Q_SLOTS:
         // While mouse is touched, still doesn't send even when allowed
         Q_EMIT local->used();
         sl->allowInput(true, true);
-        QVERIFY(check(*su, true, true) == false && log.isEmpty());
+        su->allowInput(true, true);
+        QTRY_VERIFY(!sl->peerAllowsMouse() && !sl->peerAllowsKeyboard());
+        log.clear();
+        sendAll();
+        input->switchControl(false);
+        QTRY_COMPARE(log, QStringList({"control 0"}));
+        QVERIFY(su->localInputActive());
         user.net.closeLink();
         QTRY_VERIFY(!lender.net.link());
     }
@@ -2266,17 +2278,36 @@ private:
     void snapshot(Window &v, const QString &name, const QString &lang = {})
     {
         const auto dir = qEnvironmentVariable("PONTELLA_SCREENSHOTS");
+        if (!dir.isEmpty()) v.m_addresses->setText(Window::tr("This computer") + " · 192.0.2.10");
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
-            QTest::qWait(30);
-            // On a busy machine the scroll bar can take longer to make room
-            (void)QTest::qWaitFor([&] { for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width()) return false; return true; }, 2000);
-            for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible()) QVERIFY2(r->widget()->width() <= r->viewport()->width(), qPrintable(QString("%1 at %2: %3 in %4").arg(name).arg(t.width()).arg(r->widget()->width()).arg(r->viewport()->width())));
-            for (auto *w : v.findChildren<QWidget *>()) if (w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w))) {
-                QVERIFY2(w->parentWidget()->rect().contains(w->geometry()), qPrintable(QString("%1 at %2: overflows \"%3\"").arg(name).arg(t.width()).arg(w->accessibleName())));
-                if (lang.isEmpty()) QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
-                QVERIFY2(!w->hasHeightForWidth() || w->height() >= w->heightForWidth(w->width()), qPrintable(QString("%1 at %2: clipped \"%3\"").arg(name).arg(t.width()).arg(w->property("text").toString())));
-            }
+            // Drain the resize and deferred layout events before measuring.
+            QCoreApplication::processEvents();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+            // Changing columns reparents controls. The scroll area can fit before
+            // the next layout pass assigns the labels and buttons their heights.
+            const auto isTextControl = [&v](QWidget *w) {
+                return w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w));
+            };
+            const auto layoutError = [&]() -> QString {
+                for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width())
+                    return QString("%1 in %2").arg(r->widget()->width()).arg(r->viewport()->width());
+                for (auto *w : v.findChildren<QWidget *>()) if (isTextControl(w)) {
+                    if (!w->parentWidget()->rect().contains(w->geometry())) return QString("overflows \"%1\"").arg(w->accessibleName());
+                    const int required = w->hasHeightForWidth() ? w->heightForWidth(w->width()) : 0;
+                    if (w->height() < required)
+                        return QString("clipped \"%1\" (%2 px high, needs %3 at width %4)").arg(w->property("text").toString()).arg(w->height()).arg(required).arg(w->width());
+                }
+                return {};
+            };
+            QString error;
+            const bool fits = QTest::qWaitFor([&] {
+                error = layoutError();
+                return error.isEmpty();
+            }, 2000);
+            QVERIFY2(fits, qPrintable(QString("%1 at %2: %3").arg(name).arg(t.width()).arg(error)));
+            if (lang.isEmpty()) for (auto *w : v.findChildren<QWidget *>()) if (isTextControl(w))
+                QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
             if (!dir.isEmpty()) for (const bool dark : {false, true}) { v.applyTheme(dark); QTest::qWait(10); v.grab().save(QString("%1/%2-%3-%4.png").arg(dir, name, dark ? "dark" : "light").arg(t.width())); }
         }
     }
@@ -2904,6 +2935,7 @@ private Q_SLOTS:
             v->m_camCombo->addItems({"Logitech C920", "Integrated camera with a rather long name (04f2:b6d9)"});
             v->m_camCombo->setCurrentIndex(isShort ? 0 : 1);
             v->m_camBox->show();
+            v->m_addressTimer.stop();
             v->show();
         }
         QVERIFY(va.m_empty->isVisible() && !va.m_pairedBox->isVisible());
@@ -2939,11 +2971,15 @@ private Q_SLOTS:
         va.showHome();
         const auto clickBtn = [](Window &v, const QString &label, const QString &acc = {}) { for (auto *q : v.findChildren<QPushButton *>()) if (q->isVisible() && q->text() == label && (acc.isEmpty() || q->accessibleName() == acc)) { if (!QTest::qWaitFor([q] { return q->isEnabled(); }, 2000)) return false; q->click(); return true; } return false; };
         // Manual address only pairs, and reports bad input without leaving the screen
+        QVERIFY(clickBtn(va, t("Pair by IP")));
+        QVERIFY(va.m_addrEdit->isVisible());
         va.m_addrEdit->setText("not an ip");
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with that IP address")));
         QVERIFY(va.m_banner->isVisible() && !a.net.link());
         snap(va, prefix + "1b-home-banner");
         va.m_addrEdit->clear();
+        QVERIFY(clickBtn(va, t("Pair by IP")));
+        QVERIFY(!va.m_addrEdit->isVisible());
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with “%1”").arg(Identity::sanitize(nameB))));
         QVERIFY(va.m_pages->currentIndex() == Window::Message && va.m_kind == Window::Kind::Calling);
         QTRY_VERIFY(!a.code.isEmpty() && !b.code.isEmpty());
@@ -2964,15 +3000,23 @@ private Q_SLOTS:
         snap(va, prefix + "1-home");
         {
             const QString first = a.self.peers()[0].name, second = a.self.peers()[1].name, third = a.net.discovered()[0].id == Network::idOf(QByteArray(32, 'x')) ? a.net.discovered()[0].name : a.net.discovered()[1].name;
-            const QStringList ip{t("IP address of the other computer"), t("Pair with that IP address")}, list{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first), t("Forget “%1”").arg(second), t("Connect to “%1”").arg(second), t("Pair with “%1”").arg(third)};
-            QCOMPARE(tabOrder(va), QStringList(t("Camera you lend")) + ip + list);
+            const QStringList list{first, second, third};
+            const QStringList actions{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first)};
+            QCOMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + QStringList(t("Pair by IP")) + actions);
             va.resize(480, 480);
-            QTRY_COMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + ip);
-            va.resize(680, 520);
-            // The list rebuilds on its own and focus stays on the same peer
-            for (auto *q : va.findChildren<QPushButton *>()) if (q->isVisible() && q->accessibleName() == list[3]) q->setFocus();
+            QTRY_COMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + actions + QStringList(t("Pair by IP")));
+            va.resize(960, 600);
+            // A discovery refresh keeps both the selection and keyboard focus.
+            const auto secondKey = "p" + QString::fromLatin1(a.self.peers()[1].fingerprint.toHex());
+            for (auto *q : va.findChildren<QPushButton *>()) if (q->isVisible() && q->property("key").toString() == secondKey) {
+                q->setFocus();
+                q->click();
+            }
             va.rebuildLists();
-            QTRY_VERIFY(va.focusWidget() && va.focusWidget()->isVisible() && va.focusWidget()->accessibleName() == list[3]);
+            QTRY_VERIFY(va.focusWidget() && va.focusWidget()->isVisible() && va.focusWidget()->accessibleName() == second);
+            QCOMPARE(va.m_homeName->text(), second);
+            QCOMPARE(va.m_homeKey, secondKey);
+            QCOMPARE(va.focusWidget()->property("key").toString(), secondKey);
         }
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
         Q_EMIT QGuiApplication::styleHints()->colorSchemeChanged(Qt::ColorScheme::Light);
@@ -3002,6 +3046,10 @@ private Q_SLOTS:
             va.m_dirRadio[d]->click();
             va.m_modeRadio[m]->click();
             QVERIFY(va.m_dirRadio[d]->isChecked() && va.m_modeRadio[m]->isChecked());
+            const auto first = d ? a.self.peers().first().name : a.self.name();
+            const auto second = d ? a.self.name() : a.self.peers().first().name;
+            const auto displays = m == 0 ? "2" : m == 2 && d ? "1, 2" : "1";
+            QVERIFY(va.m_desk->accessibleDescription().startsWith(first + " · 1 / " + second + " · " + displays + ". "));
             snap(va, prefix + "2-" + (d ? "lend-" : "use-") + modeNames[m]);
         }
         monCount = 1;
@@ -3013,20 +3061,30 @@ private Q_SLOTS:
         snap(va, prefix + "2-lend-mixed-4");
         va.m_dirRadio[0]->click();
         snap(va, prefix + "2-use-mixed-4");
+        // Four local monitors tell us nothing about the remote count.
+        QVERIFY(va.m_desk->accessibleDescription().contains(a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1. "));
         monCount = 2;
+        // Check the initial state before a slow event loop can also deliver the unlock timeout.
+        bool blockedOnRequest = false;
+        connect(&b.net, &Network::requested, &vb, [&] {
+            blockedOnRequest = !vb.m_yesBtn->isEnabled() && vb.m_acceptDelay.isActive();
+        }, Qt::SingleShotConnection);
         QVERIFY(clickBtn(va, t("Connect now")));
         QCOMPARE(va.m_kind, Window::Kind::Calling);
         snap(va, prefix + "7c-calling");
         QTRY_VERIFY(b.requested);
         QCOMPARE(b.net.link()->mode(), Mode::Mixed);
         QCOMPARE(b.net.link()->role(), Role::Lend);
-        QVERIFY(vb.focusWidget() == vb.m_noBtn && !vb.m_yesBtn->isEnabled()); // cannot be accepted right after appearing
+        QVERIFY(a.self.peers().first().role.isEmpty()); // still waiting for acceptance
+        QVERIFY(vb.focusWidget() == vb.m_noBtn);
+        QVERIFY(blockedOnRequest);
         QTRY_VERIFY(vb.m_yesBtn->isEnabled());
         snap(vb, prefix + "4-request");
         vb.m_rememberCheck->setChecked(true);
         QVERIFY(clickBtn(vb, t("Accept")));
         QTRY_VERIFY(a.opened && b.opened);
         QVERIFY(b.self.autoAccept(a.self.fingerprint(), Role::Lend) && !b.self.autoAccept(a.self.fingerprint(), Role::Use));
+        QVERIFY(b.self.peers().first().role.isEmpty()); // receiving a call does not set an outgoing preference
         // Selection is remembered, including after connecting and reopening the app
         { Identity other(a.dir.path()); QString e; QVERIFY(other.prepare(&e)); QCOMPARE(other.peers()[0].mode, Mode::Mixed); QCOMPARE(other.peers()[0].role, QString("usar")); }
         QTRY_VERIFY(log.contains("start 0") && log.contains("start 1"));
@@ -3135,8 +3193,47 @@ private Q_SLOTS:
         QVERIFY(clickBtn(vb, t("Ask again")));
         QVERIFY(!b.self.autoAccept(a.self.fingerprint(), Role::Lend));
         QVERIFY(!clickBtn(vb, t("Ask again")));
-        QVERIFY(connectPeer());
+        QVERIFY(va.m_changeMode->isVisible());
+        QCOMPARE(va.m_homeDesk->accessibleDescription(), a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1, 2");
+        snap(va, prefix + "1c-repeat");
+        QVERIFY(clickBtn(va, t("Change mode")));
         QVERIFY(va.m_modeRadio[2]->isChecked() && va.m_dirRadio[0]->isChecked() && va.m_lastUsed->isVisible());
+        QVERIFY(va.m_desk->accessibleDescription().startsWith(va.m_homeDesk->accessibleDescription() + ". "));
+        snap(va, prefix + "2-use-mixed-known");
+        QVERIFY(clickBtn(va, t("← Back")));
+        a.net.setCapabilities(true, false);
+        QVERIFY(!va.canRepeat(a.self.peers().first()));
+        a.net.setCapabilities(true, true);
+        b.requested = false;
+        QVERIFY(connectPeer());
+        QCOMPARE(va.m_pages->currentIndex(), int(Window::Message));
+        QCOMPARE(va.m_lastMode, Mode::Mixed);
+        QCOMPARE(va.m_lastRole, Role::Use);
+        QTRY_VERIFY(b.requested);
+        vb.m_noBtn->click();
+        QTRY_VERIFY(!a.net.link() && !b.net.link());
+        va.showHome();
+        // Rejecting a different direction and mode keeps the last successful choice, also on disk.
+        QVERIFY(clickBtn(va, t("Change mode")));
+        va.m_dirRadio[1]->click();
+        va.m_modeRadio[1]->click();
+        b.requested = false;
+        QVERIFY(clickBtn(va, t("Connect now")));
+        QTRY_VERIFY(b.requested);
+        QCOMPARE(b.net.link()->role(), Role::Use);
+        QCOMPARE(b.net.link()->mode(), Mode::Mirror);
+        vb.m_noBtn->click();
+        QTRY_VERIFY(!a.net.link() && !b.net.link());
+        va.showHome();
+        QCOMPARE(a.self.peers().first().role, toText(Role::Use));
+        QCOMPARE(a.self.peers().first().mode, Mode::Mixed);
+        {
+            Identity restored(a.dir.path());
+            QString error;
+            QVERIFY(restored.prepare(&error));
+            QCOMPARE(restored.peers().first().role, toText(Role::Use));
+            QCOMPARE(restored.peers().first().mode, Mode::Mixed);
+        }
         // Ones that depend on network failure, manually
         va.m_dialingName = a.self.peers()[0].name;
         va.m_lastPeer = a.self.peers()[0].fingerprint;

@@ -9,113 +9,6 @@
     </message>
 </context>
 <context>
-    <name>Desk</name>
-    <message>
-        <source>Monitor %1</source>
-        <translation>螢幕 %1</translation>
-    </message>
-    <message>
-        <source>%1 · the other computer</source>
-        <translation>%1 · 另一台電腦</translation>
-    </message>
-    <message>
-        <source>%1 · this computer</source>
-        <translation>%1 · 這台電腦</translation>
-    </message>
-    <message>
-        <source>Its screen</source>
-        <translation>對方的畫面</translation>
-    </message>
-    <message>
-        <source>New display</source>
-        <translation>新顯示器</translation>
-    </message>
-    <message>
-        <source>Same as its screen</source>
-        <translation>與對方畫面相同</translation>
-    </message>
-    <message>
-        <source>Extends its desktop</source>
-        <translation>延伸對方的桌面</translation>
-    </message>
-    <message>
-        <source>If it has more screens</source>
-        <translation>如果對方有更多螢幕</translation>
-    </message>
-    <message>
-        <source>Your monitors</source>
-        <translation>你的螢幕</translation>
-    </message>
-    <message>
-        <source>Your screen</source>
-        <translation>你的畫面</translation>
-    </message>
-    <message>
-        <source>Its monitors</source>
-        <translation>對方的螢幕</translation>
-    </message>
-    <message>
-        <source>New displays for this computer</source>
-        <translation>這台電腦的新顯示器</translation>
-    </message>
-    <message>
-        <source>Same as here</source>
-        <translation>與這裡相同</translation>
-    </message>
-    <message>
-        <source>The main one</source>
-        <translation>主螢幕</translation>
-    </message>
-    <message>
-        <source>Same as your screen</source>
-        <translation>與你的畫面相同</translation>
-    </message>
-    <message>
-        <source>The rest</source>
-        <translation>其餘螢幕</translation>
-    </message>
-    <message>
-        <source>If it has more than one</source>
-        <translation>如果對方不只一台</translation>
-    </message>
-    <message>
-        <source>Extends your desktop</source>
-        <translation>延伸你的桌面</translation>
-    </message>
-    <message>
-        <source>Mirror</source>
-        <translation>同步</translation>
-    </message>
-    <message>
-        <source>Extra</source>
-        <translation>延伸</translation>
-    </message>
-    <message>
-        <source>Shown on your monitors</source>
-        <translation>顯示在你的螢幕上</translation>
-    </message>
-    <message>
-        <source>Shown on its monitors</source>
-        <translation>顯示在對方的螢幕上</translation>
-    </message>
-    <message>
-        <source>Your keyboard</source>
-        <translation>你的鍵盤</translation>
-    </message>
-    <message>
-        <source>Its keyboard</source>
-        <translation>對方的鍵盤</translation>
-    </message>
-    <message>
-        <source>Your mouse</source>
-        <translation>你的滑鼠</translation>
-    </message>
-    <message>
-        <source>Its mouse</source>
-        <translation>對方的滑鼠</translation>
-    </message>
-</context>
-<context>
     <name>GnomeTarget</name>
     <message>
         <source>GNOME won&apos;t create displays: %1</source>
@@ -530,14 +423,6 @@
         <translation>立即連線</translation>
     </message>
     <message>
-        <source>How your desk will look</source>
-        <translation>桌面配置方式</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>預覽</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>狀態</translation>
     </message>
@@ -564,22 +449,6 @@
     <message>
         <source>Disconnect</source>
         <translation>中斷連線</translation>
-    </message>
-    <message>
-        <source>Connected to</source>
-        <translation>已連線到</translation>
-    </message>
-    <message>
-        <source>Mode and direction</source>
-        <translation>模式與方向</translation>
-    </message>
-    <message>
-        <source>Active displays</source>
-        <translation>使用中的顯示器</translation>
-    </message>
-    <message>
-        <source>What each monitor shows</source>
-        <translation>各螢幕顯示的內容</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -842,6 +711,14 @@
         <translation>新電腦</translation>
     </message>
     <message>
+        <source>Change mode</source>
+        <translation>變更模式</translation>
+    </message>
+    <message>
+        <source>To undo this, select the computer in My computers and choose Ask again.</source>
+        <translation>若要撤銷授權，請在「我的電腦」中選取該電腦，再按「改回詢問」。</translation>
+    </message>
+    <message>
         <source>The other computer</source>
         <translation>另一台電腦</translation>
     </message>
@@ -968,6 +845,14 @@
     <message>
         <source> You also share your Mac’s audio and clipboard.</source>
         <translation>你也會共享 Mac 的音訊和剪貼簿。</translation>
+    </message>
+    <message>
+        <source>You also share your camera, sound and clipboard.</source>
+        <translation>你也會分享這台電腦的攝影機、音訊和剪貼簿。</translation>
+    </message>
+    <message>
+        <source>Its camera, sound and clipboard are shared too.</source>
+        <translation>對方也會分享攝影機、音訊和剪貼簿。</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1104,22 +989,6 @@
     <message>
         <source>Getting the monitors ready…</source>
         <translation>正在準備螢幕…</translation>
-    </message>
-    <message>
-        <source>1 mirror</source>
-        <translation>1 個同步</translation>
-    </message>
-    <message>
-        <source>%1 mirrors</source>
-        <translation>%1 個同步</translation>
-    </message>
-    <message>
-        <source>1 extra</source>
-        <translation>1 個延伸</translation>
-    </message>
-    <message>
-        <source>%1 extras</source>
-        <translation>%1 個延伸</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>

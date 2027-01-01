@@ -9,113 +9,6 @@
     </message>
 </context>
 <context>
-    <name>Desk</name>
-    <message>
-        <source>Monitor %1</source>
-        <translation>Monitor %1</translation>
-    </message>
-    <message>
-        <source>%1 · the other computer</source>
-        <translation>%1 · o outro computador</translation>
-    </message>
-    <message>
-        <source>%1 · this computer</source>
-        <translation>%1 · este computador</translation>
-    </message>
-    <message>
-        <source>Its screen</source>
-        <translation>Tela dele</translation>
-    </message>
-    <message>
-        <source>New display</source>
-        <translation>Nova tela</translation>
-    </message>
-    <message>
-        <source>Same as its screen</source>
-        <translation>Igual à tela dele</translation>
-    </message>
-    <message>
-        <source>Extends its desktop</source>
-        <translation>Estende a tela dele</translation>
-    </message>
-    <message>
-        <source>If it has more screens</source>
-        <translation>Se tiver mais telas</translation>
-    </message>
-    <message>
-        <source>Your monitors</source>
-        <translation>Seus monitores</translation>
-    </message>
-    <message>
-        <source>Your screen</source>
-        <translation>Sua tela</translation>
-    </message>
-    <message>
-        <source>Its monitors</source>
-        <translation>Monitores dele</translation>
-    </message>
-    <message>
-        <source>New displays for this computer</source>
-        <translation>Novas telas deste computador</translation>
-    </message>
-    <message>
-        <source>Same as here</source>
-        <translation>Igual à daqui</translation>
-    </message>
-    <message>
-        <source>The main one</source>
-        <translation>O principal</translation>
-    </message>
-    <message>
-        <source>Same as your screen</source>
-        <translation>Igual à sua tela</translation>
-    </message>
-    <message>
-        <source>The rest</source>
-        <translation>Os demais</translation>
-    </message>
-    <message>
-        <source>If it has more than one</source>
-        <translation>Se tiver mais de um</translation>
-    </message>
-    <message>
-        <source>Extends your desktop</source>
-        <translation>Estende sua tela</translation>
-    </message>
-    <message>
-        <source>Mirror</source>
-        <translation>Duplicada</translation>
-    </message>
-    <message>
-        <source>Extra</source>
-        <translation>Extra</translation>
-    </message>
-    <message>
-        <source>Shown on your monitors</source>
-        <translation>Exibido nos seus monitores</translation>
-    </message>
-    <message>
-        <source>Shown on its monitors</source>
-        <translation>Exibido nos monitores dele</translation>
-    </message>
-    <message>
-        <source>Your keyboard</source>
-        <translation>Seu teclado</translation>
-    </message>
-    <message>
-        <source>Its keyboard</source>
-        <translation>Teclado dele</translation>
-    </message>
-    <message>
-        <source>Your mouse</source>
-        <translation>Seu mouse</translation>
-    </message>
-    <message>
-        <source>Its mouse</source>
-        <translation>Mouse dele</translation>
-    </message>
-</context>
-<context>
     <name>GnomeTarget</name>
     <message>
         <source>GNOME won&apos;t create displays: %1</source>
@@ -530,14 +423,6 @@
         <translation>Conectar agora</translation>
     </message>
     <message>
-        <source>How your desk will look</source>
-        <translation>Como sua mesa vai ficar</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Prévia</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>Status</translation>
     </message>
@@ -564,22 +449,6 @@
     <message>
         <source>Disconnect</source>
         <translation>Desconectar</translation>
-    </message>
-    <message>
-        <source>Connected to</source>
-        <translation>Conectado a</translation>
-    </message>
-    <message>
-        <source>Mode and direction</source>
-        <translation>Modo e direção</translation>
-    </message>
-    <message>
-        <source>Active displays</source>
-        <translation>Telas ativas</translation>
-    </message>
-    <message>
-        <source>What each monitor shows</source>
-        <translation>O que cada monitor mostra</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -842,6 +711,14 @@
         <translation>Novo computador</translation>
     </message>
     <message>
+        <source>Change mode</source>
+        <translation>Mudar modo</translation>
+    </message>
+    <message>
+        <source>To undo this, select the computer in My computers and choose Ask again.</source>
+        <translation>Para desfazer, selecione o computador em “Meus computadores” e clique em “Voltar a perguntar”.</translation>
+    </message>
+    <message>
         <source>The other computer</source>
         <translation>O outro computador</translation>
     </message>
@@ -968,6 +845,14 @@
     <message>
         <source> You also share your Mac’s audio and clipboard.</source>
         <translation> Você também compartilha o áudio e a área de transferência do Mac.</translation>
+    </message>
+    <message>
+        <source>You also share your camera, sound and clipboard.</source>
+        <translation>Você também compartilha a câmera, o áudio e a área de transferência.</translation>
+    </message>
+    <message>
+        <source>Its camera, sound and clipboard are shared too.</source>
+        <translation>A câmera, o áudio e a área de transferência do outro computador também são compartilhados.</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1104,22 +989,6 @@
     <message>
         <source>Getting the monitors ready…</source>
         <translation>Preparando os monitores…</translation>
-    </message>
-    <message>
-        <source>1 mirror</source>
-        <translation>1 duplicada</translation>
-    </message>
-    <message>
-        <source>%1 mirrors</source>
-        <translation>%1 duplicadas</translation>
-    </message>
-    <message>
-        <source>1 extra</source>
-        <translation>1 extra</translation>
-    </message>
-    <message>
-        <source>%1 extras</source>
-        <translation>%1 extras</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>

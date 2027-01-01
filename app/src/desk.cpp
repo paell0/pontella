@@ -1,6 +1,7 @@
 #include "desk.h"
 #include <QPainter>
 #include <QPainterPath>
+#include <algorithm>
 
 static const Colors Dark{
     .bg = 0x111926, .side = 0x162131, .card = 0x1B283C, .raised = 0x23334B, .border = 0x2B3E59, .borderStrong = 0x3E5678, .field = 0x5B789F,
@@ -28,6 +29,21 @@ QFont makeFont(QFont f, int px, bool bold)
     return f;
 }
 
+void drawMonitor(QPainter &p, const QRectF &bounds, QColor color)
+{
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing);
+    p.translate(bounds.center());
+    const qreal side = qMin(bounds.width(), bounds.height());
+    p.scale(side / 32, side / 32);
+    p.setPen(QPen(color, side > 40 ? 1.2 : 1.8, Qt::SolidLine, Qt::RoundCap));
+    p.setBrush(Qt::NoBrush);
+    p.drawRoundedRect(QRectF(-14, -12, 28, 19), 2, 2);
+    p.drawLine(QPointF(0, 7), QPointF(0, 12));
+    p.drawLine(QPointF(-6, 12), QPointF(6, 12));
+    p.restore();
+}
+
 void Icon::paintEvent(QPaintEvent *)
 {
     const auto &c = colors();
@@ -38,29 +54,7 @@ void Icon::paintEvent(QPaintEvent *)
     pen(c.*m_color, 2);
     switch (m_kind) {
     case Computer:
-        scale(60, 60);
-        p.setPen(QPen(c.accentBorder, 2));
-        p.setBrush(c.accentSoft);
-        p.drawRoundedRect(QRectF(1, 1, 58, 58), 12, 12);
-        p.setBrush(Qt::NoBrush);
-        pen(c.*m_color, 2.5);
-        p.drawRoundedRect(QRectF(18.75, 20, 22.5, 16.25), 2.5, 2.5);
-        p.drawLine(QPointF(25, 40), QPointF(35, 40));
-        p.drawLine(QPointF(30, 36.25), QPointF(30, 40));
-        break;
-    case Empty:
-        scale(84, 44);
-        pen(c.*m_color, 1.8);
-        p.setBrush(c.card);
-        p.drawRoundedRect(QRectF(4, 3, 30, 22), 4, 4);
-        p.drawLine(QPointF(13, 30), QPointF(25, 30));
-        p.drawLine(QPointF(19, 25), QPointF(19, 30));
-        pen(c.field, 1.8);
-        p.drawLine(QPointF(59, 38), QPointF(71, 38));
-        p.drawLine(QPointF(65, 33), QPointF(65, 38));
-        p.setPen(QPen(c.field, 1.8, Qt::DashLine));
-        p.setBrush(c.side);
-        p.drawRoundedRect(QRectF(50, 11, 30, 22), 4, 4);
+        drawMonitor(p, rect(), c.*m_color);
         break;
     case Warning:
         scale(24, 24);
@@ -95,143 +89,63 @@ void Icon::paintEvent(QPaintEvent *)
     }
 }
 
-void Desk::setSlots(bool preview, Role role, const QList<Slot> &top, const QList<Slot> &bottom)
+Desk::Desk()
 {
-    m_preview = preview;
-    m_role = role;
-    m_top = top;
-    m_bottom = bottom;
-    updateGeometry();
-    update();
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 }
 
-void Desk::showPreview(const QString &self, const QString &peer, Role role, Mode mode, int localCount)
+void Desk::showLayout(const QString &self, const QString &peer, Role role, Mode mode, int count, bool preview)
 {
-    QList<Slot> top, bottom;
-    const auto num = [](int i) { return tr("Monitor %1").arg(i + 1); };
-    if (role == Role::Lend) {
-        m_topLabel = tr("%1 · the other computer").arg(peer);
-        m_bottomLabel = tr("%1 · this computer").arg(self);
-        top << Slot{tr("Its screen"), {}, SlotKind::Normal};
-        for (int i = 0; i < localCount; ++i) {
-            if (mode == Mode::Extend) bottom << Slot{num(i), tr("New display"), SlotKind::Extra};
-            else if (!i) bottom << Slot{num(i), tr("Same as its screen"), SlotKind::Mirror};
-            else if (mode == Mode::Mixed) bottom << Slot{num(i), tr("Extends its desktop"), SlotKind::Extra};
-            else bottom << Slot{num(i), tr("If it has more screens"), SlotKind::Normal}; // mirror only if the other side has one to show
-        }
-        if (bottom.isEmpty()) bottom << Slot{tr("Your monitors"), {}, SlotKind::Normal};
-    } else {
-        m_topLabel = tr("%1 · this computer").arg(self);
-        m_bottomLabel = tr("%1 · the other computer").arg(peer);
-        for (int i = 0; i < localCount; ++i) top << Slot{num(i), {}, SlotKind::Normal};
-        if (top.isEmpty()) top << Slot{tr("Your screen"), {}, SlotKind::Normal};
-        if (mode == Mode::Extend) bottom << Slot{tr("Its monitors"), tr("New displays for this computer"), SlotKind::Extra};
-        else if (mode == Mode::Mirror) bottom << Slot{tr("Its monitors"), tr("Same as here"), SlotKind::Mirror};
-        else bottom << Slot{tr("The main one"), tr("Same as your screen"), SlotKind::Mirror} << Slot{tr("The rest"), tr("If it has more than one"), SlotKind::Extra};
+    m_lending = role == Role::Lend;
+    m_source = m_lending ? peer : self;
+    m_destination = m_lending ? self : peer;
+    m_left = {1};
+    m_right.clear();
+    const int shown = preview ? (mode == Mode::Mixed && count >= 2 ? 2 : 1) : qBound(0, count, Monitor::Max);
+    for (int i = 0; i < shown; ++i) {
+        if (mode == Mode::Mirror && i > 0) m_left << i + 1;
+        m_right << i + (mode == Mode::Extend ? 2 : 1);
     }
-    setSlots(true, role, top, bottom);
-}
-
-void Desk::showActive(Role role, Mode mode, int count)
-{
-    QList<Slot> bottom;
-    const bool lending = role == Role::Lend;
-    for (int i = 0; i < count; ++i) {
-        const bool extra = mode == Mode::Extend || (mode == Mode::Mixed && i);
-        bottom << Slot{tr("Monitor %1").arg(i + 1), extra ? lending ? tr("Extends its desktop") : tr("Extends your desktop") : lending ? tr("Same as its screen") : tr("Same as your screen"), extra ? SlotKind::Extra : SlotKind::Mirror};
-    }
-    setSlots(false, role, {}, bottom);
-}
-
-void Desk::drawSlot(QPainter &p, const QRectF &r, const Slot &s) const
-{
-    const auto &c = colors();
-    const bool mirror = s.kind == SlotKind::Mirror, extra = s.kind == SlotKind::Extra;
-    p.setPen(mirror ? QPen(c.fill, 1.8) : extra ? QPen(c.accent, 1.8, Qt::CustomDashLine) : QPen(c.field, 1.5));
-    if (extra) { auto pen = p.pen(); pen.setDashPattern({3, 2}); pen.setCapStyle(Qt::FlatCap); p.setPen(pen); }
-    p.setBrush(mirror ? c.fill : c.bg);
-    p.drawRoundedRect(r, 5, 5);
-    // Whatever fits: if not everything fits, show name first and whether it's mirror or extra
-    const QFont bold = makeFont(font(), 12, true), regular = makeFont(font(), 12, false);
-    const QFontMetricsF mb(bold), mr(regular);
-    const qreal avail = r.width() - 8;
-    const QString tag = mirror ? tr("Mirror") : extra ? tr("Extra") : QString(), combined = tag.isEmpty() ? s.name : s.name + " · " + tag;
-    const bool fits = mb.horizontalAdvance(combined) <= avail;
-    const QString line1 = fits ? combined : s.name, line2 = fits ? s.detail : tag;
-    const auto draw = [&](const QFont &f, const QFontMetricsF &m, const QString &t, const QColor &col, const QRectF &rect) {
-        p.setFont(f);
-        p.setPen(col);
-        p.drawText(rect, Qt::AlignCenter, m.elidedText(t, Qt::ElideRight, avail));
+    const auto numbers = [](const QList<int> &group) {
+        QStringList result;
+        for (int n : group) result << QString::number(n);
+        return result.join(", ");
     };
-    const QColor fg = mirror ? c.onFill : extra ? c.accentText : c.text;
-    if (line2.isEmpty()) { draw(bold, mb, line1, fg, r); return; }
-    const qreal mid = r.center().y();
-    draw(bold, mb, line1, fg, {r.x(), mid - 18, r.width(), 18});
-    draw(regular, mr, line2, mirror ? c.onFill : c.muted, {r.x(), mid, r.width(), 17});
-}
-
-void Desk::drawRow(QPainter &p, const QRectF &r, const QList<Slot> &l, qreal maxW) const
-{
-    const qreal gap = l.size() > 2 ? 6 : 14, w = qMin(maxW, (r.width() - gap * (l.size() - 1)) / qMax<qsizetype>(1, l.size()));
-    qreal x = r.center().x() - (w * l.size() + gap * (l.size() - 1)) / 2;
-    for (const auto &s : l) { drawSlot(p, {x, r.y(), w, r.height()}, s); x += w + gap; }
+    setAccessibleDescription(m_source + " · " + numbers(m_left) + " / " + m_destination + " · " + numbers(m_right));
+    update();
 }
 
 void Desk::paintEvent(QPaintEvent *)
 {
+    if (m_left.isEmpty() || m_right.isEmpty()) return;
     const auto &c = colors();
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
-    const qreal w = width();
-    if (!m_preview) { drawRow(p, {1, 3, w - 2, 48}, m_bottom, 240); return; }
-    const auto box = [&](const QRectF &r, const QString &label, bool active) {
-        p.setPen(QPen(active ? c.accent : c.borderStrong, active ? 1.8 : 1.5));
-        p.setBrush(active ? c.accentSoft : c.bg);
-        p.drawRoundedRect(r, 9, 9);
-        const QFont f = makeFont(font(), 12, true);
-        p.setFont(f);
-        p.setPen(active ? c.text : c.muted);
-        // The ending says which computer it is: if it doesn't fit, elide the name
-        const auto sep = label.lastIndexOf(" · ");
-        const QFontMetricsF m(f);
-        const QString drawn = sep < 0 ? m.elidedText(label, Qt::ElideRight, r.width() - 20)
-            : m.elidedText(label.left(sep), Qt::ElideRight, r.width() - 20 - m.horizontalAdvance(label.mid(sep))) + label.mid(sep);
-        p.drawText(QRectF(r.x(), r.y() + 7, r.width(), 18), Qt::AlignCenter, drawn);
-    };
-    const qreal topW = qMin(w - 2, qMax<qreal>(250, m_top.size() * 90 + 20));
-    const QRectF topRect((w - topW) / 2, 4, topW, 70), botRect(1, 120, w - 2, 114);
-    box(topRect, m_topLabel, false);
-    drawRow(p, {topRect.x() + 10, topRect.y() + 29, topRect.width() - 20, 32}, m_top, 104);
-    const qreal x = w / 2;
-    p.setPen(QPen(c.accent, 2.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(Qt::NoBrush);
-    p.drawLine(QPointF(x, 79), QPointF(x, 114));
-    p.drawPolyline(QPolygonF({{x - 7, 106}, {x, 115}, {x + 7, 106}}));
-    const QString t = m_role == Role::Lend ? tr("Shown on your monitors") : tr("Shown on its monitors");
-    const QFont f = makeFont(font(), 12, true);
-    const QFontMetricsF fm(f);
-    const QRectF note(x + 13, 84, qMin(w / 2 - 14, fm.horizontalAdvance(t) + 18), 24);
-    p.setPen(QPen(c.accentBorder, 1));
-    p.setBrush(c.accentSoft);
-    p.drawRoundedRect(note, 5, 5);
-    p.setFont(f);
-    p.setPen(c.accentText);
-    p.drawText(note, Qt::AlignCenter, fm.elidedText(t, Qt::ElideRight, note.width() - 8));
-    box(botRect, m_bottomLabel, true);
-    drawRow(p, {botRect.x() + 10, botRect.y() + 30, botRect.width() - 20, 48}, m_bottom, m_bottom.size() == 1 ? 230 : 160);
-    const QString badges[] = {m_role == Role::Lend ? tr("Your keyboard") : tr("Its keyboard"), m_role == Role::Lend ? tr("Your mouse") : tr("Its mouse")};
-    const QFont bf = makeFont(font(), 12, false);
-    const QFontMetricsF bm(bf);
-    const qreal bw[2] = {qMax<qreal>(106, bm.horizontalAdvance(badges[0]) + 18), qMax<qreal>(78, bm.horizontalAdvance(badges[1]) + 18)};
-    qreal px = x - (bw[0] + 8 + bw[1]) / 2;
-    p.setFont(bf);
-    for (int i = 0; i < 2; ++i) {
-        const QRectF r(px, botRect.y() + 86, bw[i], 20);
-        p.setPen(QPen(c.borderStrong, 1));
-        p.setBrush(c.raised);
-        p.drawRoundedRect(r, i ? 10 : 4, i ? 10 : 4);
+    const int total = int(m_left.size() + m_right.size());
+    const qreal gap = width() < 440 ? 6 : 9;
+    const qreal divide = width() < 440 ? 18 : 30;
+    const qreal w = std::min({230., (height() - 34.) * 1.65, (width() - 4. - divide - gap * (total - 2)) / total});
+    if (w < 1) return;
+    const qreal h = w / 1.65, y = (height() - h - 31) / 2;
+    const qreal left = (width() - w * total - divide - gap * (total - 2)) / 2;
+    const auto group = [&](qreal x, const QList<int> &numbers, const QString &name, bool other) {
+        const qreal start = x;
+        p.setFont(makeFont(font(), qBound(12, qRound(h * .48), 64), true));
+        for (int n : numbers) {
+            const QRectF screen(x, y, w, h);
+            p.setPen(QPen(other ? c.accent : c.field, 1.5));
+            p.setBrush(other ? c.accentSoft : c.raised);
+            p.drawRoundedRect(screen, 6, 6);
+            p.setPen(other ? c.accentText : c.text);
+            p.drawText(screen, Qt::AlignCenter, QString::number(n));
+            x += w + gap;
+        }
+        p.setFont(makeFont(font(), width() < 440 ? 13 : 14, true));
         p.setPen(c.text);
-        p.drawText(r, Qt::AlignCenter, badges[i]);
-        px += bw[i] + 8;
-    }
+        const QRectF label(start, y + h + 8, x - gap - start, 22);
+        p.drawText(label, Qt::AlignCenter, p.fontMetrics().elidedText(name, Qt::ElideRight, int(label.width())));
+        return x - gap;
+    };
+    const qreal end = group(left, m_left, m_source, m_lending);
+    group(end + divide, m_right, m_destination, !m_lending);
 }
