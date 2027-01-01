@@ -134,6 +134,8 @@ Instala Pontella en **los dos** equipos. [Descarga la última versión](https://
 
 **Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
 
+**Windows portable**: extrae todo el ZIP en una carpeta privada con permisos de escritura y abre `Pontella.exe`. Conserva `Data` al mover o actualizar la aplicación y no compartas esa carpeta. Puedes prestar monitores y duplicar Windows. Para ampliar el escritorio de Windows y registrar la cámara virtual necesitas el instalador completo.
+
 **macOS 14 o posterior, Apple Silicon / Intel (0.4.0+):** descarga el [DMG](https://github.com/paell0/pontella/releases/latest) o [compílalo tú](../macos.md#build-and-test). Ábrelo, arrastra **Pontella** a **Aplicaciones**, expulsa la imagen de disco y abre la aplicación. Permite la red local y las conexiones entrantes en una red de confianza. Todavía no va firmado por Apple, así que macOS bloqueará la primera apertura: autorízala en **Ajustes del Sistema → Privacidad y seguridad**.
 
 - Para manejar el otro equipo desde el Mac, elige **Prestarle los míos**. Pulsa **Control + Opción + Esc** para volver al Mac y **Pasar a…** para retomar la sesión.

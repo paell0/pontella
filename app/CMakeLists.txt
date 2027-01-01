@@ -140,6 +140,9 @@ endif()
 if(WIN32)
   enable_language(RC)
   target_sources(pontella PRIVATE pontella.rc)
+  add_executable(pontella-portable WIN32 src/main.cpp pontella.rc)
+  target_compile_definitions(pontella-portable PRIVATE PONTELLA_PORTABLE)
+  target_link_libraries(pontella-portable PRIVATE base)
   set_source_files_properties(pontella.rc PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/pontella.ico) # otherwise changing the icon doesn't trigger a rebuild
   # The service that creates virtual monitors. No Qt or custom DLLs: runs as administrator
   add_executable(pontella-pantallas src/service_win.cpp)

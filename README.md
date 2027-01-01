@@ -134,6 +134,8 @@ Install Pontella on **both** computers. [Download the latest release](https://gi
 
 **Windows**: run `Pontella-<version>-instalador.exe`. It is not signed yet, so SmartScreen will warn you.
 
+**Windows portable**: extract the entire ZIP into a private, writable folder and open `Pontella.exe`. Keep `Data` private when moving or updating the app. You can lend monitors and mirror Windows. Extending Windows and registering the virtual camera require the full installer.
+
 **macOS 14 or later, Apple Silicon / Intel (0.4.0+):** download the [DMG](https://github.com/paell0/pontella/releases/latest) or [build it from source](docs/macos.md#build-and-test). Open it, drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. It is not signed by Apple yet, so macOS will block the first launch: allow it in **System Settings → Privacy & Security**.
 
 - To control another computer from the Mac, choose **Lend it mine**. Press **Control + Option + Esc** to return to the Mac. Use **Switch to…** to resume.

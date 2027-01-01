@@ -42,7 +42,11 @@ static int runPontella(QApplication &a)
     p.addOptions({dirOpt, portOpt, hiddenOpt, checkOpt, langOpt});
     p.process(a);
 
-    Identity self(p.value(dirOpt));
+    QString dataDir = p.value(dirOpt);
+#ifdef PONTELLA_PORTABLE
+    if (dataDir.isEmpty()) dataDir = QCoreApplication::applicationDirPath() + "/Data";
+#endif
+    Identity self(dataDir);
     if (p.isSet(checkOpt)) {
         if (QSslSocket::activeBackend() != "openssl") QSslSocket::setActiveBackend("openssl");
         QTextStream out(stdout);
@@ -75,6 +79,9 @@ static int runPontella(QApplication &a)
     net.setCapabilities(Capture::available(), Target::available());
     if (!loopback) net.announce(true);
     Session::Parts parts;
+#ifdef PONTELLA_PORTABLE
+    parts.receiveDir = self.dir() + "/portapapeles";
+#endif
     parts.target = [&self] { return Target::create(self.dir()); };
     parts.hidden = p.isSet(hiddenOpt);
     if (!parts.hidden) {
@@ -92,8 +99,10 @@ static int runPontella(QApplication &a)
     if (parts.hidden) parts.target = [] { return Mac::targetWithoutInput(); };
 #endif
     std::unique_ptr<Updater> updater;
+#ifndef PONTELLA_PORTABLE
     const auto package = parts.hidden ? QString() : Updater::installedPackage();
     if (!package.isEmpty()) updater = std::make_unique<Updater>(package);
+#endif
     // Changing the language replaces the window: its texts are set when it is built
     std::unique_ptr<Window> w;
     std::function<void()> open = [&] {

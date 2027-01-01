@@ -8,6 +8,7 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ### Added
 
+- A portable Windows ZIP keeps settings, paired computers and temporary clipboard files in a private `Data` folder next to the executable.
 - Experimental [Hyprland display and input support](docs/hyprland.md), included in the Arch Linux and Ubuntu 26.04 packages. Requires Hyprland 0.57.2 or newer.
 - The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
 - Connect using the direction and display mode of your last successful outgoing connection, or choose **Change mode** to review them first.
