@@ -88,9 +88,16 @@ jobs:
           bash app/tests/run_all.sh build/tests.exe 3
 
   macos:
-    name: macOS arm64
-    runs-on: macos-15
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-15, arch: arm64 } # required check on main: keep the name
+          - { name: macOS Intel 15, os: macos-15-intel, arch: x86_64 } # runner retires in November 2027
+          - { name: macOS Intel 26, os: macos-26-intel, arch: x86_64 }
     env:
       JOBS: 4
     steps:
@@ -101,6 +108,11 @@ jobs:
         run: |
           ./app/macos/setup.sh
           ./app/macos/build.sh
+      - name: Check the architecture
+        run: |
+          got=$(lipo -archs "$HOME/Library/Caches/pontella-build/build-macos/Pontella.app/Contents/MacOS/Pontella")
+          echo "$got"
+          test "$got" = "${{ matrix.arch }}"
       # ctest only prints totals: show what was skipped or failed, and which video encoder ran
       - name: What the tests skipped
         if: always()
@@ -109,9 +121,11 @@ jobs:
           if [ -f "$log" ]; then grep -E '^(SKIP|FAIL!|QINFO|Totals)' "$log" || true; fi
       # Same runner, so no second wait for a Mac
       - name: Package the DMG and check it
+        if: matrix.arch == 'arm64'
         run: ./app/macos/package.sh "$RUNNER_TEMP/out"
       # Experiment: needs screen recording and accessibility permissions, which the runner may not grant
       - name: Virtual displays (experimental)
+        if: matrix.arch == 'arm64'
         continue-on-error: true
         timeout-minutes: 5
         env:
