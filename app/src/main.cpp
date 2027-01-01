@@ -6,10 +6,16 @@
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
 #endif
+#ifdef Q_OS_LINUX
+#include <QStandardPaths>
+#include <cerrno>
+#include <sys/stat.h>
+#endif
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QMessageBox>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 #include <QTextStream>
@@ -53,8 +59,20 @@ static int runPontella(QApplication &a)
     if (QFileInfo::exists(bundle.filePath("../Resources/PontellaPortable")))
         portableRoot = QDir::cleanPath(bundle.filePath("../../.."));
 #elif defined(Q_OS_LINUX)
-    if (qEnvironmentVariableIsSet("PONTELLA_APPIMAGE"))
+    if (qEnvironmentVariableIsSet("PONTELLA_APPIMAGE")) {
         portableRoot = QFileInfo(qEnvironmentVariable("PONTELLA_APPIMAGE")).absolutePath();
+        if (dataDir.isEmpty() && !p.isSet(checkOpt)) {
+            // Try the real operation: a read-only mount can still have writable mode bits.
+            // Never replace an existing portable profile (including a link) with a new identity.
+            const auto path = QFile::encodeName(portableRoot + "/Data");
+            struct stat st {};
+            if (::lstat(path.constData(), &st) < 0 && errno == ENOENT &&
+                ::mkdir(path.constData(), 0700) < 0 && (errno == EROFS || errno == EACCES || errno == ENOENT)) {
+                const auto base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+                if (!base.isEmpty()) dataDir = base + "/pontella-appimage/Data";
+            }
+        }
+    }
 #endif
     if (!portableRoot.isEmpty() && dataDir.isEmpty()) dataDir = portableRoot + "/Data";
     Identity self(dataDir);
