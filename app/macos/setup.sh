@@ -1,5 +1,5 @@
 #!/bin/bash
-# Apple Silicon development dependencies. No sudo or Homebrew required.
+# Development dependencies for this Mac's chip. No sudo or Homebrew required.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 mkdir -p "$BASE"
@@ -39,7 +39,7 @@ if [[ ! -f "$DEPS/include/openssl/ssl.h" || ! -f "$DEPS/lib/libssl.3.dylib" ]]; 
         809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 openssl-3.5.10
     (
         cd openssl-3.5.10
-        ./Configure darwin64-arm64-cc shared no-tests no-docs no-autoload-config --prefix="$PREFIX" --libdir=lib
+        ./Configure "darwin64-$ARCH-cc" shared no-tests no-docs no-autoload-config --prefix="$PREFIX" --libdir=lib
         make -j"$JOBS" build_libs
         make DESTDIR="$BASE/sdk" install_dev
         cd "$DEPS/lib"
@@ -48,6 +48,17 @@ if [[ ! -f "$DEPS/include/openssl/ssl.h" || ! -f "$DEPS/lib/libssl.3.dylib" ]]; 
             install_name_tool -id "@rpath/$lib" "$lib"
             codesign --force --sign - "$lib"
         done
+    )
+fi
+# x264 and FFmpeg assemble their Intel code with nasm, which Xcode doesn't include.
+if [[ $ARCH == x86_64 && ! -x "$DEPS/bin/nasm" ]]; then
+    fetch_source nasm-2.16.03.tar.xz https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/nasm-2.16.03.tar.xz \
+        1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148 nasm-2.16.03
+    (
+        cd nasm-2.16.03
+        ./configure --prefix="$DEPS"
+        make -j"$JOBS"
+        make install
     )
 fi
 if [[ ! -f "$DEPS/lib/libx264.a" ]]; then
@@ -65,7 +76,7 @@ if [[ ! -f "$DEPS/lib/libavcodec.62.dylib" || ! -f "$DEPS/lib/libswscale.9.dylib
         8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac ffmpeg-8.1.4
     (
         cd ffmpeg-8.1.4
-        ./configure --prefix="$PREFIX" --pkg-config=pkgconf --cc=clang --arch=arm64 \
+        ./configure --prefix="$PREFIX" --pkg-config=pkgconf --cc=clang --arch="$ARCH" \
             --disable-everything --disable-autodetect --disable-static --enable-shared --install-name-dir=@rpath \
             --disable-programs --disable-doc --disable-network --disable-avformat --disable-avdevice \
             --disable-avfilter --disable-swresample --enable-swscale --enable-videotoolbox \

@@ -11,7 +11,7 @@ if ! clang++ -std=c++20 -x c++ -fsyntax-only - <<< '#include <atomic>' 2>/dev/nu
     flags="-isystem \"$(xcrun --show-sdk-path)/usr/include/c++/v1\""
 fi
 cmake --fresh -G Ninja -S "$APP" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DPONTELLA_TESTS=ON \
-    -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
+    -DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
     -DCMAKE_PREFIX_PATH="$QT;$DEPS" -DOPENSSL_ROOT_DIR="$DEPS" -DPKG_CONFIG_EXECUTABLE="$DEPS/bin/pkgconf" \
     -DCMAKE_CXX_FLAGS="$flags" -DCMAKE_OBJCXX_FLAGS="$flags"
 cmake --build "$BUILD" --parallel "$JOBS"
