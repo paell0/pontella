@@ -1,9 +1,16 @@
-"""Select native builds. Unknown files always get the full matrix."""
+"""Select PR builds conservatively. Reserve Intel for full runs."""
 import os
 import re
 import subprocess
 
-ALL = {"linux", "windows", "mac", "intel"}
+from reuse import already_tested
+
+ALL = {"linux", "windows", "mac", "intel", "hypr"}
+NORMAL = {"linux", "windows", "mac"}
+HYPR_ONLY = {"app/hyprland.cmake", "app/tests/hyprland.cpp", "app/tests/run_hyprland.sh",
+        ".github/ci/hypr-vm.sh", ".github/ci/hypr-container.sh"}
+HYPR_SHARED = {"app/src/target_linux.cpp", "app/src/target_linux.h", "app/src/clipboard.cpp",
+        "app/CMakeLists.txt", ".github/workflows/tests.yml"}
 LIGHT = {".github/workflows/cla.yml", ".github/workflows/web.yml",
          ".github/pull_request_template.md"}
 LINUX = re.compile(r"app/src/(?:[a-z_]+_linux(?:_lend)?|target_kwin|target_gnome|wifi)\.(?:cpp|h|c)")
@@ -11,26 +18,30 @@ WINDOWS = re.compile(r"app/src/[a-z_]+_win(?:_use)?\.(?:cpp|h)")
 
 
 def platforms(paths, full=False):
-    if full or not paths:
+    if full:
         return ALL
+    if not paths:
+        return ALL - {"intel"}
     result = set()
     for path in paths:
         if (path in LIGHT or path.startswith(("docs/", ".github/cla/", ".github/ISSUE_TEMPLATE/"))
                 or ("/" not in path and path.endswith(".md"))):
             continue
-        if LINUX.fullmatch(path) or path.startswith(("app/src/hypr/", "app/protocols/")) or path in {
-                "app/hyprland.cmake", "app/tests/hyprland.cpp"}:
+        if path in HYPR_ONLY or path.startswith(("app/src/hypr/", "app/protocols/")):
+            result.update(("linux", "hypr"))
+            continue
+        if path in HYPR_SHARED:
+            result.add("hypr")
+        if LINUX.fullmatch(path):
             result.add("linux")
         elif WINDOWS.fullmatch(path) or path == "app/build.cmd":
             result.add("windows")
         elif path == "app/src/macos/keys.h":  # also included by the portable tests
-            return ALL
+            result.update(NORMAL)
         elif path.startswith(("app/macos/", "app/src/macos/")) or path == "app/tests/mac.mm":
-            result.update(("mac", "intel"))
-        elif path.startswith(("app/src/", "app/i18n/", "app/tests/")) and path != "app/tests/run_all.sh":
-            result.update(("linux", "windows", "mac"))
+            result.add("mac")
         else:
-            return ALL
+            result.update(NORMAL)
     return result
 
 
@@ -45,9 +56,15 @@ def changes(base):
 
 
 if __name__ == "__main__":
-    selected = platforms(changes(os.environ.get("BASE")), os.environ["GITHUB_EVENT_NAME"]
-                         not in ("pull_request", "push"))
+    event = os.environ["GITHUB_EVENT_NAME"]
+    base = os.environ.get("BASE")
+    tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
+    if event == "push" and already_tested(os.environ["GITHUB_SHA"], base, tree):
+        selected = set()
+    else:
+        selected = platforms(changes(base), event not in ("pull_request", "push"))
     print("Native builds:", sorted(selected))
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print(f"tree={tree}", file=out)
         for key in sorted(ALL):
             print(f"{key}={str(key in selected).lower()}", file=out)
