@@ -3,6 +3,10 @@ name: Portable packages and Mac installers
 on:
   workflow_dispatch:
     inputs:
+      linux_only:
+        description: Test AppImages only, without attaching downloads
+        type: boolean
+        default: false
       draft:
         description: Attach missing portable files to the matching draft from main
         type: boolean
@@ -62,8 +66,13 @@ jobs:
             done
             echo "$platform=false" >> "$GITHUB_OUTPUT"
           }
+          if [[ "${{ inputs.linux_only }}" == true ]]; then
+            [[ $DRAFT != true ]]
+            echo "linux=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           missing mac macOS-{arm64,x86_64}-portable.zip
-          missing linux Linux-x86_64-{24,26}.04.AppImage
+          missing linux x86_64{,_26.04}.AppImage
           missing windows Windows-x64-portable.zip
 
   linux:
@@ -72,7 +81,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-26.04]
+        include:
+          - { os: ubuntu-24.04, base: '22.04' }
+          - { os: ubuntu-26.04, base: '26.04' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -81,20 +92,15 @@ jobs:
           persist-credentials: false
       - name: Build and verify AppImage
         run: |
-          extra=()
-          kde=OFF
-          if [[ "${{ matrix.os }}" == ubuntu-26.04 ]]; then
-            extra=(extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols libxkbcommon-dev)
-            kde=ON
-          fi
-          sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends build-essential cmake ninja-build pkg-config \
-            qt6-base-dev qt6-base-private-dev libqt6opengl6-dev qt6-wayland libssl-dev libavcodec-dev libswscale-dev \
-            libpipewire-0.3-dev libwayland-dev wayland-protocols squashfs-tools fonts-dejavu-core "${extra[@]}"
-          cmake -S app -B build -G Ninja -DPONTELLA_REQUIRE_KDE=$kde -DPONTELLA_HYPRLAND=$kde
-          ninja -C build -j 3
-          bash app/tests/run_all.sh build/tests 3
-          bash app/installers/appimage.sh build out
+          docker run --rm -v "$PWD:/src" -w /src ubuntu:${{ matrix.base }} bash app/installers/build-appimage.sh
+      - name: Check offline startup on a clean desktop
+        run: |
+          targets=(${{ matrix.base }})
+          if [[ ${{ matrix.base }} == 22.04 ]]; then targets+=(24.04); fi
+          for base in "${targets[@]}"; do
+            docker build -t pontella-smoke --build-arg BASE="$base" - < app/installers/appimage-test.Dockerfile
+            docker run --rm --network none -v "$PWD/out:/packages:ro" pontella-smoke
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: portable-${{ matrix.os }}
@@ -256,7 +262,7 @@ jobs:
             gh release view "$TAG" --json isDraft --jq .isDraft | grep -qx true
           fi
           files=$(gh release view "$TAG" --json assets --jq '.assets[].name')
-          for suffix in Windows-x64-portable.zip macOS-{arm64,x86_64}-portable.zip Linux-x86_64-{24,26}.04.AppImage; do
+          for suffix in Windows-x64-portable.zip macOS-{arm64,x86_64}-portable.zip x86_64{,_26.04}.AppImage; do
             file="Pontella-${TAG#v}-$suffix"
             if grep -Fxq "$file" <<< "$files"; then continue; fi
             test -s "$file"

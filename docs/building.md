@@ -174,7 +174,18 @@ Then put the four Windows and Linux packages in one folder and sign them with `a
 
 Run **Portable packages and Mac installers** manually for test artifacts. From main, select **Attach missing portable files** to fill an existing draft named `v<version>` before publishing. The draft must target the current main commit. Publishing also triggers a check for missing Windows, Linux and macOS portable files. Existing downloads are preserved. The upload job checks each new SHA-256 against GitHub. Generate the release checksum list after all files have been attached. No update signing key is needed for portable packages.
 
-For Linux, install squashfs-tools and build on Ubuntu 24.04 or 26.04 with the same CMake flags as the corresponding Debian package. Run `bash app/installers/appimage.sh build out` from the repository root. The script verifies the pinned AppImage runtime, bundles Qt plugins and libraries, and checks OpenSSL. Graphics drivers, Wayland and PipeWire come from the host. For macOS, the regular package script produces a portable ZIP per architecture alongside the DMG.
+Build Linux AppImages from the repository root in a disposable container. The standard x86_64 package uses Ubuntu 22.04 with Qt 6.7.3 and checks that all bundled binaries require at most glibc 2.35. Set `base=26.04` for the KDE and experimental Hyprland edition. The package includes Qt plugins and checks OpenSSL. Graphics drivers, the compositor and the PipeWire server come from the host. The offline test verifies startup under Xvfb. A Wayland session is still needed for desktop sharing.
+
+```sh
+base=22.04
+docker run --rm -v "$PWD:/src" -w /src ubuntu:$base bash app/installers/build-appimage.sh
+docker build -t pontella-smoke --build-arg BASE=$base - < app/installers/appimage-test.Dockerfile
+docker run --rm --network none -v "$PWD/out:/packages:ro" pontella-smoke
+```
+
+Use a separate output directory per build. The **Portable packages and Mac installers** workflow also has a Linux-only test mode that never uploads to a release.
+
+For macOS, the regular package script produces a portable ZIP per architecture alongside the DMG.
 
 ### Update signatures
 
