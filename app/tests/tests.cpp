@@ -2910,6 +2910,11 @@ private Q_SLOTS:
         // Four local monitors tell us nothing about the remote count.
         QVERIFY(va.m_desk->accessibleDescription().contains(a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1. "));
         monCount = 2;
+        // Check the initial state before a slow event loop can also deliver the unlock timeout.
+        bool blockedOnRequest = false;
+        connect(&b.net, &Network::requested, &vb, [&] {
+            blockedOnRequest = !vb.m_yesBtn->isEnabled() && vb.m_acceptDelay.isActive();
+        }, Qt::SingleShotConnection);
         QVERIFY(clickBtn(va, t("Connect now")));
         QCOMPARE(va.m_kind, Window::Kind::Calling);
         snap(va, prefix + "7c-calling");
@@ -2917,7 +2922,8 @@ private Q_SLOTS:
         QCOMPARE(b.net.link()->mode(), Mode::Mixed);
         QCOMPARE(b.net.link()->role(), Role::Lend);
         QVERIFY(a.self.peers().first().role.isEmpty()); // still waiting for acceptance
-        QVERIFY(vb.focusWidget() == vb.m_noBtn && !vb.m_yesBtn->isEnabled()); // cannot be accepted right after appearing
+        QVERIFY(vb.focusWidget() == vb.m_noBtn);
+        QVERIFY(blockedOnRequest);
         QTRY_VERIFY(vb.m_yesBtn->isEnabled());
         snap(vb, prefix + "4-request");
         vb.m_rememberCheck->setChecked(true);
