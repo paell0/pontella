@@ -126,9 +126,10 @@ void Session::startLending()
         if (remote) for (const int ms : {60, 250, 700}) QTimer::singleShot(ms, this, [this] { if (m_capture) m_capture->hideCursor(); });
         Q_EMIT changed();
     });
-    if (m_parts.speakers) m_speakers = m_parts.speakers();
-    if (m_parts.microphone) m_mic = m_parts.microphone();
-    if (m_parts.camera) m_camera = m_parts.camera();
+    const bool pictureOnly = m_link->peer().system == "android";
+    if (!pictureOnly && m_parts.speakers) m_speakers = m_parts.speakers();
+    if (!pictureOnly && m_parts.microphone) m_mic = m_parts.microphone();
+    if (!pictureOnly && m_parts.camera) m_camera = m_parts.camera();
     if (m_mic) connect(m_mic.get(), &AudioInput::chunk, this, [this](const QByteArray &d) { if (m_audioCh && m_micOn && m_audioCh->pending() < 40000) m_audioCh->send('n', d); });
 #ifdef Q_OS_MACOS
     if (m_mic) connect(m_mic.get(), &AudioInput::openFailed, this, [this] {
@@ -226,22 +227,30 @@ void Session::startUsing(const QList<Monitor> &l)
     }
     m_target = m_parts.target ? m_parts.target() : nullptr;
     if (!m_target) { fail(tr("This computer can't use another one's monitors yet.")); return; }
+    const bool pictureOnly = m_link && m_link->peer().system == "android";
+    if (pictureOnly) {
+        m_target->setCompatibleEncode(true);
+        m_allowMouse = m_allowKeyboard = false;
+    }
     connect(m_target.get(), &Target::lost, this, &Session::fail);
 #ifdef Q_OS_MACOS
     if (!m_parts.hidden) connect(m_target.get(), &Target::systemAudio, this, [this](const QByteArray &d) {
         if (m_audioCh && m_audioCh->pending() < 40000) m_audioCh->send('s', d);
     });
 #endif
-    connect(m_target.get(), &Target::packet, this, [this](int n, bool keyframe, const QByteArray &d) {
+    connect(m_target.get(), &Target::packet, this, [this, pictureOnly](int n, bool keyframe, const QByteArray &d) {
         auto *c = n >= 0 && n < Monitor::Max ? m_video[n].data() : nullptr;
         if (!c) return;
         c->send('v', QByteArray(1, keyframe ? 1 : 0) + d);
         // If the network can't keep up, pause encoding: better drop frames than build up latency
-        if (c->pending() < 400000 || std::exchange(m_paused[n], true)) return;
+        // A projector movie frame can be tens of kilobytes. Pausing at 160 KB froze the picture for a beat.
+        const qint64 pauseAt = pictureOnly ? 800000 : 400000;
+        const qint64 resumeAt = pictureOnly ? 200000 : 60000;
+        if (c->pending() < pauseAt || std::exchange(m_paused[n], true)) return;
         m_target->setPaused(n, true);
         auto *t = new QTimer(c);
-        connect(t, &QTimer::timeout, this, [this, t, c, n] {
-            if (c->pending() > 60000) return;
+        connect(t, &QTimer::timeout, this, [this, t, c, n, resumeAt] {
+            if (c->pending() > resumeAt) return;
             t->stop();
             t->deleteLater();
             m_paused[n] = false;
@@ -252,8 +261,16 @@ void Session::startUsing(const QList<Monitor> &l)
     QString error;
     if (!m_target->open(m_mons, &error)) { fail(error); return; }
     m_link->sendSession('e', QJsonDocument(Monitor::toJson(m_mons)).toJson(QJsonDocument::Compact));
-    m_remote = true;
-    if (m_parts.localInput) m_localInput = m_parts.localInput();
+    if (pictureOnly) connect(m_target.get(), &Target::cursor, this, [this](int x, int y, bool visible) {
+        if (!m_video[0]) return;
+        QByteArray d(5, 0);
+        qToLittleEndian(qint16(x), d.data());
+        qToLittleEndian(qint16(y), d.data() + 2);
+        d[4] = visible ? 1 : 0;
+        m_video[0]->send('p', d);
+    });
+    m_remote = !pictureOnly;
+    if (!pictureOnly && m_parts.localInput) m_localInput = m_parts.localInput();
     if (m_localInput) connect(m_localInput.get(), &LocalInput::used, this, [this] {
         const bool wasActive = localInputActive();
         m_localTimer.start(LocalGraceMs);
@@ -261,11 +278,13 @@ void Session::startUsing(const QList<Monitor> &l)
     });
     if (m_parts.fastWifi) setWifiFast(true);
     if (m_parts.virtualAudio) m_virtAudio = m_parts.virtualAudio();
-    if (m_parts.virtualCamera) m_virtCam = m_parts.virtualCamera();
+    if (!pictureOnly && m_parts.virtualCamera) m_virtCam = m_parts.virtualCamera();
     if (m_virtAudio) {
-        connect(m_virtAudio.get(), &VirtualAudio::audioOut, this, [this](const QByteArray &d) {
+        connect(m_virtAudio.get(), &VirtualAudio::audioOut, this, [this, pictureOnly](const QByteArray &d) {
             // If the network stalls, better drop a chunk than lag from then on
-            if (m_audioCh && m_audioCh->pending() < 40000) m_audioCh->send('s', d);
+            // Movie sound on the projector should ride out a short Wi-Fi hitch instead of cutting.
+            const qint64 dropAt = pictureOnly ? 200000 : 40000;
+            if (m_audioCh && m_audioCh->pending() < dropAt) m_audioCh->send('s', d);
         });
         connect(m_virtAudio.get(), &VirtualAudio::micActive, this, [this](bool on) { m_micOn = on; if (m_audioCh) m_audioCh->send('m', QByteArray(1, on)); Q_EMIT changed(); });
         if (!m_virtAudio->open(m_link->peer().name)) m_virtAudio.reset();
@@ -315,6 +334,7 @@ void Session::openChannels()
     if (m_link->incoming()) return;
     for (int i = 0; i < m_mons.size(); ++i) openChannel("video", i);
     openChannel("sonido", 0);
+    if (m_link->peer().system == "android") return;
     openChannel("camara", 0);
     if (m_parts.clipboard) for (const char *t : {"portapapeles", "archivos"}) openChannel(t, 0);
 }

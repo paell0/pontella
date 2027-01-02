@@ -814,6 +814,10 @@
         <translation>Vous travaillez sur %1 d&apos;ici, avec votre clavier et votre souris. </translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>Le clavier et la souris restent sur cet ordinateur. </translation>
+    </message>
+    <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
         <translation>Le clavier et la souris de %1 contrôlent cet ordinateur. </translation>
     </message>

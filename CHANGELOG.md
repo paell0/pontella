@@ -4,6 +4,24 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+
+- An Android viewer that lends its screen so a computer can use it as an extra display. Keyboard and mouse stay on the computer. The viewer plays the computer's sound and draws the live cursor. Built for Android 4.4 and later.
+
+### Changed
+
+- Discovery and greetings recognize `android`. Windows encodes Constrained Baseline H.264 for that peer, sends the cursor separately, and opens video and sound channels.
+
+### Fixed
+
+- Android viewer: the pairing code disagreed with the computer about half the time, because the six digits were taken from a signed 64-bit remainder.
+- Android viewer: after both sides confirmed the pairing code, the viewer closed the connection before the computer received the confirmation.
+- Android viewer: confirming the pairing code from the UI thread broke the TLS connection on Android 4.4, so the computer never stored the pairing.
+- Android viewer: the picture lagged because the decoder waited on the codec and the computer kept sending frames faster than the projector could show them.
+- Android viewer: the picture stayed behind the computer because old frames waited in the capture, network and decoder queues.
+- Android viewer: moving the mouse still showed up late on the projector, because the hardware decoder holds several pictures. The cursor is now drawn on the projector as soon as it moves, the computer sends at most 25 pictures a second, and sound is delayed to stay with the picture.
+- Android viewer: movies hitch because decode waited on the video socket, a large frame paused the picture, and the projector sometimes showed two pictures and then a hold. The viewer now reads and decodes on separate threads and shows one picture on a steady clock, and the computer keeps sending through those larger frames.
+
 ## [0.4.1] - 2027-01-02
 
 ### Fixed

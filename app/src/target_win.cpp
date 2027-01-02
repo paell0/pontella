@@ -88,6 +88,7 @@ public:
     void startVideo(int n) override { if (auto *p = slot(n)) { p->active = true; if (p->video) p->video->setActive(true); } }
     void stopVideo(int n) override { if (auto *p = slot(n)) { p->active = false; if (p->video) p->video->setActive(false); } }
     void setPaused(int n, bool on) override { if (auto *p = slot(n); p && p->video) p->video->setPaused(on); }
+    void setCompatibleEncode(bool on) override { m_baseline = on; }
 
     void movePointer(int dx, int dy) override
     {
@@ -255,8 +256,9 @@ private:
         updateFence();
         for (size_t i = 0; i < m_slots.size(); ++i) {
             auto &p = *m_slots[i];
-            p.video = std::make_unique<WinVideo>(p.name, p.mon.name.isEmpty() ? QSize(p.mon.w, p.mon.h) : QSize());
+            p.video = std::make_unique<WinVideo>(p.name, p.mon.name.isEmpty() ? QSize(p.mon.w, p.mon.h) : QSize(), m_baseline);
             connect(p.video.get(), &WinVideo::packet, this, [this, k = int(i)](bool c, const QByteArray &d) { Q_EMIT packet(k, c, d); });
+            connect(p.video.get(), &WinVideo::pointer, this, [this](int x, int y, bool vis) { Q_EMIT cursor(x, y, vis); });
             if (p.active) p.video->setActive(true);
         }
         centerPointer();
@@ -279,7 +281,7 @@ private:
     qsizetype m_mirrorCount = 0; // how many are mirrors; they go first
     QList<QRectF> m_fence;
     int m_attempts = 0;
-    bool m_here = false, m_arranged = false;
+    bool m_here = false, m_arranged = false, m_baseline = false;
 };
 }
 

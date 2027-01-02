@@ -452,6 +452,14 @@ private Q_SLOTS:
         QCOMPARE(Identity::sanitize(QString::fromUtf8(" a\n\u202Eb\x01 ")), QString("ab"));
         QCOMPARE(Identity::sanitize(QString(500, 'x')).size(), 40);
     }
+    void androidPeerSystem()
+    {
+        QCOMPARE(Identity::peerSystem("android"), QString("android"));
+        QCOMPARE(Identity::peerSystem("windows"), QString("windows"));
+        QCOMPARE(Identity::peerSystem("macos"), QString("macos"));
+        QCOMPARE(Identity::peerSystem("linux"), QString("linux"));
+        QCOMPARE(Identity::peerSystem("other"), QString("linux"));
+    }
     void pairAndConnect()
     {
         PeerSide a, b;
@@ -1672,6 +1680,28 @@ private Q_SLOTS:
             QVERIFY(qAbs(a->data[1][50 * a->linesize[1] + 450] - 95) < 4 && qAbs(a->data[2][50 * a->linesize[2] + 450] - 186) < 4);
         }
         qInfo("%s: %.1f ms/frame, worst %.1f, %lld KB avg", qPrintable(enc.name()), total / 40e6, worst / 1e6, (long long)bytes / 40960);
+    }
+    void encodeBaseline()
+    {
+        Encoder enc(1280, 800, Encoder::Screen{}, {}, true);
+        QVERIFY(enc.valid());
+        std::vector<uint32_t> p(1280 * 800, 0xff204080);
+        const auto out = enc.encodeBgrx(reinterpret_cast<const uint8_t *>(p.data()), 1280 * 4, true);
+        QVERIFY(!out.isEmpty());
+        int profile = -1;
+        for (const auto &t : out) {
+            const auto &d = t.data;
+            for (int i = 0; i + 5 < d.size(); ++i) {
+                const bool sc3 = d[i] == 0 && d[i + 1] == 0 && d[i + 2] == 1;
+                const bool sc4 = i + 6 < d.size() && d[i] == 0 && d[i + 1] == 0 && d[i + 2] == 0 && d[i + 3] == 1;
+                if (!sc3 && !sc4) continue;
+                const int n = i + (sc4 ? 4 : 3);
+                if ((d[n] & 0x1f) == 7) { profile = uint8_t(d[n + 1]); break; }
+            }
+            if (profile >= 0) break;
+        }
+        QCOMPARE(profile, 66); // Constrained Baseline
+        qInfo("%s: baseline profile %d", qPrintable(enc.name()), profile);
     }
     void remoteMonitors()
     {

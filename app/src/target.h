@@ -26,9 +26,11 @@ public:
     virtual void setControl(bool here) = 0;     // the peer's keyboard and mouse are here
     // Moving the pointer on entry requires a separate mouse grant.
     virtual void setRemoteInput(bool here, bool mouse) { if (!here || mouse) setControl(here); }
+    virtual void setCompatibleEncode(bool) {} // Baseline H.264 for a peer that cannot decode Main/High
     virtual ClipboardBackend *clipboardBackend() { return nullptr; } // if the clipboard runs on its own; valid until close()
 Q_SIGNALS:
     void packet(int n, bool keyframe, const QByteArray &h264);
+    void cursor(int x, int y, bool visible);
 #ifdef Q_OS_MACOS
     void systemAudio(const QByteArray &pcm); // ScreenCaptureKit delivers it with the first display
 #endif

@@ -7,6 +7,7 @@ The application lives in [`app/`](../app). `arch/` and `windows/` hold the origi
 - [Requirements](#requirements)
 - [Compile](#compile)
 - [macOS](#macos)
+- [Android viewer](#android-viewer)
 - [Packages](#packages)
 - [Tests](#tests)
 - [Translations](#translations)
@@ -82,6 +83,16 @@ The Mac version targets **Apple Silicon and macOS 14 or later**. Install Xcode C
 
 The Mac app uses Qt Widgets with Cocoa and Objective-C++. Grant Local Network access. To let a peer control the Mac, grant Screen Recording and Accessibility, quit and reopen Pontella. **Mirror** uses ScreenCaptureKit. **Extend** and **Mirror and extend** create temporary displays with CoreGraphics. Remote video from a camera opens in a viewer. See the [Mac guide](macos.md) for details.
 
+### Android viewer
+
+The viewer in [`android/`](../android) is a lender for Android 4.4 and later. It needs a JDK, the Android SDK (platform 28, build-tools 28.0.3, platform-tools) and network access the first time to fetch Conscrypt and BouncyCastle.
+
+```powershell
+.\android\build.ps1
+```
+
+That writes `android/out/pontella-viewer.apk`. Install it over USB with `adb install -r`. On the computer, pair as usual, then choose **Use** and **Extend**. See [android/README.md](../android/README.md).
+
 ## Packages
 
 Run these from `app/installers/`. See [app/installers/README.md](../app/installers/README.md) for details.
@@ -154,6 +165,7 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/notify.*` | System notifications |
 | `src/bothctrl.c`, `src/wifi.c` | Small Linux helpers: both Ctrl keys and whether the local mouse or keyboard is in use, and Wi-Fi power saving |
 | `src/window.*`, `src/desk.*` | Interface and the desk drawing |
+| `../android/` | Android viewer that lends its screen, plays sound and draws the cursor |
 
 ## Good to know
 

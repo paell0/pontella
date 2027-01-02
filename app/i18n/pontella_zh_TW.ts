@@ -814,6 +814,10 @@
         <translation>你會在這裡用自己的鍵盤和滑鼠操作%1。</translation>
     </message>
     <message>
+        <source>The keyboard and mouse stay on this computer. </source>
+        <translation>鍵盤與滑鼠留在這台電腦上。</translation>
+    </message>
+    <message>
         <source>The keyboard and mouse of %1 control this computer. </source>
         <translation>%1的鍵盤和滑鼠會控制這台電腦。</translation>
     </message>

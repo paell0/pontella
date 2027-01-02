@@ -46,12 +46,13 @@ Encoder::Encoder(int w, int h, int fps, int bitrate, const QString &only) : d(ne
         return;
     }
 }
-Encoder::Encoder(int w, int h, Screen, const QString &only) : d(new Impl)
+Encoder::Encoder(int w, int h, Screen, const QString &only, bool baseline) : d(new Impl)
 {
     av_log_set_level(AV_LOG_FATAL); // lacking that GPU is normal, and libx264 logs everything
     for (const char *n : {"h264_vaapi", "h264_nvenc", "h264_amf", "h264_qsv", "h264_mf", "libx264", "libopenh264"}) {
         const AVCodec *k = avcodec_find_encoder_by_name(n);
         if (!k || (!only.isEmpty() && only != QLatin1String(n))) continue;
+        if (baseline && !qstrcmp(n, "h264_mf")) continue; // KitKat needs Baseline; Media Foundation often emits Main
 #ifdef Q_OS_WIN
         if (!qstrcmp(n, "h264_vaapi")) continue;
 #else
@@ -84,21 +85,30 @@ Encoder::Encoder(int w, int h, Screen, const QString &only) : d(new Impl)
             c->global_quality = 22;
             av_dict_set(&o, "rc_mode", "CQP", 0);
             av_dict_set(&o, "async_depth", "1", 0);
+            if (baseline) av_dict_set(&o, "profile", "constrained_baseline", 0);
         } else if (!qstrcmp(n, "libx264")) {
             av_dict_set(&o, "tune", "zerolatency", 0);
             av_dict_set(&o, "preset", "ultrafast", 0);
             av_dict_set(&o, "crf", "20", 0);
             av_dict_set(&o, "forced-idr", "1", 0);
+            if (baseline) av_dict_set(&o, "profile", "baseline", 0);
         } else if (!qstrcmp(n, "h264_nvenc")) {
             for (const auto &[k2, v] : {std::pair("preset", "p2"), {"tune", "ull"}, {"rc", "constqp"}, {"qp", "22"}, {"delay", "0"}, {"zerolatency", "1"}, {"forced-idr", "1"}}) av_dict_set(&o, k2, v, 0);
+            if (baseline) av_dict_set(&o, "profile", "baseline", 0);
         } else if (!qstrcmp(n, "h264_amf")) {
             for (const auto &[k2, v] : {std::pair("usage", "ultralowlatency"), {"quality", "speed"}, {"rc", "cqp"}, {"qp_i", "22"}, {"qp_p", "22"}, {"forced_idr", "1"}}) av_dict_set(&o, k2, v, 0);
+            if (baseline) av_dict_set(&o, "profile", "constrained_baseline", 0);
         } else if (!qstrcmp(n, "h264_qsv")) {
             c->global_quality = 22;
             for (const auto &[k2, v] : {std::pair("preset", "veryfast"), {"async_depth", "1"}, {"forced_idr", "1"}, {"look_ahead", "0"}}) av_dict_set(&o, k2, v, 0);
+            if (baseline) av_dict_set(&o, "profile", "baseline", 0);
         } else {
             c->bit_rate = 25000000;
             if (otherHw) { av_dict_set(&o, "scenario", "display_remoting", 0); av_dict_set(&o, "rate_control", "ld_vbr", 0); av_dict_set(&o, "hw_encoding", "1", 0); }
+        }
+        if (baseline) {
+            c->profile = AV_PROFILE_H264_CONSTRAINED_BASELINE;
+            c->max_b_frames = 0;
         }
         ok = ok && avcodec_open2(c, k, &o) >= 0;
         av_dict_free(&o);

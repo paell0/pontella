@@ -14,7 +14,9 @@ The first time it runs, each computer creates a P-256 key and a self-signed cert
 
 Every 2 seconds, each computer sends a JSON message to the local network with `pontella` (version), `id` (8 bytes of the fingerprint), `nombre` (name), `sistema` (system) and `puerto` (port). Whoever hears one replies directly to the sender with its own, marked `respuesta: true`, so it is enough for one of the two firewalls to let them in. Announcements are not verified: they only say where to call.
 
-`sistema` is `windows`, `linux` or `macos` in both announcements and greetings. It is a display label. Peers that only recognize Windows and Linux may label a Mac as Linux. The protocol version and channel formats stay the same.
+`sistema` is `windows`, `linux`, `macos` or `android` in both announcements and greetings. It is a display label. Peers that only recognize Windows and Linux may label a Mac or an Android viewer as Linux. The protocol version and channel formats stay the same.
+
+An `android` peer lends one display. It decodes Constrained Baseline H.264, plays the borrower's sound, and draws the cursor from a separate message. Keyboard, mouse, camera and clipboard stay on the borrower. The borrower encodes Baseline for that peer and opens `video` and `sonido` channels. The viewer reads the video channel on one thread and decodes on another, so a large movie frame does not stall the socket.
 
 ## Connection
 
@@ -76,6 +78,7 @@ Heavy data uses separate connections, so nothing holds up the rest. The original
 | Channel | Type | Direction | Contents |
 |---|---|---|---|
 | `video`, `n` = monitor | `v` | borrower → lender | 1 byte (full picture?) and H.264 Annex B. Unless stated, colour is limited-range BT.601 |
+| | `p` | borrower → lender | Cursor on that monitor: x and y as 16-bit integers, then 1 byte (visible?). Used when the lender draws the cursor itself |
 | | `r` | lender → borrower | Asks for a full picture |
 | `sonido` (sound) | `s` | borrower → lender | What is playing: 16-bit PCM, 48 kHz, stereo |
 | | `m` | borrower → lender | 1 byte: open (1) or close (0) the microphone |

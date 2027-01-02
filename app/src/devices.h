@@ -104,7 +104,7 @@ class Encoder
 public:
     Encoder(int w, int h, int fps, int bitrate, const QString &only = {}); // "only": that encoder and no other, for tests
     struct Screen {}; // for a display: no bitrate cap, and hardware-accelerated if available
-    Encoder(int w, int h, Screen, const QString &only = {});
+    Encoder(int w, int h, Screen, const QString &only = {}, bool baseline = false);
     ~Encoder();
     bool valid() const;
     QString name() const;
