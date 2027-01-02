@@ -181,7 +181,7 @@ base=22.04
 docker run --rm -v "$PWD:/src" -w /src ubuntu:$base bash app/installers/build-appimage.sh
 docker build -t pontella-smoke --build-arg BASE=$base -f app/installers/appimage-test.Dockerfile app/installers
 for mode in portable existing readonly; do
-  docker run --rm --network none -e MODE="$mode" -v "$PWD/out:/packages:ro" pontella-smoke
+  docker run --rm --init --network none -e MODE="$mode" -v "$PWD/out:/packages:ro" pontella-smoke
 done
 ```
 

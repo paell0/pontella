@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run once per mode in a fresh container, as an unprivileged user without networking.
 set -euo pipefail
+echo "Testing offline profile mode $MODE"
 export XDG_DATA_HOME="$HOME/user data"
 fallback="$XDG_DATA_HOME/pontella-appimage/Data"
 mkdir "portable folder"
@@ -13,7 +14,7 @@ case "$MODE" in
     readonly) chmod 555 .; profile="$fallback" ;;
     *) exit 2 ;;
 esac
-./Pontella --appimage-extract-and-run --lang en --check | grep "^encryption: openssl, OpenSSL 3"
+timeout 20 ./Pontella --appimage-extract-and-run --lang en --check | grep "^encryption: openssl, OpenSSL 3"
 test ! -e "$fallback"
 ./Pontella --appimage-extract-and-run --lang en &
 pid=$!

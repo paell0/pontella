@@ -7,4 +7,4 @@ USER tester
 WORKDIR /home/tester
 ENV QT_QPA_PLATFORM=xcb PONTELLA_LOOPBACK=1
 COPY test-appimage.sh /test-appimage.sh
-CMD ["xvfb-run", "-a", "bash", "/test-appimage.sh"]
+CMD ["timeout", "-k", "5", "70", "xvfb-run", "-a", "bash", "/test-appimage.sh"]

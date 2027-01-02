@@ -100,7 +100,7 @@ jobs:
           for base in "${targets[@]}"; do
             docker build -t pontella-smoke --build-arg BASE="$base" -f app/installers/appimage-test.Dockerfile app/installers
             for mode in portable existing readonly; do
-              docker run --rm --network none -e MODE="$mode" -v "$PWD/out:/packages:ro" pontella-smoke
+              docker run --rm --init --network none -e MODE="$mode" -v "$PWD/out:/packages:ro" pontella-smoke
             done
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
