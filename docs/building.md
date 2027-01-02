@@ -179,8 +179,10 @@ Build Linux AppImages from the repository root in a disposable container. The st
 ```sh
 base=22.04
 docker run --rm -v "$PWD:/src" -w /src ubuntu:$base bash app/installers/build-appimage.sh
-docker build -t pontella-smoke --build-arg BASE=$base - < app/installers/appimage-test.Dockerfile
-docker run --rm --network none -v "$PWD/out:/packages:ro" pontella-smoke
+docker build -t pontella-smoke --build-arg BASE=$base -f app/installers/appimage-test.Dockerfile app/installers
+for mode in portable existing readonly; do
+  docker run --rm --init --network none -e MODE="$mode" -v "$PWD/out:/packages:ro" pontella-smoke
+done
 ```
 
 Use a separate output directory per build. The **Portable packages and Mac installers** workflow also has a Linux-only test mode that never uploads to a release.
