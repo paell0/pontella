@@ -8,7 +8,8 @@
 </h1>
 
 <b>Nutze Monitore, Tastatur, Maus, Kamera und Ton eines anderen Computers über dein eigenes Netzwerk.</b><br>
-Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine Kabel.
+Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine Kabel.<br>
+<a href="https://pontella.app/en/"><b>pontella.app</b></a>
 
 <br>
 
@@ -120,7 +121,7 @@ Entwickelt auf Arch Linux mit Plasma 6, Ubuntu 24.04 und 26.04 mit GNOME sowie W
 | Keine zusätzliche Hardware oder Kabel | ❌ | ✅ |
 | Zwischen den Computern kopieren und einfügen | ❌ | ✅ |
 | Kostenlos und Open Source | ❌ | ✅ |
-| macOS | ✅ | Apple Silicon, macOS 14+ |
+| macOS | ✅ | Apple Silicon / Intel (0.4.0+), macOS 14+ |
 | Unkomprimiertes Bild ohne zusätzliche Verzögerung | ✅ | ❌ |
 
 Für schnelle Spiele oder um das BIOS zu sehen, ist ein KVM-Switch weiterhin die bessere Wahl. Pontella ist dafür gedacht, an einem guten Arbeitsplatz zu arbeiten, ohne einen KVM-Switch zu kaufen oder Kabel umzustecken.
@@ -129,9 +130,9 @@ Für schnelle Spiele oder um das BIOS zu sehen, ist ein KVM-Switch weiterhin die
 
 Installiere Pontella auf **beiden** Computern. Die Pakete für Windows, Ubuntu 24.04 / 26.04, Arch Linux und macOS findest du im [aktuellen Release](https://github.com/paell0/pontella/releases/latest); außerdem kannst du [alle Releases](https://github.com/paell0/pontella/releases) ansehen oder es [selbst bauen](../building.md#packages). Nutze auf beiden Computern dieselbe Version.
 
-**Windows**: Starte `Pontella-<version>-instalador.exe`. Das Installationsprogramm ist noch nicht signiert, deshalb warnt SmartScreen.
+**Windows**: Starte `Pontella-<version>-Windows-x64-installer.exe`. Das Installationsprogramm ist noch nicht signiert, deshalb warnt SmartScreen.
 
-**macOS 14 oder neuer, Apple Silicon:** Lade das [DMG](https://github.com/paell0/pontella/releases/latest) herunter oder [baue es selbst](../macos.md#build-and-test). Öffne es, ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Die App ist noch nicht von Apple signiert, deshalb blockiert macOS den ersten Start: Gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
+**macOS 14 oder neuer, Apple Silicon / Intel (0.4.0+):** Lade das [DMG](https://github.com/paell0/pontella/releases/latest) herunter oder [baue es selbst](../macos.md#build-and-test). Öffne es, ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Die App ist noch nicht von Apple signiert, deshalb blockiert macOS den ersten Start: Gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
 
 - Um einen anderen Computer vom Mac aus zu bedienen, wähle **Meine verleihen**. Mit **Control + Option + Esc** kehrst du zum Mac zurück.
 - Um den Mac von einem anderen Computer aus zu bedienen, öffne **Mac-Berechtigungen**, klicke auf **Bildschirmaufnahme erlauben** und **Bedienungshilfen erlauben**, starte Pontella neu und wähle **Spiegeln** oder **Erweitern**.
@@ -228,7 +229,7 @@ Wenn Windows der gesteuerte Computer ist, erreichen Eingaben keine Fenster mit A
 <details>
 <summary><b>Funktioniert es unter X11 oder macOS?</b></summary>
 
-Unter Linux wird Wayland benötigt. Die [macOS-Version](../macos.md) läuft auf Apple Silicon. Hinweise zu Berechtigungen und Einrichtung stehen in der Anleitung.
+Unter Linux wird Wayland benötigt. Die [macOS-Version](../macos.md) läuft auf Apple Silicon / Intel (0.4.0+). Hinweise zu Berechtigungen und Einrichtung stehen in der Anleitung.
 </details>
 
 ## Dokumentation
@@ -248,11 +249,11 @@ Code, Kommentare und Commit-Nachrichten sind auf Englisch. Die Übersetzungen de
 
 Copyright © 2026 [paell0](https://github.com/paell0)
 
-Pontella ist freie Software unter der [GNU General Public License](../../LICENSE), Version 3 oder nach deiner Wahl jeder neueren Version (`GPL-3.0-or-later`). Du kannst sie nutzen, verändern und weitergeben; wenn du sie verbreitest, verändert oder unverändert, musst du den Quellcode unter derselben Lizenz bereitstellen. Es gibt keinerlei Gewährleistung. Die Drittanbieter-Komponenten im Windows-Installationsprogramm behalten [ihre eigenen Lizenzen](../../app/installers/licenses/TERCEROS.txt).
+Pontella ist freie Software unter der [GNU General Public License](../../LICENSE), Version 3 oder nach deiner Wahl jeder neueren Version (`GPL-3.0-or-later`). Du kannst sie nutzen, verändern und weitergeben; wenn du sie verbreitest, verändert oder unverändert, musst du den Quellcode unter derselben Lizenz bereitstellen. Es gibt keinerlei Gewährleistung. Die Drittanbieter-Komponenten im Windows-Installationsprogramm behalten [ihre eigenen Lizenzen](../../app/installers/licenses/THIRD-PARTY.txt).
 
 ## Danksagung
 
-Das Mac-Paket enthält [diese Komponenten von Drittanbietern und ihre Lizenzen](../../app/macos/TERCEROS.txt).
+Das Mac-Paket enthält [diese Komponenten von Drittanbietern und ihre Lizenzen](../../app/macos/THIRD-PARTY.txt).
 
 Pontella baut auf [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) und [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) auf.
 

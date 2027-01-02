@@ -22,6 +22,43 @@ Notable changes to Pontella, following [Keep a Changelog](https://keepachangelog
 - Android viewer: moving the mouse still showed up late on the projector, because the hardware decoder holds several pictures. The cursor is now drawn on the projector as soon as it moves, the computer sends at most 25 pictures a second, and sound is delayed to stay with the picture.
 - Android viewer: movies hitch because decode waited on the video socket, a large frame paused the picture, and the projector sometimes showed two pictures and then a hold. The viewer now reads and decodes on separate threads and shows one picture on a steady clock, and the computer keeps sending through those larger frames.
 
+## [0.4.1] - 2027-01-02
+
+### Fixed
+
+- On macOS, wait for the real display dimensions before presenting or capturing video. This fixes a black mirror window on Intel Macs when a new display initially reports a size of 1 × 1.
+- The standard Linux AppImage now starts on Ubuntu 22.04 and 24.04, including offline. The Ubuntu 26.04 build retains KDE and experimental Hyprland support.
+
+### Changed
+
+- AppImage filenames no longer include Linux. The standard build ends in `x86_64.AppImage` and the Ubuntu 26.04 build in `x86_64_26.04.AppImage`.
+- Isolate latency tests on Intel Macs and wait for canceled transfers to finish cleaning up before checking files.
+
+## [0.4.0] - 2027-01-01
+
+On first launch, Pontella renames existing profile files in place. Your identity, trusted computers, display layout and settings are preserved. No reinstall is needed.
+
+### Added
+
+- Portable macOS ZIPs for Apple Silicon and Intel and Linux AppImages for Ubuntu 24.04 and 26.04 keep their data alongside the app.
+- A portable Windows ZIP keeps settings, paired computers and temporary clipboard files in a private `Data` folder next to the executable.
+- Experimental [Hyprland display and input support](docs/hyprland.md), included in the Arch Linux and Ubuntu 26.04 packages. Requires Hyprland 0.57.2 or newer.
+- The Mac app can also be built for Intel Macs (macOS 14+), with its own `x86_64` disk image.
+- Connect using the direction and display mode of your last successful outgoing connection, or choose **Change mode** to review them first.
+- See this computer's local IPv4 address on the home screen. Hover over it for other addresses.
+
+### Changed
+
+- Select a computer to see its status and actions together. Numbered screens show which displays mirror each other. Review what you share before connecting.
+- The session view groups input and clipboard controls alongside camera and microphone activity. Incoming requests explain where to turn confirmation back on.
+
+### Fixed
+
+- Something copied while clipboard sharing is off can no longer be sent by turning it back on right away.
+- Linux: when the other computer blocks its camera, the message no longer blames Windows if it is a Mac or Linux.
+- Copying a file with a very long name in Japanese, Chinese or another non-Latin alphabet to a Linux or Mac computer no longer fails.
+- Mac with a European keyboard: the keys left of 1 and next to left Shift (º and < on a Spanish one) are no longer swapped.
+
 ## [0.3.2] - 2026-12-30
 
 It still connects to 0.3.1, 0.3.0 and 0.2.x.
@@ -111,7 +148,9 @@ First version of the app for any mix of Windows, Ubuntu and KDE.
 - Whoever is at the controlled computer comes first, and can turn off the other's mouse or keyboard.
 - Installers for Windows, Ubuntu and Arch. English and Spanish.
 
-[Unreleased]: https://github.com/paell0/pontella/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/paell0/pontella/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/paell0/pontella/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/paell0/pontella/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/paell0/pontella/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/paell0/pontella/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/paell0/pontella/compare/v0.2.1...v0.3.0

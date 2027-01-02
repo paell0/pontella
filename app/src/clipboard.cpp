@@ -13,7 +13,7 @@
 #include <QThreadPool>
 #include <QUrl>
 #include <QtEndian>
-#ifdef PONTELLA_KDE
+#if defined(PONTELLA_KDE) || defined(PONTELLA_HYPRLAND)
 #include <KSystemClipboard>
 #endif
 
@@ -23,8 +23,8 @@ static const QString PrivateRevision = QStringLiteral("application/x-pontella-pr
 static const QString KdeSecretMime = QStringLiteral("x-kde-passwordManagerHint");
 static QString winMime(const char *n) { return QStringLiteral("application/x-qt-windows-mime;value=\"%1\"").arg(QLatin1String(n)); }
 
-// On Wayland, a background app can only see the clipboard via KDE's interface
-#ifdef PONTELLA_KDE
+// KSystemClipboard can use Wayland data control even when our windows have no focus.
+#if defined(PONTELLA_KDE) || defined(PONTELLA_HYPRLAND)
 static const QMimeData *peekClipboard() { return KSystemClipboard::instance()->mimeData(QClipboard::Clipboard); }
 static void setClipboard(QMimeData *m) { KSystemClipboard::instance()->setMimeData(m, QClipboard::Clipboard); }
 #else
@@ -44,12 +44,24 @@ Clipboard::Clipboard(ClipboardBackend *backend, QObject *parent) : QObject(paren
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(120); // some apps update it several times in a row
     connect(&m_debounce, &QTimer::timeout, this, &Clipboard::read);
-    if (backend) { connect(backend, &ClipboardBackend::changed, this, [this] { m_debounce.start(); }); return; }
-#ifdef PONTELLA_KDE
-    connect(KSystemClipboard::instance(), &KSystemClipboard::changed, this, [this](QClipboard::Mode m) { if (m == QClipboard::Clipboard) m_debounce.start(); });
+    if (backend) { connect(backend, &ClipboardBackend::changed, this, &Clipboard::onChanged); return; }
+#if defined(PONTELLA_KDE) || defined(PONTELLA_HYPRLAND)
+    connect(KSystemClipboard::instance(), &KSystemClipboard::changed, this, [this](QClipboard::Mode m) { if (m == QClipboard::Clipboard) onChanged(); });
 #else
-    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, [this] { m_debounce.start(); });
+    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &Clipboard::onChanged);
 #endif
+}
+
+void Clipboard::onChanged()
+{
+    m_copiedMuted = m_muted;
+    m_debounce.start();
+}
+
+void Clipboard::setMuted(bool on)
+{
+    if (!on && m_muted && m_backend) m_backend->checkNow(); // while still muted
+    m_muted = on;
 }
 
 QByteArray Clipboard::pack(const Clip &c)
@@ -119,8 +131,8 @@ std::unique_ptr<QMimeData> Clipboard::toMime(const Clip &c, const QStringList &p
 
 void Clipboard::read()
 {
-    if (!m_customBackend) { sendMime(peekClipboard()); return; }
-    if (m_backend) m_backend->read([self = QPointer<Clipboard>(this)](const QMimeData *m) { if (self) self->sendMime(m); });
+    if (!m_customBackend) { sendMime(peekClipboard(), m_copiedMuted); return; }
+    if (m_backend) m_backend->read([self = QPointer<Clipboard>(this), muted = m_copiedMuted](const QMimeData *m) { if (self) self->sendMime(m, muted || self->m_copiedMuted); });
 }
 
 void Clipboard::resend()
@@ -131,21 +143,26 @@ void Clipboard::resend()
 }
 
 // Records what was copied and reports whether it should be sent
-bool Clipboard::isNew(const QByteArray &h)
+bool Clipboard::isNew(const QByteArray &h, bool copiedMuted)
 {
     m_lastHash = h;
     ++m_changes;
-    if (m_muted) { m_mutedHash = h; return false; }
+    if (m_muted || copiedMuted) { m_mutedHash = h; return false; }
     if (h == m_mutedHash) return false;
     m_mutedHash.clear();
     return true;
 }
 
-void Clipboard::sendMime(const QMimeData *m)
+void Clipboard::sendMime(const QMimeData *m, bool copiedMuted)
 {
     const bool resendNow = std::exchange(m_resend, false);
     if (!m || m->hasFormat(Marker)) return; // empty or placed by Pontella
-    if (m->data(KdeSecretMime) == "secret" && !m->hasText() && !m->hasImage() && !m->hasUrls() && !m->hasFormat("image/png")) {
+    bool concealed = false;
+#ifdef PONTELLA_HYPRLAND
+    concealed = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':').contains("Hyprland", Qt::CaseInsensitive)
+                && (m->data(KdeSecretMime) == "secret" || m->hasFormat("application/x-keepassxc"));
+#endif
+    if (concealed || (m->data(KdeSecretMime) == "secret" && !m->hasText() && !m->hasImage() && !m->hasUrls() && !m->hasFormat("image/png"))) {
         // The backend saw a concealed item without exposing its contents. It still supersedes older content,
         // including incoming files, but there is nothing to send.
         const QByteArray revision = m->data(PrivateRevision);
@@ -176,7 +193,7 @@ void Clipboard::sendMime(const QMimeData *m)
         if (h.result() == m_lastHash && (resendNow || !hasDir || m_since.elapsed() < 2000)) return;
         m_since.start();
         m_filesHash = h.result();
-        if (isNew(m_filesHash)) Q_EMIT this->files(paths);
+        if (isNew(m_filesHash, copiedMuted)) Q_EMIT this->files(paths);
         return;
     }
     Clip c;
@@ -188,7 +205,7 @@ void Clipboard::sendMime(const QMimeData *m)
     } else if (m->hasFormat("image/png")) c.parts << Part{"png", m->data("image/png")};
     else if (m->hasImage()) image = qvariant_cast<QImage>(m->imageData());
     // Compressing an image can take time: do it off the UI thread
-    QThreadPool::globalInstance()->start([self = QPointer<Clipboard>(this), seq = ++m_seq, c, image]() mutable {
+    QThreadPool::globalInstance()->start([self = QPointer<Clipboard>(this), seq = ++m_seq, c, image, copiedMuted]() mutable {
         if (!image.isNull()) {
             QBuffer b;
             b.open(QIODevice::WriteOnly);
@@ -196,9 +213,9 @@ void Clipboard::sendMime(const QMimeData *m)
         }
         if (c.parts.isEmpty() || c.parts[0].data.isEmpty()) return;
         const auto h = hashClip(c), d = pack(c);
-        QMetaObject::invokeMethod(qApp, [self, seq, h, d] {
+        QMetaObject::invokeMethod(qApp, [self, seq, h, d, copiedMuted] {
             if (!self || seq != self->m_seq || h == self->m_lastHash) return;
-            const bool sendIt = self->isNew(h);
+            const bool sendIt = self->isNew(h, copiedMuted);
             Q_EMIT self->otherContent();
             if (sendIt && self && d.size() <= MaxSize + (1 << 20)) Q_EMIT self->copied(d);
         }, Qt::QueuedConnection);

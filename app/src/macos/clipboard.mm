@@ -42,11 +42,14 @@ public:
     explicit MacClipboard(NSPasteboard *board) : m_board(board)
     {
         // QClipboard wakes on activation. changeCount tracks changes without reading contents.
-        connect(&m_poll, &QTimer::timeout, this, [this] {
-            const auto count = m_board.changeCount;
-            if (std::exchange(m_count, count) != count) Q_EMIT changed();
-        });
+        connect(&m_poll, &QTimer::timeout, this, [this] { checkNow(); });
         m_poll.start(200);
+    }
+
+    void checkNow() override
+    {
+        const auto count = m_board.changeCount;
+        if (std::exchange(m_count, count) != count) Q_EMIT changed();
     }
 
     void read(std::function<void(const QMimeData *)> done) override

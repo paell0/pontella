@@ -1,6 +1,6 @@
 # Protocol, version 2
 
-[← Back to the README](../README.md) · Spanish: [app/PROTOCOLO.md](../app/PROTOCOLO.md)
+[← Back to the README](../README.md) · Spanish: [app/PROTOCOL.es.md](../app/PROTOCOL.es.md)
 
 Port **47810**: TCP for connections, UDP for announcements. Field names and values are in Spanish on the wire.
 

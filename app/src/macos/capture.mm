@@ -1,4 +1,5 @@
 #import <AppKit/AppKit.h>
+#import <Carbon/Carbon.h>
 #import <IOKit/hidsystem/IOLLEvent.h>
 #import <IOKit/pwr_mgt/IOPMLib.h>
 #include "mac.h"
@@ -142,7 +143,7 @@ bool Mac::Input::process(NSEvent *e, double scale)
     switch (e.type) {
     case NSEventTypeKeyDown: case NSEventTypeKeyUp: case NSEventTypeFlagsChanged: {
         if (e.keyCode >= Mac::keys.size()) return false;
-        const auto c = Mac::keys[e.keyCode];
+        const auto c = Mac::keys[Mac::isoCode(e.keyCode, KBGetLayoutType(LMGetKbdType()) == kKeyboardISO)];
         if (!c) return false;
         // The receiver repeats keys. Ignore repeats started before switching.
         if (e.type == NSEventTypeKeyDown && e.isARepeat) return true;

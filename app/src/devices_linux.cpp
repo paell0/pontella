@@ -31,7 +31,7 @@ class PwAudio : public VirtualAudio
 {
     Q_DECLARE_TR_FUNCTIONS(PwAudio)
 public:
-    explicit PwAudio(const QString &dir) : m_marker(dir + "/sonido-elegido") { pw_init(nullptr, nullptr); }
+    explicit PwAudio(const QString &dir) : m_marker(dir + "/audio-selected") { pw_init(nullptr, nullptr); }
     ~PwAudio() override
     {
         if (!m_loop) return;
@@ -114,7 +114,9 @@ private:
         auto &d = b->buffer->datas[0];
         if (d.data) {
             uint32_t n = d.maxsize & ~1u, i;
+#if PW_CHECK_VERSION(0, 3, 50)
             if (b->requested) n = std::min<uint32_t>(n, uint32_t(b->requested) * 2);
+#endif
             int32_t avail = spa_ringbuffer_get_read_index(&s->m_ring, &i);
             if (avail > int32_t(Prebuffer * 4)) { i += uint32_t(avail) - Prebuffer; avail = Prebuffer; } // lag built up: drop
             if (avail >= int32_t(std::max(Prebuffer, n))) s->m_ready = true;
@@ -160,7 +162,7 @@ constexpr int OutW = 1280, OutH = 720;
 // PipeWire only inspects the device when it appears: re-announce it so it offers (or hides) the camera
 void announceCamera(const QString &path)
 {
-    if (const QString p = "/usr/lib/pontella/pontella-camara"; QFile::exists(p)) { QProcess::startDetached(p, {}); return; }
+    if (const QString p = "/usr/lib/pontella/pontella-camera"; QFile::exists(p)) { QProcess::startDetached(p, {}); return; }
     const auto tell = [f = "/sys/devices/virtual/video4linux/" + QFileInfo(path).fileName() + "/uevent"](const char *what) {
         QFile u(f);
         if (!u.open(QIODevice::WriteOnly | QIODevice::Unbuffered) || u.write(what) < 0) qWarning("camera: cannot announce to PipeWire");
@@ -173,7 +175,7 @@ class V4lCamera : public VirtualCamera
 {
     Q_OBJECT
 public:
-    explicit V4lCamera(const QString &dir) : m_file(dir + "/camara.json")
+    explicit V4lCamera(const QString &dir) : m_file(dir + "/camera.json")
     {
         connect(&m_watcher, &QTimer::timeout, this, [this] { pollUsers(); });
         connect(&m_filler, &QTimer::timeout, this, [this] { writeBlack(); });
@@ -248,7 +250,7 @@ public:
         if (o.contains("error")) {
             const auto e = o["error"].toString();
             m_error = e == "NotReadableError" ? tr("Another program on the other computer is using it. Close it and try again.") : e == "NotFoundError" ? tr("It is not plugged into the other computer.")
-                : e == "NotAllowedError" ? tr("Windows is blocking it: check Settings → Privacy → Camera on the other computer.") : tr("Camera error: %1").arg(e);
+                : e == "NotAllowedError" ? tr("The other computer is blocking it: check the camera permission in its privacy settings.") : tr("Camera error: %1").arg(e);
         } else {
             m_error.clear();
             m_caps = o["capacidades"].toObject();

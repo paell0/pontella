@@ -16,6 +16,12 @@ xcuserdata/
 equipos.json
 ajustes.json
 sitio.json
+peers.json
+settings.json
+layout.json
+camera.json
+camara.json
+Data/
 *.pem
 *.p12
 *.mobileprovision

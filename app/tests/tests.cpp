@@ -10,11 +10,11 @@
 #include "desk.h"
 #include "layout.h"
 #include <QtGlobal>
+#include "macos/keys.h"
 #ifdef Q_OS_LINUX
 #include "video_linux.h"
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
-#include "macos/keys.h"
 #include <QDialog>
 #include <QSet>
 #endif
@@ -363,9 +363,9 @@ class Tests : public QObject
             QTest::qWait(700);
             QVERIFY2(!s.remoteControl(), "switched back on its own");
             for (auto *v : s.displays()) QVERIFY(!v->isVisible());
-            // fake_input doesn't go through the kernel, which is where pontella-dosctrl listens: switch back like the window button
+            // fake_input doesn't go through the kernel, which is where pontella-bothctrl listens: switch back like the window button
             if (qEnvironmentVariable("PONTELLA_TYPE") == "kwin") s.switchControl(true); else pressBothCtrl(!(round % 2));
-            QTRY_VERIFY2(s.remoteControl(), "pontella-dosctrl did not fire");
+            QTRY_VERIFY2(s.remoteControl(), "pontella-bothctrl did not fire");
             for (auto *v : s.displays()) QTRY_VERIFY(v->isExposed());
             QTRY_VERIFY(QGuiApplication::focusWindow());
             QTest::qWait(700);
@@ -391,13 +391,54 @@ private Q_SLOTS:
         QCOMPARE(a.fingerprint().size(), 32);
         QCOMPARE(a.fingerprint(), b.fingerprint());
 #ifndef Q_OS_WIN
-        QCOMPARE(int(QFile::permissions(d.path() + "/identidad.pem") & (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther)), 0);
+        QCOMPARE(int(QFile::permissions(d.path() + "/identity.pem") & (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther)), 0);
 #endif
+    }
+    void migrateProfile()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        QDir dir(tmp.path());
+        QString err;
+        Identity original(tmp.path());
+        QVERIFY(original.prepare(&err));
+        original.setLanguage("es");
+        original.setCheckUpdates(false);
+        original.selectCamera("test-camera");
+        const QByteArray id(32, 'x');
+        original.save(Peer{id, "Desktop", "linux", "192.0.2.1", 47810, {true, false}, Mode::Mixed, "usar"});
+        QVERIFY(dir.rename("identity.pem", "identidad.pem"));
+        QVERIFY(dir.rename("peers.json", "equipos.json"));
+        QVERIFY(dir.rename("settings.json", "ajustes.json"));
+        QVERIFY(writeFile(dir.filePath("sitio.json"), "{}"));
+        QVERIFY(writeFile(dir.filePath("camara.json"), "{}"));
+        QVERIFY(writeFile(dir.filePath("sonido-elegido"), "1"));
+        QVERIFY(writeFile(dir.filePath("silencio"), "1"));
+        for (int i = 0; i < 2; ++i) {
+            Identity restored(tmp.path());
+            QVERIFY2(restored.prepare(&err), qPrintable(err));
+            QCOMPARE(restored.fingerprint(), original.fingerprint());
+            QCOMPARE(restored.camera(), original.camera());
+            QCOMPARE(restored.language(), original.language());
+            QVERIFY(!restored.checkUpdates());
+            QVERIFY(restored.peer(id));
+            QCOMPARE(restored.peer(id)->mode, Mode::Mixed);
+            QVERIFY(restored.autoAccept(id, Role::Lend));
+            QVERIFY(!restored.autoAccept(id, Role::Use));
+            for (const auto *name : {"identity.pem", "settings.json", "peers.json", "layout.json", "camera.json", "audio-selected", "muted"})
+                QVERIFY(dir.exists(name));
+            QVERIFY(!dir.exists("identidad.pem"));
+        }
+        QVERIFY(dir.rename("identity.pem", "identidad.pem"));
+        QVERIFY(writeFile(dir.filePath("equipos.json"), "[]"));
+        QVERIFY(!Identity(tmp.path()).prepare(&err));
+        QVERIFY(dir.exists("identidad.pem") && !dir.exists("identity.pem"));
+        QCOMPARE(readFile(dir.filePath("equipos.json")), QByteArray("[]"));
     }
     void corruptIdentityNotOverwritten()
     {
         QTemporaryDir d;
-        QFile f(d.path() + "/identidad.pem");
+        QFile f(d.path() + "/identity.pem");
         QVERIFY(f.open(QIODevice::WriteOnly) && f.write("bad") == 3);
         f.close();
         QString e;
@@ -483,7 +524,7 @@ private Q_SLOTS:
         QVERIFY(!b.opened);
         // Stored separately, and the blanket permission from earlier versions doesn't carry over
         { Identity other(b.dir.path()); QString x; QVERIFY(other.prepare(&x)); QVERIFY(other.autoAccept(a.self.fingerprint(), Role::Lend) && !other.autoAccept(a.self.fingerprint(), Role::Use)); }
-        const QString listFile = b.dir.path() + "/equipos.json";
+        const QString listFile = b.dir.path() + "/peers.json";
         auto j = QJsonDocument::fromJson(readFile(listFile)).array();
         auto o = j[0].toObject();
         o["automatico"] = true;
@@ -685,7 +726,9 @@ private Q_SLOTS:
         QVERIFY(c->pending() > 0);
         c->send('e');
         c->send('z', "end");
-        QTRY_COMPARE_WITH_TIMEOUT(types, QByteArray("pez"), 20000);
+        QVERIFY(waitUntil([&] { return types.size() >= 3; }, 20000));
+        tick.stop();
+        QCOMPARE(types, QByteArray("pez"));
         QVERIFY(received == big);
         QTRY_COMPARE(c->pending(), 0);
         qInfo("60 MB; longest stall %lld ms", (long long)worst);
@@ -859,7 +902,7 @@ private Q_SLOTS:
             QJsonObject p{{"nombre", "p.bin"}, {"bytes", pkg.size()}, {"sha256", QString(64, '1')}, {"firma", GoodSig}}, o{{"version", "0.0.2"}};
             for (auto i = changes.begin(); i != changes.end(); ++i) if (i.key() == "version") o["version"] = i.value(); else p[i.key()] = i.value();
             o["paquetes"] = QJsonObject{{"prueba", p}};
-            files["/latest/download/actualizar.json"] = QJsonDocument(o).toJson();
+            files["/latest/download/update.json"] = QJsonDocument(o).toJson();
         };
         const auto detects = [&](const QString &current = "0.0.1", const QString &system = "prueba") {
             Updater a(system);
@@ -945,7 +988,7 @@ private Q_SLOTS:
         a.m_current = "0.0.2";
         QCOMPARE(ask(), int(Updater::CheckResult::UpToDate));
         QCOMPARE(a.state(), Updater::State::Idle);
-        files["/latest/download/actualizar.json"] = "not json";
+        files["/latest/download/update.json"] = "not json";
         QCOMPARE(ask(), int(Updater::CheckResult::Failed));
         files.clear();
         QCOMPARE(ask(), int(Updater::CheckResult::Failed));
@@ -1002,9 +1045,22 @@ private Q_SLOTS:
         FileTransfer x(ra), y(rb);
         int copied = 0;
         y.clipboardSeq = [&] { return copied; };
-        connect(&b.net, &Network::channel, this, [&](Channel *c) { y.setChannel(c, true); connect(c, &Channel::closed, this, [&, c] { y.setChannel(nullptr); c->deleteLater(); }); c->start(); });
-        Channel *c = nullptr;
-        const auto openCh = [&] { c = a.net.openChannel("archivos", 0); x.setChannel(c); connect(c, &Channel::closed, this, [&, q = c] { x.setChannel(nullptr); q->deleteLater(); }); c->start(); };
+        // Bind callbacks to the local transfers even when an assertion returns early.
+        const auto attach = [](FileTransfer &transfer, Channel *channel, bool ready) {
+            transfer.setChannel(channel, ready);
+            connect(channel, &Channel::closed, &transfer, [&transfer, channel] {
+                if (transfer.m_channel == channel) transfer.setChannel(nullptr);
+                channel->deleteLater();
+            });
+            channel->start();
+        };
+        connect(&b.net, &Network::channel, &y, [&y, attach](Channel *channel) { attach(y, channel, true); });
+        const auto openCh = [&] { attach(x, a.net.openChannel("archivos", 0), false); };
+        // Creation and removal may both still be queued when cancellation is reported.
+        const auto receivedEntries = [&] {
+            QMetaObject::invokeMethod(y.m_disk, [] {}, Qt::BlockingQueuedConnection);
+            return entryCount(rb);
+        };
         QSignalSpy ready(&y, &FileTransfer::readyFiles);
         using N = FileTransfer::Notice;
         // A small folder copied before the channel opens: sent automatically as soon as possible
@@ -1045,45 +1101,46 @@ private Q_SLOTS:
         x.offer({big});
         QTRY_VERIFY(x.waiting());
         QCOMPARE(x.pending().bytes, len);
-        qint64 prev = 0, worst = 0;
-        int updates = 0;
-        bool regressed = false;
-        connect(&y, &FileTransfer::changed, &x, [&] { if (y.receiving().active) { regressed = regressed || (y.receiving().bytes == len && y.receiving().done < prev); prev = y.receiving().done; ++updates; } });
-        QElapsedTimer pulse, total;
-        QTimer tick;
-        connect(&tick, &QTimer::timeout, this, [&] { worst = qMax(worst, pulse.restart()); });
-        pulse.start();
-        total.start();
-        tick.start(1);
         // Canceled from either side: nothing left behind, and can be sent again
         const int before = entryCount(rb);
         for (const bool senderCancels : {true, false}) {
             x.sendPending();
-            QTRY_VERIFY(y.receiving().done > 5 << 20);
+            QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
             if (senderCancels) x.cancelSend(); else y.cancelReceive();
             QTRY_VERIFY(!x.sending().active && !y.receiving().active && x.notice() == N::Canceled && y.notice() == N::Canceled);
-            QTRY_COMPARE(entryCount(rb), before);
+            QCOMPARE(receivedEntries(), before);
             QVERIFY(x.waiting());
-            prev = 0;
         }
         x.sendPending();
-        QTRY_VERIFY(y.receiving().done > 5 << 20);
-        c->m_sock->abort();
+        QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
+        QVERIFY(x.m_channel && x.m_channel->m_sock);
+        x.m_channel->m_sock->abort();
         QTRY_VERIFY(x.notice() == N::Dropped && y.notice() == N::Dropped && x.waiting());
-        QTRY_COMPARE(entryCount(rb), before);
+        QCOMPARE(receivedEntries(), before);
         openCh();
         QTest::qWait(400);
         QVERIFY(!x.sending().active);
-        prev = updates = 0;
-        total.restart();
+        qint64 prev = 0, worst = 0;
+        int updates = 0;
+        bool regressed = false;
+        QTimer tick;
+        connect(&y, &FileTransfer::changed, &tick, [&] { if (y.receiving().active) { regressed = regressed || (y.receiving().bytes == len && y.receiving().done < prev); prev = y.receiving().done; ++updates; } });
+        QElapsedTimer pulse, total;
+        connect(&tick, &QTimer::timeout, this, [&] { worst = qMax(worst, pulse.restart()); });
+        pulse.start();
+        total.start();
+        tick.start(1);
         x.sendPending();
-        QTRY_VERIFY(y.receiving().done > 5 << 20);
+        QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
         x.offer({d}); // copying something else doesn't cancel what was requested: it queues after
         QVERIFY(ready.wait(40000)); // real loop: QTRY sleeps between polls and prevents accurate timing
+        tick.stop();
         const auto elapsed = total.elapsed();
         QCOMPARE(ready.size(), 3);
         qInfo("%lld MB in %lld ms, %d updates, longest stall %lld ms", (long long)(len >> 20), (long long)elapsed, updates, (long long)worst);
-        QVERIFY(!regressed && updates && worst < 200);
+        QVERIFY(!regressed);
+        QVERIFY(updates > 0);
+        QVERIFY(worst < 200);
         {
             QFile f1(big), f2(ready[2][0].toStringList()[0]);
             QVERIFY(f1.open(QIODevice::ReadOnly) && f2.open(QIODevice::ReadOnly) && f1.size() == f2.size());
@@ -1096,7 +1153,7 @@ private Q_SLOTS:
         x.offer({big});
         QTRY_VERIFY(x.waiting());
         x.sendPending();
-        QTRY_VERIFY(y.receiving().done > 5 << 20);
+        QVERIFY(waitUntil([&] { return y.receiving().done > (5 << 20); }, 5000));
         ++copied;
         QTRY_VERIFY_WITH_TIMEOUT(y.notice() == N::ReadyAside, 30000);
         QCOMPARE(ready.size(), 4);
@@ -1109,7 +1166,7 @@ private Q_SLOTS:
         QVERIFY(QFile::resize(big, 1000));
         x.sendPending();
         QTRY_VERIFY(x.notice() == N::ReadError && y.notice() == N::Canceled && !x.waiting());
-        QTRY_COMPARE(entryCount(rb), remaining); // partial files are deleted on another thread
+        QCOMPARE(receivedEntries(), remaining); // partial files are deleted on another thread
         x.offer({t.path() + "/missing"});
         QTRY_VERIFY(!x.scanning() && x.notice() == N::ReadError);
         y.setEnabled(false);
@@ -1124,10 +1181,36 @@ private Q_SLOTS:
         QVERIFY(QDir(ra).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size() == 1);
         FileTransfer::cleanup(ra);
         QCOMPARE(entryCount(ra), 1);
-        a.net.disconnect(this);
-        b.net.disconnect(this);
         x.setChannel(nullptr);
         y.setChannel(nullptr);
+    }
+    // Linux and macOS count bytes: 200 Japanese characters don't fit in a name there
+    void longFileNames()
+    {
+        const QString japanese = QString(200, QChar(u'語')) + ".txt", emoji = QString::fromUtf8("😀").repeated(150) + ".txt";
+        for (const auto &name : {japanese, emoji, QString(400, 'a') + ".txt"})
+            for (const bool limitBytes : {false, true}) {
+                const auto r = FileTransfer::sanitizeName(name, limitBytes);
+                QVERIFY(r.size() <= 200 && r.endsWith(".txt"));
+                QCOMPARE(QString::fromUtf8(r.toUtf8()), r); // no character split in half
+                QVERIFY(!limitBytes || r.toUtf8().size() <= 240);
+            }
+        QCOMPARE(FileTransfer::sanitizeName(QString(150, QChar(u'語')), false).size(), 150); // only characters count on Windows
+        // What arrives can be written here, also when it has to be numbered
+        QTemporaryDir t;
+        DiskWorker d(t.path());
+        QSignalSpy received(&d, &DiskWorker::received);
+        const auto j = QJsonDocument(QJsonObject{{"ruta", japanese}, {"largo", 1}}).toJson(QJsonDocument::Compact);
+        QByteArray n(4, 0);
+        qToLittleEndian(quint32(j.size()), n.data());
+        d.startWrite(1, 2);
+        d.writeChunk(1, n + j + 'a' + n + j + 'b');
+        d.finishWrite(1);
+        QCOMPARE(received.size(), 1);
+        const auto paths = received[0][1].toStringList();
+        QCOMPARE(paths.size(), 2);
+        QCOMPARE(readFile(paths[0]), QByteArray("a"));
+        QCOMPARE(readFile(paths[1]), QByteArray("b"));
     }
     void systemNotification()
     {
@@ -1159,6 +1242,77 @@ private Q_SLOTS:
         clipboard.read();
         QCOMPARE(clipboard.changes(), 2);
         QCOMPARE(other.size(), 2);
+    }
+    // The state that counts is the one at the time of copying, however long reading it takes
+    void clipboardCopiedWhileMuted()
+    {
+        // Answers reads only when told to, and notices copies late, like a backend that polls
+        struct SlowClipboard : ClipboardBackend {
+            std::unique_ptr<QMimeData> data;
+            std::function<void(const QMimeData *)> pending;
+            bool hold = false, unnoticed = false;
+            void set(std::unique_ptr<QMimeData> m) override { data = std::move(m); Q_EMIT changed(); }
+            void read(std::function<void(const QMimeData *)> done) override { if (hold) pending = std::move(done); else done(data.get()); }
+            void checkNow() override { if (std::exchange(unnoticed, false)) Q_EMIT changed(); }
+            void copy(const QString &t) { auto m = std::make_unique<QMimeData>(); m->setText(t); set(std::move(m)); }
+            void answer() { std::exchange(pending, {})(data.get()); }
+        } backend;
+        Clipboard clipboard(&backend);
+        QSignalSpy copied(&clipboard, &Clipboard::copied), files(&clipboard, &Clipboard::files);
+        const auto sent = [&] {
+            Clipboard::Clip c;
+            return !copied.isEmpty() && Clipboard::unpack(copied.last()[0].toByteArray(), &c) ? c.parts[0].data : QByteArray();
+        };
+        // Sharing is back on before the copy is read, also when it is read again on reconnect
+        clipboard.setMuted(true);
+        backend.copy("secret");
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        clipboard.resend();
+        QTest::qWait(200);
+        QCOMPARE(copied.size(), 0);
+        // ...or while the backend is still answering
+        clipboard.setMuted(true);
+        backend.hold = true;
+        backend.copy("slow secret");
+        QTRY_VERIFY(backend.pending);
+        clipboard.setMuted(false);
+        backend.answer();
+        QTest::qWait(200);
+        QCOMPARE(copied.size(), 0);
+        backend.hold = false;
+        // ...or before the backend has even noticed it
+        clipboard.setMuted(true);
+        auto m = std::make_unique<QMimeData>();
+        m->setText("unnoticed secret");
+        backend.data = std::move(m);
+        backend.unnoticed = true;
+        clipboard.setMuted(false);
+        backend.checkNow(); // the next poll
+        QTest::qWait(400);
+        QCOMPARE(copied.size(), 0);
+        // Images and files too
+        clipboard.setMuted(true);
+        auto image = std::make_unique<QMimeData>();
+        QImage pixels(8, 8, QImage::Format_RGB32);
+        pixels.fill(Qt::red);
+        image->setImageData(pixels);
+        backend.set(std::move(image));
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        QTemporaryDir t;
+        QVERIFY(writeFile(t.path() + "/secret.txt", "secret"));
+        clipboard.setMuted(true);
+        auto list = std::make_unique<QMimeData>();
+        list->setUrls({QUrl::fromLocalFile(t.path() + "/secret.txt")});
+        backend.set(std::move(list));
+        clipboard.setMuted(false);
+        QTest::qWait(400);
+        QCOMPARE(copied.size(), 0);
+        QCOMPARE(files.size(), 0);
+        // What is copied afterwards goes as usual
+        backend.copy("this one yes");
+        QTRY_COMPARE(sent(), QByteArray("this one yes"));
     }
     void clipboardBetweenSessions()
     {
@@ -1230,6 +1384,31 @@ private Q_SLOTS:
         QTRY_VERIFY(!user.net.link());
         sl.reset();
         su.reset();
+    }
+    // The other computer may run any system: don't send people to a Windows setting
+    void cameraBlockedMessage()
+    {
+#ifdef Q_OS_LINUX
+        QTemporaryDir t;
+        const auto camera = VirtualCamera::create(t.path()); // not opened: no device is touched
+        camera->onReport({{"error", "NotAllowedError"}});
+        QString state;
+        QVERIFY(QMetaObject::invokeMethod(camera.get(), "Estado", Q_RETURN_ARG(QString, state)));
+        const auto error = QJsonDocument::fromJson(state.toUtf8()).object()["error"].toString();
+        QVERIFY2(!error.isEmpty() && !error.contains("Windows"), qPrintable(error));
+#else
+        QSKIP("only Linux shows this message");
+#endif
+    }
+    void macIsoKeys()
+    {
+        // Spanish keyboard: the key left of 1 is evdev 41, the one next to left Shift is 86. An ISO Mac reports 10 and 50
+        QCOMPARE(int(Mac::keys[Mac::isoCode(10, true)]), 41);
+        QCOMPARE(int(Mac::keys[Mac::isoCode(50, true)]), 86);
+        QCOMPARE(Mac::macKey(41, true), 10);
+        QCOMPARE(Mac::macKey(86, true), 50);
+        QCOMPARE(Mac::macKey(41), 50); // other keyboards keep their codes
+        for (int i = 0; i < int(Mac::keys.size()); ++i) if (const int c = Mac::keys[Mac::isoCode(i, true)]) QCOMPARE(Mac::macKey(uint16_t(c), true), i);
     }
     void audioBuffer()
     {
@@ -1327,7 +1506,7 @@ private Q_SLOTS:
         // The same DLL Windows loads, read directly: neither registered nor exposing any camera
         QFETCH(bool, yuy2);
         using Microsoft::WRL::ComPtr;
-        const HMODULE m = LoadLibraryW(L"pontella-camara.dll");
+        const HMODULE m = LoadLibraryW(L"pontella-camera.dll");
         QVERIFY(m);
         const auto getClass = reinterpret_cast<HRESULT(STDAPICALLTYPE *)(REFCLSID, REFIID, LPVOID *)>(GetProcAddress(m, "DllGetClassObject"));
         QVERIFY(getClass);
@@ -1680,6 +1859,43 @@ private Q_SLOTS:
         sl.reset();
         su.reset();
     }
+#ifdef PONTELLA_HYPRLAND
+    void hyprlandLoopback()
+    {
+        if (qEnvironmentVariable("PONTELLA_TEST_ISOLATED_HYPRLAND") != "1" ||
+            QGuiApplication::platformName() != "wayland" || qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"))
+            QSKIP("Needs a disposable Hyprland session");
+        const auto count = qGuiApp->screens().size();
+        PeerSide desk, laptop;
+        pairPeers(desk, laptop);
+        Session::Parts receiver, sender;
+        receiver.hidden = sender.hidden = true;
+        receiver.capture = [] { return std::make_unique<NullCapture>(); };
+        receiver.monitors = [] { return QList<Monitor>{{0, 0, 800, 600}, {800, 0, 600, 800}}; };
+        sender.target = [] { return Target::create({}); };
+        QString error;
+        std::unique_ptr<Session> view, source;
+        connect(&desk.net, &Network::opened, this, [&] {
+            view = std::make_unique<Session>(&desk.net, receiver);
+        });
+        connect(&laptop.net, &Network::opened, this, [&] {
+            source = std::make_unique<Session>(&laptop.net, sender);
+            connect(source.get(), &Session::failed, this, [&](const QString &s) { error = s; });
+        });
+        laptop.net.connectTo(desk.self.fingerprint(), Role::Use, Mode::Extend);
+        QTRY_VERIFY(desk.requested);
+        desk.net.link()->reply(true);
+        QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || (view && view->remoteControl() &&
+            view->displays().size() == 2 && !view->displays()[0]->videoSize().isEmpty() &&
+            !view->displays()[1]->videoSize().isEmpty()), 15000);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(view->displays()[0]->videoSize(), QSize(800, 600));
+        QCOMPARE(view->displays()[1]->videoSize(), QSize(600, 800));
+        source.reset();
+        view.reset();
+        QTRY_COMPARE(qGuiApp->screens().size(), count);
+    }
+#endif
     // On the using side, its owner is in charge: via its toggles, and just by touching their mouse or keyboard
     void ownerHasPriority()
     {
@@ -1737,12 +1953,18 @@ private Q_SLOTS:
         // Toggles on using and lending sides: independent, and video continues
         const auto check = [&](Session &s, bool m, bool k) {
             s.allowInput(m, k);
-            QTest::qWait(60);
-            log.removeIf([](const QString &x) { return x.startsWith("control"); });
+            if (&s == su.get() && !QTest::qWaitFor([&] {
+                return sl->peerAllowsMouse() == m && sl->peerAllowsKeyboard() == k;
+            }, 5000)) return false;
             log.clear();
             sendAll();
-            QTest::qWait(60);
-            return log == (m ? mouse : QStringList()) + (k ? keys : QStringList());
+            // The control change follows the input on the same connection. Wait
+            // for that marker even when neither device should produce events.
+            input->switchControl(false);
+            if (!QTest::qWaitFor([&] { return log.contains("control 0"); }, 5000)) return false;
+            const bool correct = log == (m ? mouse : QStringList()) + (k ? keys : QStringList()) + QStringList{"control 0"};
+            input->switchControl(true);
+            return correct && QTest::qWaitFor([&] { return su->remoteControl(); }, 5000);
         };
         for (auto *s : {su.get(), sl.get()}) {
             QVERIFY(check(*s, false, true));
@@ -1760,7 +1982,13 @@ private Q_SLOTS:
         // While mouse is touched, still doesn't send even when allowed
         Q_EMIT local->used();
         sl->allowInput(true, true);
-        QVERIFY(check(*su, true, true) == false && log.isEmpty());
+        su->allowInput(true, true);
+        QTRY_VERIFY(!sl->peerAllowsMouse() && !sl->peerAllowsKeyboard());
+        log.clear();
+        sendAll();
+        input->switchControl(false);
+        QTRY_COMPARE(log, QStringList({"control 0"}));
+        QVERIFY(su->localInputActive());
         user.net.closeLink();
         QTRY_VERIFY(!lender.net.link());
     }
@@ -1867,7 +2095,7 @@ private Q_SLOTS:
             std::unique_ptr<QMimeData> prevClip; // whatever the user had copied, to restore it
             const auto restoreClip = qScopeGuard([&] { if (prevClip) { QGuiApplication::clipboard()->setMimeData(prevClip.release()); QTest::qWait(200); } });
             if (all) {
-                QFile marker(a.dir.path() + "/sonido-elegido"); // don't change the default devices
+                QFile marker(a.dir.path() + "/audio-selected"); // don't change the default devices
                 QVERIFY(marker.open(QIODevice::WriteOnly));
                 QString id;
                 for (const auto &c : Camera::list()) if (c.name.contains("HD 2MP")) id = c.id;
@@ -1891,7 +2119,7 @@ private Q_SLOTS:
                 }
             }
             // PONTELLA_LAYOUT=file: saved layout that is used and updated
-            const QString layoutFile = qEnvironmentVariable("PONTELLA_LAYOUT"), own = a.dir.path() + "/sitio.json";
+            const QString layoutFile = qEnvironmentVariable("PONTELLA_LAYOUT"), own = a.dir.path() + "/layout.json";
             if (!layoutFile.isEmpty()) QFile::copy(layoutFile, own);
             const auto saveLayout = qScopeGuard([&] { if (!layoutFile.isEmpty() && QFile::exists(own)) { QFile::remove(layoutFile); QFile::copy(own, layoutFile); } });
             if (serve) p.localInput = &LocalInput::create;
@@ -2172,17 +2400,36 @@ private:
     void snapshot(Window &v, const QString &name, const QString &lang = {})
     {
         const auto dir = qEnvironmentVariable("PONTELLA_SCREENSHOTS");
+        if (!dir.isEmpty()) v.m_addresses->setText(Window::tr("This computer") + " · 192.0.2.10");
         for (const QSize t : {QSize(480, 480), QSize(680, 520), QSize(960, 600)}) {
             v.resize(t);
-            QTest::qWait(30);
-            // On a busy machine the scroll bar can take longer to make room
-            (void)QTest::qWaitFor([&] { for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width()) return false; return true; }, 2000);
-            for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible()) QVERIFY2(r->widget()->width() <= r->viewport()->width(), qPrintable(QString("%1 at %2: %3 in %4").arg(name).arg(t.width()).arg(r->widget()->width()).arg(r->viewport()->width())));
-            for (auto *w : v.findChildren<QWidget *>()) if (w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w))) {
-                QVERIFY2(w->parentWidget()->rect().contains(w->geometry()), qPrintable(QString("%1 at %2: overflows \"%3\"").arg(name).arg(t.width()).arg(w->accessibleName())));
-                if (lang.isEmpty()) QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
-                QVERIFY2(!w->hasHeightForWidth() || w->height() >= w->heightForWidth(w->width()), qPrintable(QString("%1 at %2: clipped \"%3\"").arg(name).arg(t.width()).arg(w->property("text").toString())));
-            }
+            // Drain the resize and deferred layout events before measuring.
+            QCoreApplication::processEvents();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+            // Changing columns reparents controls. The scroll area can fit before
+            // the next layout pass assigns the labels and buttons their heights.
+            const auto isTextControl = [&v](QWidget *w) {
+                return w->isVisible() && w->parentWidget() != &v && (qobject_cast<QLabel *>(w) || qobject_cast<QAbstractButton *>(w));
+            };
+            const auto layoutError = [&]() -> QString {
+                for (auto *r : v.findChildren<QScrollArea *>()) if (r->isVisible() && r->widget()->width() > r->viewport()->width())
+                    return QString("%1 in %2").arg(r->widget()->width()).arg(r->viewport()->width());
+                for (auto *w : v.findChildren<QWidget *>()) if (isTextControl(w)) {
+                    if (!w->parentWidget()->rect().contains(w->geometry())) return QString("overflows \"%1\"").arg(w->accessibleName());
+                    const int required = w->hasHeightForWidth() ? w->heightForWidth(w->width()) : 0;
+                    if (w->height() < required)
+                        return QString("clipped \"%1\" (%2 px high, needs %3 at width %4)").arg(w->property("text").toString()).arg(w->height()).arg(required).arg(w->width());
+                }
+                return {};
+            };
+            QString error;
+            const bool fits = QTest::qWaitFor([&] {
+                error = layoutError();
+                return error.isEmpty();
+            }, 2000);
+            QVERIFY2(fits, qPrintable(QString("%1 at %2: %3").arg(name).arg(t.width()).arg(error)));
+            if (lang.isEmpty()) for (auto *w : v.findChildren<QWidget *>()) if (isTextControl(w))
+                QVERIFY2(!(w->property("text").toString() + w->accessibleName()).contains(QRegularExpression("[áéíóúñ¿¡«»]")), qPrintable(QString("%1: untranslated \"%2\"").arg(name, w->property("text").toString())));
             if (!dir.isEmpty()) for (const bool dark : {false, true}) { v.applyTheme(dark); QTest::qWait(10); v.grab().save(QString("%1/%2-%3-%4.png").arg(dir, name, dark ? "dark" : "light").arg(t.width())); }
         }
     }
@@ -2810,6 +3057,7 @@ private Q_SLOTS:
             v->m_camCombo->addItems({"Logitech C920", "Integrated camera with a rather long name (04f2:b6d9)"});
             v->m_camCombo->setCurrentIndex(isShort ? 0 : 1);
             v->m_camBox->show();
+            v->m_addressTimer.stop();
             v->show();
         }
         QVERIFY(va.m_empty->isVisible() && !va.m_pairedBox->isVisible());
@@ -2845,11 +3093,15 @@ private Q_SLOTS:
         va.showHome();
         const auto clickBtn = [](Window &v, const QString &label, const QString &acc = {}) { for (auto *q : v.findChildren<QPushButton *>()) if (q->isVisible() && q->text() == label && (acc.isEmpty() || q->accessibleName() == acc)) { if (!QTest::qWaitFor([q] { return q->isEnabled(); }, 2000)) return false; q->click(); return true; } return false; };
         // Manual address only pairs, and reports bad input without leaving the screen
+        QVERIFY(clickBtn(va, t("Pair by IP")));
+        QVERIFY(va.m_addrEdit->isVisible());
         va.m_addrEdit->setText("not an ip");
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with that IP address")));
         QVERIFY(va.m_banner->isVisible() && !a.net.link());
         snap(va, prefix + "1b-home-banner");
         va.m_addrEdit->clear();
+        QVERIFY(clickBtn(va, t("Pair by IP")));
+        QVERIFY(!va.m_addrEdit->isVisible());
         QVERIFY(clickBtn(va, t("Pair"), t("Pair with “%1”").arg(Identity::sanitize(nameB))));
         QVERIFY(va.m_pages->currentIndex() == Window::Message && va.m_kind == Window::Kind::Calling);
         QTRY_VERIFY(!a.code.isEmpty() && !b.code.isEmpty());
@@ -2870,15 +3122,23 @@ private Q_SLOTS:
         snap(va, prefix + "1-home");
         {
             const QString first = a.self.peers()[0].name, second = a.self.peers()[1].name, third = a.net.discovered()[0].id == Network::idOf(QByteArray(32, 'x')) ? a.net.discovered()[0].name : a.net.discovered()[1].name;
-            const QStringList ip{t("IP address of the other computer"), t("Pair with that IP address")}, list{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first), t("Forget “%1”").arg(second), t("Connect to “%1”").arg(second), t("Pair with “%1”").arg(third)};
-            QCOMPARE(tabOrder(va), QStringList(t("Camera you lend")) + ip + list);
+            const QStringList list{first, second, third};
+            const QStringList actions{t("Forget “%1”").arg(first), t("Connect to “%1”").arg(first)};
+            QCOMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + QStringList(t("Pair by IP")) + actions);
             va.resize(480, 480);
-            QTRY_COMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + ip);
-            va.resize(680, 520);
-            // The list rebuilds on its own and focus stays on the same peer
-            for (auto *q : va.findChildren<QPushButton *>()) if (q->isVisible() && q->accessibleName() == list[3]) q->setFocus();
+            QTRY_COMPARE(tabOrder(va), QStringList(t("Camera you lend")) + list + actions + QStringList(t("Pair by IP")));
+            va.resize(960, 600);
+            // A discovery refresh keeps both the selection and keyboard focus.
+            const auto secondKey = "p" + QString::fromLatin1(a.self.peers()[1].fingerprint.toHex());
+            for (auto *q : va.findChildren<QPushButton *>()) if (q->isVisible() && q->property("key").toString() == secondKey) {
+                q->setFocus();
+                q->click();
+            }
             va.rebuildLists();
-            QTRY_VERIFY(va.focusWidget() && va.focusWidget()->isVisible() && va.focusWidget()->accessibleName() == list[3]);
+            QTRY_VERIFY(va.focusWidget() && va.focusWidget()->isVisible() && va.focusWidget()->accessibleName() == second);
+            QCOMPARE(va.m_homeName->text(), second);
+            QCOMPARE(va.m_homeKey, secondKey);
+            QCOMPARE(va.focusWidget()->property("key").toString(), secondKey);
         }
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
         Q_EMIT QGuiApplication::styleHints()->colorSchemeChanged(Qt::ColorScheme::Light);
@@ -2908,6 +3168,10 @@ private Q_SLOTS:
             va.m_dirRadio[d]->click();
             va.m_modeRadio[m]->click();
             QVERIFY(va.m_dirRadio[d]->isChecked() && va.m_modeRadio[m]->isChecked());
+            const auto first = d ? a.self.peers().first().name : a.self.name();
+            const auto second = d ? a.self.name() : a.self.peers().first().name;
+            const auto displays = m == 0 ? "2" : m == 2 && d ? "1, 2" : "1";
+            QVERIFY(va.m_desk->accessibleDescription().startsWith(first + " · 1 / " + second + " · " + displays + ". "));
             snap(va, prefix + "2-" + (d ? "lend-" : "use-") + modeNames[m]);
         }
         monCount = 1;
@@ -2919,20 +3183,30 @@ private Q_SLOTS:
         snap(va, prefix + "2-lend-mixed-4");
         va.m_dirRadio[0]->click();
         snap(va, prefix + "2-use-mixed-4");
+        // Four local monitors tell us nothing about the remote count.
+        QVERIFY(va.m_desk->accessibleDescription().contains(a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1. "));
         monCount = 2;
+        // Check the initial state before a slow event loop can also deliver the unlock timeout.
+        bool blockedOnRequest = false;
+        connect(&b.net, &Network::requested, &vb, [&] {
+            blockedOnRequest = !vb.m_yesBtn->isEnabled() && vb.m_acceptDelay.isActive();
+        }, Qt::SingleShotConnection);
         QVERIFY(clickBtn(va, t("Connect now")));
         QCOMPARE(va.m_kind, Window::Kind::Calling);
         snap(va, prefix + "7c-calling");
         QTRY_VERIFY(b.requested);
         QCOMPARE(b.net.link()->mode(), Mode::Mixed);
         QCOMPARE(b.net.link()->role(), Role::Lend);
-        QVERIFY(vb.focusWidget() == vb.m_noBtn && !vb.m_yesBtn->isEnabled()); // cannot be accepted right after appearing
+        QVERIFY(a.self.peers().first().role.isEmpty()); // still waiting for acceptance
+        QVERIFY(vb.focusWidget() == vb.m_noBtn);
+        QVERIFY(blockedOnRequest);
         QTRY_VERIFY(vb.m_yesBtn->isEnabled());
         snap(vb, prefix + "4-request");
         vb.m_rememberCheck->setChecked(true);
         QVERIFY(clickBtn(vb, t("Accept")));
         QTRY_VERIFY(a.opened && b.opened);
         QVERIFY(b.self.autoAccept(a.self.fingerprint(), Role::Lend) && !b.self.autoAccept(a.self.fingerprint(), Role::Use));
+        QVERIFY(b.self.peers().first().role.isEmpty()); // receiving a call does not set an outgoing preference
         // Selection is remembered, including after connecting and reopening the app
         { Identity other(a.dir.path()); QString e; QVERIFY(other.prepare(&e)); QCOMPARE(other.peers()[0].mode, Mode::Mixed); QCOMPARE(other.peers()[0].role, QString("usar")); }
         QTRY_VERIFY(log.contains("start 0") && log.contains("start 1"));
@@ -2978,7 +3252,7 @@ private Q_SLOTS:
             QTRY_VERIFY(!vb.m_recvRow.box->isVisible() && va.m_noticeRow.box->isVisible() && va.m_pendingRow.box->isVisible());
             snap(va, prefix + "9-canceled");
             QVERIFY(clickBtn(va, t("Send")));
-            QTRY_VERIFY(vb.m_session->fileTransfer()->receiving().done > 50 << 20); // the bar may still hold progress from the canceled transfer
+            QVERIFY(waitUntil([&] { return vb.m_session->fileTransfer()->receiving().done > (50 << 20); }, 5000)); // the bar may still hold progress from the canceled transfer
             // Paused progress for screenshots
             for (auto *v : {&va, &vb}) {
                 auto *q = v->m_session->fileTransfer();
@@ -3041,8 +3315,47 @@ private Q_SLOTS:
         QVERIFY(clickBtn(vb, t("Ask again")));
         QVERIFY(!b.self.autoAccept(a.self.fingerprint(), Role::Lend));
         QVERIFY(!clickBtn(vb, t("Ask again")));
-        QVERIFY(connectPeer());
+        QVERIFY(va.m_changeMode->isVisible());
+        QCOMPARE(va.m_homeDesk->accessibleDescription(), a.self.name() + " · 1 / " + a.self.peers().first().name + " · 1, 2");
+        snap(va, prefix + "1c-repeat");
+        QVERIFY(clickBtn(va, t("Change mode")));
         QVERIFY(va.m_modeRadio[2]->isChecked() && va.m_dirRadio[0]->isChecked() && va.m_lastUsed->isVisible());
+        QVERIFY(va.m_desk->accessibleDescription().startsWith(va.m_homeDesk->accessibleDescription() + ". "));
+        snap(va, prefix + "2-use-mixed-known");
+        QVERIFY(clickBtn(va, t("← Back")));
+        a.net.setCapabilities(true, false);
+        QVERIFY(!va.canRepeat(a.self.peers().first()));
+        a.net.setCapabilities(true, true);
+        b.requested = false;
+        QVERIFY(connectPeer());
+        QCOMPARE(va.m_pages->currentIndex(), int(Window::Message));
+        QCOMPARE(va.m_lastMode, Mode::Mixed);
+        QCOMPARE(va.m_lastRole, Role::Use);
+        QTRY_VERIFY(b.requested);
+        vb.m_noBtn->click();
+        QTRY_VERIFY(!a.net.link() && !b.net.link());
+        va.showHome();
+        // Rejecting a different direction and mode keeps the last successful choice, also on disk.
+        QVERIFY(clickBtn(va, t("Change mode")));
+        va.m_dirRadio[1]->click();
+        va.m_modeRadio[1]->click();
+        b.requested = false;
+        QVERIFY(clickBtn(va, t("Connect now")));
+        QTRY_VERIFY(b.requested);
+        QCOMPARE(b.net.link()->role(), Role::Use);
+        QCOMPARE(b.net.link()->mode(), Mode::Mirror);
+        vb.m_noBtn->click();
+        QTRY_VERIFY(!a.net.link() && !b.net.link());
+        va.showHome();
+        QCOMPARE(a.self.peers().first().role, toText(Role::Use));
+        QCOMPARE(a.self.peers().first().mode, Mode::Mixed);
+        {
+            Identity restored(a.dir.path());
+            QString error;
+            QVERIFY(restored.prepare(&error));
+            QCOMPARE(restored.peers().first().role, toText(Role::Use));
+            QCOMPARE(restored.peers().first().mode, Mode::Mixed);
+        }
         // Ones that depend on network failure, manually
         va.m_dialingName = a.self.peers()[0].name;
         va.m_lastPeer = a.self.peers()[0].fingerprint;

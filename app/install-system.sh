@@ -2,11 +2,11 @@
 # Linux, with sudo, once: what Pontella cannot do as a regular user. Usage: sudo ./install-system.sh [remove]
 #  - the virtual camera (v4l2loopback, /dev/video10)
 #  - pontella-wifi, which disables Wi-Fi power saving while in use and does nothing else
-#  - pontella-dosctrl, which reports pressing both Ctrl keys together to switch to the other computer, and local mouse/keyboard activity; nothing else
+#  - pontella-bothctrl, which reports pressing both Ctrl keys together to switch to the other computer, and local mouse/keyboard activity; nothing else
 #  - port 47810 in ufw, only for the local network and only if ufw is active
 set -e; cd "$(dirname "$0")"
 [ "$(id -u)" = 0 ] && [ -n "$SUDO_USER" ] || { echo "Run this with sudo from your user account."; exit 1; }
-M=/etc/modprobe.d/pontella.conf L=/etc/modules-load.d/pontella.conf U=/etc/udev/rules.d/70-pontella.rules W=/usr/local/bin/pontella-wifi C=/usr/local/bin/pontella-dosctrl
+M=/etc/modprobe.d/pontella.conf L=/etc/modules-load.d/pontella.conf U=/etc/udev/rules.d/70-pontella.rules W=/usr/local/bin/pontella-wifi C=/usr/local/bin/pontella-bothctrl
 active() { command -v ufw >/dev/null && ufw status | grep -q '^Status: active\|^Estado: activo'; }
 networks() { ip -o -4 route show scope link | awk '$1 ~ /^(10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\./ && $3 !~ /^(docker|virbr|veth|br-|tun|wg)/ {print $1}' | sort -u; }
 

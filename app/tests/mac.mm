@@ -255,13 +255,16 @@ private Q_SLOTS:
         };
         QTRY_VERIFY(available() && CGDisplayIsActive(id));
         QVERIFY(!CGDisplayIsMain(id) && !CGDisplayIsInMirrorSet(id));
+        qInfo() << "Initial virtual display bounds" << QRectF::fromCGRect(CGDisplayBounds(id));
         const Monitor m{0, 0, 800, 600, QString::number(id)};
         {
             DisplayWindow projector(1, m, false), receiver(0, m, true);
             projector.setFlag(Qt::WindowDoesNotAcceptFocus);
             projector.setShown(true);
-            QTRY_VERIFY(projector.isExposed());
-            QCOMPARE(Mac::displayId(projector.screen()), id);
+            QTRY_VERIFY_WITH_TIMEOUT(projector.isExposed(), 6000);
+            QCOMPARE(projector.size(), QSize(800, 600));
+            QTRY_COMPARE(Mac::displayId(projector.screen()), id);
+            QTRY_COMPARE(projector.geometry(), QRectF::fromCGRect(CGDisplayBounds(id)).toRect());
             Encoder c(800, 600, Encoder::Screen{});
             QVERIFY(c.valid());
             auto target = Target::create({});
@@ -277,7 +280,11 @@ private Q_SLOTS:
             target->close();
             QVERIFY2(target->open({m}, &error), qPrintable(error));
             target->startVideo(0);
+            // Wait for the stream to start before presenting the first test pattern.
+            QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || !receiver.videoSize().isEmpty(), 10000);
+            QVERIFY2(error.isEmpty(), qPrintable(error));
             for (auto color : {Qt::red, Qt::green, Qt::blue}) {
+                qInfo() << "Projecting" << QColor(color) << "on" << projector.geometry();
                 if (color == Qt::green) target->setPaused(0, true);
                 QImage image(800, 600, QImage::Format_RGB32);
                 image.fill(color);
@@ -286,7 +293,9 @@ private Q_SLOTS:
                 for (const auto &t : l) projector.pushFrame(t.keyframe, t.data);
                 if (color == Qt::green) {
                     QTest::qWait(300);
-                    QVERIFY(qRed(receiver.stats().center) > 210);
+                    const QColor paused(receiver.stats().center);
+                    qInfo() << "Paused on" << paused;
+                    QVERIFY(paused.red() > 210);
                     target->setPaused(0, false);
                 }
                 const auto matches = [&] {
@@ -294,7 +303,7 @@ private Q_SLOTS:
                     return qAbs(center.red() - pattern.red()) < 36 && qAbs(center.green() - pattern.green()) < 36 &&
                            qAbs(center.blue() - pattern.blue()) < 36;
                 };
-                QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || matches(), 10000);
+                QTRY_VERIFY2_WITH_TIMEOUT(!error.isEmpty() || matches(), qPrintable(QColor(receiver.stats().center).name()), 10000);
                 QVERIFY2(error.isEmpty(), qPrintable(error));
                 QCOMPARE(receiver.videoSize(), QSize(800, 600));
             }

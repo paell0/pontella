@@ -3,9 +3,9 @@ rem Gathers everything needed to run Pontella into one folder. Usage: package.cm
 setlocal
 mkdir "%~5" 2>nul
 copy /y "%~4\pontella.exe" "%~5\Pontella.exe" >nul || exit /b 1
-copy /y "%~4\pontella-pantallas.exe" "%~5" >nul || exit /b 1
-copy /y "%~4\pontella-camara.dll" "%~5" >nul || exit /b 1
-xcopy /y /i /q "%~dp0installers\controlador\MttVDD.*" "%~5\controlador" >nul || exit /b 1
+copy /y "%~4\pontella-displays.exe" "%~5" >nul || exit /b 1
+copy /y "%~4\pontella-camera.dll" "%~5" >nul || exit /b 1
+xcopy /y /i /q "%~dp0installers\driver\MttVDD.*" "%~5\driver" >nul || exit /b 1
 copy /y "%~2\bin\libssl-3-x64.dll" "%~5" >nul || exit /b 1
 copy /y "%~2\bin\libcrypto-3-x64.dll" "%~5" >nul || exit /b 1
 copy /y "%~3\bin\avcodec-*.dll" "%~5" >nul || exit /b 1

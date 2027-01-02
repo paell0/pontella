@@ -3,20 +3,68 @@ name: Tests
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
-  pull_request: # always: main only accepts pull requests with these checks, also when they only change the documentation
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+  schedule:
+    - cron: '23 3 * * *'
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      arm_image:
+        description: Apple Silicon image for queue and compatibility comparisons
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
 
 permissions:
   contents: read
 
-# A newer push replaces the one still running
+# A close event uses the same PR number even when github.ref becomes main.
+# Never supersede a release or manual run with a push.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.release.id || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  plan:
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tree: ${{ steps.select.outputs.tree }}
+      hypr: ${{ steps.select.outputs.hypr }}
+      linux: ${{ steps.select.outputs.linux }}
+      windows: ${{ steps.select.outputs.windows }}
+      mac: ${{ steps.select.outputs.mac }}
+      intel: ${{ steps.select.outputs.intel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: python3 .github/ci/test_platforms.py
+      - run: python3 .github/cla/test_check.py
+      - name: Validate workflow files
+        run: |
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/lint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/lint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/lint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes=""
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 .github/ci/platforms.py
+
   linux:
+    needs: plan
+    # Keep both required names even for lightweight PRs and failed planning.
+    if: "!cancelled() && github.event.action != 'closed'"
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -27,23 +75,63 @@ jobs:
           - { name: Ubuntu 24.04, os: ubuntu-24.04, kde: '' }
           - { name: Ubuntu 26.04 with KDE, os: ubuntu-26.04, kde: extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols }
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require a valid test plan
+        env:
+          RESULT: ${{ needs.plan.result }}
+          HYPR: ${{ needs.plan.outputs.hypr }}
+          WINDOWS: ${{ needs.plan.outputs.windows }}
+          LINUX: ${{ needs.plan.outputs.linux }}
+          MAC: ${{ needs.plan.outputs.mac }}
+          INTEL: ${{ needs.plan.outputs.intel }}
+        run: |
+          test "$RESULT" = success
+          for flag in "$HYPR" "$WINDOWS" "$LINUX" "$MAC" "$INTEL"; do
+            [[ "$flag" == true || "$flag" == false ]] || exit 1
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: needs.plan.outputs.linux == 'true'
         with:
           persist-credentials: false
       - name: Dependencies
+        if: needs.plan.outputs.linux == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy --no-install-recommends build-essential cmake ninja-build pkg-config \
             qt6-base-dev qt6-base-private-dev libqt6opengl6-dev qt6-wayland libssl-dev libavcodec-dev libswscale-dev \
             libpipewire-0.3-dev libwayland-dev wayland-protocols fonts-dejavu-core ${{ matrix.kde }}
       - name: Compile
+        if: needs.plan.outputs.linux == 'true'
         run: |
           cmake -S app -B build -G Ninja -DPONTELLA_REQUIRE_KDE=${{ matrix.kde && 'ON' || 'OFF' }}
           ninja -C build
       - name: Test
+        if: needs.plan.outputs.linux == 'true'
         run: bash app/tests/run_all.sh build/tests 3
 
+      # Reuse requires a successful workflow, including all selected jobs.
+      - name: PR ${{ github.event.pull_request.number }} base ${{ github.event.pull_request.base.sha }} tree ${{ needs.plan.outputs.tree }}
+        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-24.04'
+        run: echo "Recorded the tested merge tree"
+
+  hyprland:
+    name: Hyprland integration
+    needs: plan
+    if: needs.plan.outputs.hypr == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test a private Hyprland session on a virtual GPU
+        run: |
+          test -c /dev/kvm
+          docker run --rm --device /dev/kvm --shm-size=512m -v "$PWD:/src:ro" \
+            archlinux:base bash /src/.github/ci/hypr-container.sh
+
   windows:
+    needs: plan
+    if: needs.plan.outputs.windows == 'true'
     name: Windows
     runs-on: windows-2022
     timeout-minutes: 30
@@ -89,15 +177,88 @@ jobs:
 
   macos:
     name: macOS arm64
-    runs-on: macos-15
+    needs: plan
+    if: needs.plan.outputs.mac == 'true'
+    runs-on: ${{ inputs.arm_image || 'macos-26' }}
     timeout-minutes: 60
     env:
       JOBS: 4
-    steps:
+      PONTELLA_TEST_JOBS: 3
+      MAC_IMAGE: ${{ inputs.arm_image || 'macos-26' }}
+      EXPECTED_ARCH: arm64
+      ARTIFACT: macos-dmg
+    steps: &mac_steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Restore Qt and compiled native dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/Library/Caches/pontella-build/qt
+            ~/Library/Caches/pontella-build/sdk/opt/pontella
+          key: mac-deps-${{ env.MAC_IMAGE }}-${{ env.EXPECTED_ARCH }}-${{ hashFiles('app/macos/setup.sh', 'app/macos/env.sh') }}
       - name: Build dependencies and app
         run: |
           ./app/macos/setup.sh
           ./app/macos/build.sh
+      - name: Check the architecture
+        run: |
+          got=$(lipo -archs "$HOME/Library/Caches/pontella-build/build-macos/Pontella.app/Contents/MacOS/Pontella")
+          echo "$got"
+          test "$got" = "$EXPECTED_ARCH"
+      # ctest only prints totals: show what was skipped or failed, and which video encoder ran
+      - name: What the tests skipped
+        if: always()
+        run: |
+          log="$HOME/Library/Caches/pontella-build/build-macos/Testing/Temporary/LastTest.log"
+          if [ -f "$log" ]; then grep -E '^(SKIP|FAIL!|QINFO|Totals)' "$log" || true; fi
+      # Same runner, so no second wait for a Mac
+      - name: Package the DMG and check it
+        run: ./app/macos/package.sh "$RUNNER_TEMP/out"
+      # Experiment: needs screen recording and accessibility permissions, which the runner may not grant
+      - name: Virtual displays (experimental)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          QT_QPA_PLATFORM: cocoa
+          PONTELLA_VIRTUAL_MAC: 1
+        run: |
+          build="$HOME/Library/Caches/pontella-build/build-macos"
+          test -x "$build/tests-mac" || exit 1
+          r=0
+          "$build/tests-mac" virtualScreen mirrorVirtualScreen || r=1
+          "$build/tests" macVirtualSession || r=1
+          exit $r
+      - name: Check the installed app without build dependencies
+        run: bash app/macos/check-dmg.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.ARTIFACT != '' && needs.plan.outputs.intel == 'true'
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: |
+            ${{ runner.temp }}/out/*.dmg
+            ${{ runner.temp }}/out/*.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  intel:
+    name: macOS Intel ${{ matrix.version }}
+    needs: plan
+    if: needs.plan.outputs.intel == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { version: 15, os: macos-15-intel, artifact: macos-dmg-intel }
+          - { version: 26, os: macos-26-intel, artifact: '' }
+    env:
+      JOBS: 4
+      PONTELLA_TEST_JOBS: 3
+      MAC_IMAGE: ${{ matrix.os }}
+      EXPECTED_ARCH: x86_64
+      ARTIFACT: ${{ matrix.artifact }}
+    steps: *mac_steps

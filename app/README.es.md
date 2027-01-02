@@ -7,7 +7,7 @@ Al conectar se elige el modo, que se recuerda para cada equipo:
 - **Replicar:** se ve y se maneja la misma pantalla que ya tiene el otro equipo, como en un escritorio remoto. Si hay varias, una en cada monitor; si no caben todas, el puntero no sale de las que se ven.
 - **Replicar y extender:** el monitor principal enseña la pantalla principal del otro equipo y los demás la amplían.
 
-**Hecho:** identidad, búsqueda en la red, emparejado con código, y pantallas, teclado, ratón, sonido, micrófono, cámara y portapapeles. Prestan y usan Windows, KDE y GNOME. Probado en Windows 11, en Arch con Plasma 6 y en Ubuntu 24.04 y 26.04 con GNOME, siempre en Wayland. Los instaladores están en [installers](installers/LEEME.md). El protocolo está en [PROTOCOLO.md](PROTOCOLO.md).
+**Hecho:** identidad, búsqueda en la red, emparejado con código, y pantallas, teclado, ratón, sonido, micrófono, cámara y portapapeles. Prestan y usan Windows, KDE y GNOME. Probado en Windows 11, en Arch con Plasma 6 y en Ubuntu 24.04 y 26.04 con GNOME, siempre en Wayland. Los instaladores están en [installers](installers/README.es.md). El protocolo está en [PROTOCOL.es.md](PROTOCOL.es.md).
 
 | Archivo | Qué hace |
 |---|---|
@@ -17,12 +17,12 @@ Al conectar se elige el modo, que se recuerda para cada equipo:
 | `src/channel.*` | conexión aparte para cada cosa que pesa |
 | `src/session.*` | lo que se comparte mientras hay conexión |
 | `src/capture*` | quien presta: teclado, ratón y lista de monitores (Windows y Wayland) |
-| `src/bothctrl.c` | `pontella-dosctrl`: en Linux, avisa de los dos Ctrl a la vez para ir al otro equipo, y de que se está usando el ratón o el teclado de aquí |
+| `src/bothctrl.c` | `pontella-bothctrl`: en Linux, avisa de los dos Ctrl a la vez para ir al otro equipo, y de que se está usando el ratón o el teclado de aquí |
 | `src/local_input_*.cpp` | En quien usa: avisa de que su dueño ha tocado su ratón o su teclado, para que mande él |
 | `src/display.*` | quien presta: descomprime con FFmpeg en un hilo por monitor y dibuja con OpenGL en Linux y Windows |
 | `src/macos/` | entrada con AppKit, pantallas y vídeo con ScreenCaptureKit y VideoToolbox, cámara con AVFoundation, sonido con AudioToolbox y portapapeles con NSPasteboard |
 | `src/target*` | quien usa: pantallas virtuales o réplica de las suyas, vídeo, teclado y ratón (`_kwin`, `_gnome` y `_win`) |
-| `src/service_win.*`, `src/virtual_displays_win.*` | Windows: `pontella-pantallas`, el servicio que crea los monitores virtuales, y cómo se le piden |
+| `src/service_win.*`, `src/virtual_displays_win.*` | Windows: `pontella-displays`, el servicio que crea los monitores virtuales, y cómo se le piden |
 | `src/video_win.*` | Windows: copia lo que se ve en un monitor y lo comprime |
 | `src/camera_dll.cpp` | Windows 11: la cámara virtual, que carga el servicio de cámaras del sistema |
 | `src/video_linux.*` | GNOME: recibe la imagen por PipeWire, le dibuja el puntero y la comprime |
@@ -36,7 +36,7 @@ Al conectar se elige el modo, que se recuerda para cada equipo:
 
 La cámara y el micrófono solo se encienden mientras algún programa del otro equipo los usa, y la ventana lo dice. Si el micrófono no quita el eco por sí mismo, se usa el quitaecos de Windows o, en Linux, el de PipeWire. Los ajustes de la cámara van por D-Bus (`io.github.paell0.Pontella`, `/Camara`) con la interfaz del Puente anterior, y también con su nombre si está libre.
 
-En Wayland ningún programa puede quedarse con el teclado desde fuera: lo hacen las ventanas que tapan los monitores, que bloquean el puntero y piden al escritorio sus atajos. GNOME pregunta la primera vez y recuerda la respuesta. Para volver valen los dos Ctrl; para ir, también, si está `pontella-dosctrl`, y si no, el botón de la ventana. Si las ventanas pierden el foco (se bloquea la sesión, sale un aviso), el mando vuelve solo.
+En Wayland ningún programa puede quedarse con el teclado desde fuera: lo hacen las ventanas que tapan los monitores, que bloquean el puntero y piden al escritorio sus atajos. GNOME pregunta la primera vez y recuerda la respuesta. Para volver valen los dos Ctrl; para ir, también, si está `pontella-bothctrl`, y si no, el botón de la ventana. Si las ventanas pierden el foco (se bloquea la sesión, sale un aviso), el mando vuelve solo.
 
 En Mac, **Replicar** copia el escritorio en tus pantallas y **Extender** o **Replicar y extender** crean pantallas adicionales con CoreGraphics. Para volver al Mac cuando prestas sus monitores, pulsa **Control + Opción + Esc**. La cámara remota se muestra en un visor. El audio del Mac sigue sonando en los dos equipos.
 

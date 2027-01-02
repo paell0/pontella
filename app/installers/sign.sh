@@ -1,6 +1,6 @@
 #!/bin/bash
 # Signs a release's packages so Pontella can auto-update. Usage: sign.sh <folder with packages>
-# Writes actualizar.json there, to be uploaded to the release alongside them. The private key never goes in the repo: PONTELLA_PRIVATE_KEY sets
+# Writes update.json there, to be uploaded to the release alongside them. The private key never goes in the repo: PONTELLA_PRIVATE_KEY sets
 # its path (otherwise ~/.pontella-firma/firma.key). If lost, existing users will have to install the next version by hand.
 set -e
 K=${PONTELLA_PRIVATE_KEY:-${PONTELLA_CLAVE_PRIVADA:-$HOME/.pontella-firma/firma.key}}; A=$(cd "$(dirname "$0")/.." && pwd); cd "${1:?Usage: sign.sh <folder>}"
@@ -12,7 +12,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 n=0; echo "{\"version\": \"$V\", \"paquetes\": {" > "$T/j"
 for f in *; do
   case "$f" in
-    *"$V"*instalador.exe) s=windows ;;
+    *"$V"-Windows-x64-installer.exe) s=windows ;;
     *"$V"*ubuntu24.04*.deb) s=ubuntu24.04 ;;
     *"$V"*ubuntu26.04*.deb) s=ubuntu26.04 ;;
     *"$V"*.pkg.tar.zst) s=arch ;;
@@ -26,5 +26,7 @@ for f in *; do
   n=$((n+1)); echo "$s: $f"
 done
 [ $n -gt 0 ] || { echo "No packages found for $V."; exit 1; }
-printf '\n}}\n' >> "$T/j"; cp "$T/j" actualizar.json
+printf '\n}}\n' >> "$T/j"; cp "$T/j" update.json
+# Older clients request the original URL. Keep the two manifests byte-identical.
+cp "$T/j" actualizar.json
 [ $n = 4 ] || echo "Warning: only $n of 4 packages found."

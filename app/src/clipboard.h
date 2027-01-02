@@ -16,6 +16,7 @@ public:
     using QObject::QObject;
     virtual void set(std::unique_ptr<QMimeData> m) = 0;
     virtual void read(std::function<void(const QMimeData *)> done) = 0; // null if empty or placed by Pontella
+    virtual void checkNow() {} // emits changed() right away for a copy not noticed yet, if the backend polls
 Q_SIGNALS:
     void changed();
 };
@@ -27,7 +28,7 @@ public:
     explicit Clipboard(ClipboardBackend *backend = nullptr, QObject *parent = nullptr);
     void read(); // sends whatever is currently copied
     void resend(); // fresh connection: what was sent on the previous one may not have arrived
-    void setMuted(bool on) { m_muted = on; } // anything copied meanwhile will never be sent, not even later
+    void setMuted(bool on); // anything copied meanwhile will never be sent, not even later
     void receive(const QByteArray &d);
     void setFiles(const QStringList &paths);
     int changes() const { return m_changes; } // how many times distinct content was copied, here or there
@@ -43,8 +44,9 @@ Q_SIGNALS:
     void files(const QStringList &paths);
     void otherContent();
 private:
-    void sendMime(const QMimeData *m);
-    bool isNew(const QByteArray &hash);
+    void onChanged();
+    void sendMime(const QMimeData *m, bool copiedMuted);
+    bool isNew(const QByteArray &hash, bool copiedMuted);
     void applyMime(std::unique_ptr<QMimeData> m);
     const bool m_customBackend;
     QPointer<ClipboardBackend> m_backend;
@@ -54,4 +56,5 @@ private:
     QElapsedTimer m_since;
     int m_seq = 0, m_changes = 0;
     bool m_muted = false, m_resend = false;
+    bool m_copiedMuted = false; // whether what is copied now was copied while muted: reading it takes a while
 };

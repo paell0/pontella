@@ -9,113 +9,6 @@
     </message>
 </context>
 <context>
-    <name>Desk</name>
-    <message>
-        <source>Monitor %1</source>
-        <translation>Moniteur %1</translation>
-    </message>
-    <message>
-        <source>%1 · the other computer</source>
-        <translation>%1 · l&apos;autre ordinateur</translation>
-    </message>
-    <message>
-        <source>%1 · this computer</source>
-        <translation>%1 · cet ordinateur</translation>
-    </message>
-    <message>
-        <source>Its screen</source>
-        <translation>Son écran</translation>
-    </message>
-    <message>
-        <source>New display</source>
-        <translation>Nouvel écran</translation>
-    </message>
-    <message>
-        <source>Same as its screen</source>
-        <translation>Comme son écran</translation>
-    </message>
-    <message>
-        <source>Extends its desktop</source>
-        <translation>Étend son bureau</translation>
-    </message>
-    <message>
-        <source>If it has more screens</source>
-        <translation>S&apos;il a d&apos;autres écrans</translation>
-    </message>
-    <message>
-        <source>Your monitors</source>
-        <translation>Vos moniteurs</translation>
-    </message>
-    <message>
-        <source>Your screen</source>
-        <translation>Votre écran</translation>
-    </message>
-    <message>
-        <source>Its monitors</source>
-        <translation>Ses moniteurs</translation>
-    </message>
-    <message>
-        <source>New displays for this computer</source>
-        <translation>Nouveaux écrans pour cet ordinateur</translation>
-    </message>
-    <message>
-        <source>Same as here</source>
-        <translation>Comme ici</translation>
-    </message>
-    <message>
-        <source>The main one</source>
-        <translation>Le principal</translation>
-    </message>
-    <message>
-        <source>Same as your screen</source>
-        <translation>Comme votre écran</translation>
-    </message>
-    <message>
-        <source>The rest</source>
-        <translation>Les autres</translation>
-    </message>
-    <message>
-        <source>If it has more than one</source>
-        <translation>S&apos;il en a plusieurs</translation>
-    </message>
-    <message>
-        <source>Extends your desktop</source>
-        <translation>Étend votre bureau</translation>
-    </message>
-    <message>
-        <source>Mirror</source>
-        <translation>Dupliqué</translation>
-    </message>
-    <message>
-        <source>Extra</source>
-        <translation>Suppl.</translation>
-    </message>
-    <message>
-        <source>Shown on your monitors</source>
-        <translation>Affiché sur vos moniteurs</translation>
-    </message>
-    <message>
-        <source>Shown on its monitors</source>
-        <translation>Affiché sur ses moniteurs</translation>
-    </message>
-    <message>
-        <source>Your keyboard</source>
-        <translation>Votre clavier</translation>
-    </message>
-    <message>
-        <source>Its keyboard</source>
-        <translation>Son clavier</translation>
-    </message>
-    <message>
-        <source>Your mouse</source>
-        <translation>Votre souris</translation>
-    </message>
-    <message>
-        <source>Its mouse</source>
-        <translation>Sa souris</translation>
-    </message>
-</context>
-<context>
     <name>GnomeTarget</name>
     <message>
         <source>GNOME won&apos;t create displays: %1</source>
@@ -128,6 +21,13 @@
     <message>
         <source>GNOME removed the displays.</source>
         <translation>GNOME a supprimé les écrans.</translation>
+    </message>
+</context>
+<context>
+    <name>HyprDesktop</name>
+    <message>
+        <source>Hyprland could not share the display.</source>
+        <translation>Hyprland n’a pas pu partager l’écran.</translation>
     </message>
 </context>
 <context>
@@ -353,8 +253,8 @@
         <translation>Elle n&apos;est pas branchée sur l&apos;autre ordinateur.</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows la bloque&#xa0;: vérifiez Paramètres → Confidentialité → Caméra sur l&apos;autre ordinateur.</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>L&apos;autre ordinateur la bloque&#xa0;: vérifiez l&apos;autorisation de la caméra dans ses réglages de confidentialité.</translation>
     </message>
     <message>
         <source>Camera error: %1</source>
@@ -530,14 +430,6 @@
         <translation>Se connecter maintenant</translation>
     </message>
     <message>
-        <source>How your desk will look</source>
-        <translation>Disposition de votre bureau</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Aperçu</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>État</translation>
     </message>
@@ -564,22 +456,6 @@
     <message>
         <source>Disconnect</source>
         <translation>Se déconnecter</translation>
-    </message>
-    <message>
-        <source>Connected to</source>
-        <translation>Connecté à</translation>
-    </message>
-    <message>
-        <source>Mode and direction</source>
-        <translation>Mode et sens</translation>
-    </message>
-    <message>
-        <source>Active displays</source>
-        <translation>Écrans actifs</translation>
-    </message>
-    <message>
-        <source>What each monitor shows</source>
-        <translation>Ce que chaque moniteur affiche</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -842,6 +718,14 @@
         <translation>Nouvel ordinateur</translation>
     </message>
     <message>
+        <source>Change mode</source>
+        <translation>Changer de mode</translation>
+    </message>
+    <message>
+        <source>To undo this, select the computer in My computers and choose Ask again.</source>
+        <translation>Pour annuler cette autorisation, sélectionnez l’ordinateur dans « Mes ordinateurs », puis cliquez sur « Redemander ».</translation>
+    </message>
+    <message>
         <source>The other computer</source>
         <translation>L&apos;autre ordinateur</translation>
     </message>
@@ -972,6 +856,14 @@
     <message>
         <source> You also share your Mac’s audio and clipboard.</source>
         <translation> Vous partagez aussi le son et le presse-papiers du Mac.</translation>
+    </message>
+    <message>
+        <source>You also share your camera, sound and clipboard.</source>
+        <translation>Vous partagez aussi votre caméra, le son et le presse-papiers.</translation>
+    </message>
+    <message>
+        <source>Its camera, sound and clipboard are shared too.</source>
+        <translation>La caméra, le son et le presse-papiers de l’autre ordinateur sont aussi partagés.</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1108,22 +1000,6 @@
     <message>
         <source>Getting the monitors ready…</source>
         <translation>Préparation des moniteurs…</translation>
-    </message>
-    <message>
-        <source>1 mirror</source>
-        <translation>1 dupliqué</translation>
-    </message>
-    <message>
-        <source>%1 mirrors</source>
-        <translation>%1 dupliqués</translation>
-    </message>
-    <message>
-        <source>1 extra</source>
-        <translation>1 suppl.</translation>
-    </message>
-    <message>
-        <source>%1 extras</source>
-        <translation>%1 suppl.</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>

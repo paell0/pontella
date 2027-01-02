@@ -1,6 +1,7 @@
 #include "identity.h"
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -83,7 +84,7 @@ bool Identity::create(QString *error)
     Owned<BIO, BIO_free_all> bk(BIO_new(BIO_s_mem())), bx(BIO_new(BIO_s_mem()));
     if (!bk || !bx || !PEM_write_bio_PrivateKey(bk.get(), k.get(), nullptr, nullptr, 0, nullptr, nullptr) || !PEM_write_bio_X509(bx.get(), x.get())) return fail();
     // In a single file, so one is never left without the other
-    if (!writeFile("identidad.pem", bioToPem(bk.get()) + bioToPem(bx.get()))) { *error = tr("Cannot write to %1.").arg(QDir::toNativeSeparators(m_dir)); return false; }
+    if (!writeFile("identity.pem", bioToPem(bk.get()) + bioToPem(bx.get()))) { *error = tr("Cannot write to %1.").arg(QDir::toNativeSeparators(m_dir)); return false; }
     return true;
 }
 
@@ -92,7 +93,26 @@ bool Identity::prepare(QString *error)
     // Same encryption on all systems; Windows treats keys and certificates differently
     if (QSslSocket::activeBackend() != "openssl" && !QSslSocket::setActiveBackend("openssl")) { *error = tr("OpenSSL is missing. Reinstall Pontella."); return false; }
     if (!QDir().mkpath(m_dir)) { *error = tr("Cannot create %1.").arg(QDir::toNativeSeparators(m_dir)); return false; }
-    QFile f(m_dir + "/identidad.pem");
+    // Migrate in place, before creating any new credentials. Move the identity last
+    // so an interrupted migration can resume. Never combine two different profiles.
+    const QDir profile(m_dir);
+    if (!profile.exists("identity.pem") && profile.exists("identidad.pem")) {
+        const struct { const char *oldName, *newName; } files[] = {
+            {"ajustes.json", "settings.json"}, {"equipos.json", "peers.json"},
+            {"sitio.json", "layout.json"}, {"camara.json", "camera.json"},
+            {"sonido-elegido", "audio-selected"}, {"silencio", "muted"},
+            {"identidad.pem", "identity.pem"}
+        };
+        for (const auto &file : files) {
+            const QString from = profile.filePath(file.oldName), to = profile.filePath(file.newName);
+            if (!QFile::exists(from)) continue;
+            if (QFileInfo(from).isSymLink() || !QFile::rename(from, to)) {
+                *error = tr("Cannot write to %1.").arg(QDir::toNativeSeparators(to));
+                return false;
+            }
+        }
+    }
+    QFile f(m_dir + "/identity.pem");
     if (!f.exists() && !create(error)) return false;
     // If it exists but can't be read, don't overwrite it: every peer would have to be paired again
     const QByteArray d = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
@@ -101,14 +121,14 @@ bool Identity::prepare(QString *error)
     if (m_cert.isNull() || m_key.isNull()) { *error = tr("Cannot read %1.").arg(QDir::toNativeSeparators(f.fileName())); return false; }
     m_fingerprint = m_cert.digest(QCryptographicHash::Sha256);
 
-    QFile s(m_dir + "/ajustes.json");
+    QFile s(m_dir + "/settings.json");
     if (s.open(QIODevice::ReadOnly)) {
         const auto o = QJsonDocument::fromJson(s.readAll()).object();
         m_camera = o["camara"].toString();
         m_checkUpdates = o["actualizar"].toBool(true);
         m_language = o["idioma"].toString();
     }
-    QFile l(m_dir + "/equipos.json");
+    QFile l(m_dir + "/peers.json");
     if (l.open(QIODevice::ReadOnly)) {
         for (const auto &v : QJsonDocument::fromJson(l.readAll()).array()) {
             const auto o = v.toObject();
@@ -123,7 +143,7 @@ bool Identity::prepare(QString *error)
 
 void Identity::saveSettings() const
 {
-    if (!writeFile("ajustes.json", QJsonDocument(QJsonObject{{"camara", m_camera}, {"actualizar", m_checkUpdates}, {"idioma", m_language}}).toJson())) qWarning("could not save settings");
+    if (!writeFile("settings.json", QJsonDocument(QJsonObject{{"camara", m_camera}, {"actualizar", m_checkUpdates}, {"idioma", m_language}}).toJson())) qWarning("could not save settings");
 }
 
 const Peer *Identity::peer(const QByteArray &fingerprint) const
@@ -156,6 +176,6 @@ void Identity::saveList()
         for (const auto r : {Role::Lend, Role::Use}) if (p.autoAccept[int(r)]) roles << toText(r);
         a << QJsonObject{{"huella", QString::fromLatin1(p.fingerprint.toHex())}, {"nombre", p.name}, {"sistema", p.system}, {"direccion", p.address}, {"puerto", p.port}, {"automatico", roles}, {"modo", Monitor::toText(p.mode)}, {"papel", p.role}};
     }
-    if (!writeFile("equipos.json", QJsonDocument(a).toJson())) qWarning("could not save peer list");
+    if (!writeFile("peers.json", QJsonDocument(a).toJson())) qWarning("could not save peer list");
     Q_EMIT changed();
 }

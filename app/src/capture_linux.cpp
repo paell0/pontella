@@ -1,6 +1,6 @@
 // Lending side on Linux with Wayland. No app can grab keyboard and mouse from outside, so it is done from
 // the windows covering the monitors: the pointer is locked and desktop shortcuts are inhibited.
-// Keys aren't visible from this side; to switch to the other peer with both Ctrl keys we use pontella-dosctrl (../install-system.sh).
+// Keys aren't visible from this side; to switch to the other peer with both Ctrl keys we use pontella-bothctrl (../install-system.sh).
 #include "capture.h"
 #include "clipboard.h"
 #include "local_input.h"

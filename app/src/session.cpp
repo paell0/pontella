@@ -1,5 +1,6 @@
 #include "session.h"
 #include "display.h"
+#include <QFile>
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QProcess>

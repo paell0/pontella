@@ -262,7 +262,7 @@ func runWindows() {
 	pDpiCtx.Call(^uintptr(3)) // per-monitor, v2
 	arrow, _, _ := pLoadCursor.Call(0, 32512)
 	exe, _ := os.Executable()
-	icon, _, _ := pLoadImage.Call(0, ptr(filepath.Join(filepath.Dir(exe), "puente.ico")), 1, 0, 0, 0x10|0x40)
+	icon, _, _ := pLoadImage.Call(0, ptr(filepath.Join(filepath.Dir(exe), "legacy.ico")), 1, 0, 0, 0x10|0x40)
 	cb := syscall.NewCallback(wndProc)
 	for _, n := range []string{"PuenteControl", "PuentePantalla"} {
 		c := wndClass{Proc: cb, Name: u16(n), Icon: icon, IconSm: icon, Cursor: arrow}

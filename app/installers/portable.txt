@@ -1,0 +1,30 @@
+Pontella Portable | Windows 11 x64
+
+ES
+Extrae la carpeta completa en una ubicación privada donde puedas escribir.
+Abre Pontella.exe. Si Windows pide acceso a la red, permite solo redes
+privadas de confianza. Cierra la aplicación antes de mover la carpeta.
+
+Data contiene tu identidad privada, ajustes, equipos y archivos temporales
+del portapapeles. No compartas esa carpeta. Para actualizar, extrae el nuevo
+ZIP en otra carpeta y mueve Data allí con Pontella cerrado. Para usar dos
+equipos distintos, extrae el ZIP original en cada uno.
+
+Sin instalar el servicio puedes duplicar la pantalla de Windows y prestar
+monitores. Para ampliar el escritorio de Windows o registrar la cámara
+virtual, usa el instalador completo. Para mostrar vídeo necesitas un
+controlador gráfico con OpenGL.
+
+EN
+Extract the entire folder to a private, writable location. Open Pontella.exe.
+If Windows prompts for network access, allow only trusted private networks.
+Close the app before moving the folder.
+
+Data holds your private identity, settings, paired computers and temporary
+clipboard files. Do not share it. To update, extract the new ZIP elsewhere
+and move Data there with Pontella closed. For two separate computers,
+extract the original ZIP on each one.
+
+You can mirror Windows and lend displays without installing the service.
+Use the full installer to extend the Windows desktop or register the virtual
+camera. Displaying video requires an OpenGL graphics driver.

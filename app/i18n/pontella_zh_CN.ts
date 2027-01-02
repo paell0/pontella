@@ -9,113 +9,6 @@
     </message>
 </context>
 <context>
-    <name>Desk</name>
-    <message>
-        <source>Monitor %1</source>
-        <translation>显示器 %1</translation>
-    </message>
-    <message>
-        <source>%1 · the other computer</source>
-        <translation>%1 · 另一台电脑</translation>
-    </message>
-    <message>
-        <source>%1 · this computer</source>
-        <translation>%1 · 这台电脑</translation>
-    </message>
-    <message>
-        <source>Its screen</source>
-        <translation>对方的屏幕</translation>
-    </message>
-    <message>
-        <source>New display</source>
-        <translation>新显示器</translation>
-    </message>
-    <message>
-        <source>Same as its screen</source>
-        <translation>与对方屏幕相同</translation>
-    </message>
-    <message>
-        <source>Extends its desktop</source>
-        <translation>扩展对方桌面</translation>
-    </message>
-    <message>
-        <source>If it has more screens</source>
-        <translation>如果对方有更多屏幕</translation>
-    </message>
-    <message>
-        <source>Your monitors</source>
-        <translation>你的显示器</translation>
-    </message>
-    <message>
-        <source>Your screen</source>
-        <translation>你的屏幕</translation>
-    </message>
-    <message>
-        <source>Its monitors</source>
-        <translation>对方的显示器</translation>
-    </message>
-    <message>
-        <source>New displays for this computer</source>
-        <translation>这台电脑的新显示器</translation>
-    </message>
-    <message>
-        <source>Same as here</source>
-        <translation>与这里相同</translation>
-    </message>
-    <message>
-        <source>The main one</source>
-        <translation>主显示器</translation>
-    </message>
-    <message>
-        <source>Same as your screen</source>
-        <translation>与你的屏幕相同</translation>
-    </message>
-    <message>
-        <source>The rest</source>
-        <translation>其余显示器</translation>
-    </message>
-    <message>
-        <source>If it has more than one</source>
-        <translation>如果对方不止一台</translation>
-    </message>
-    <message>
-        <source>Extends your desktop</source>
-        <translation>扩展你的桌面</translation>
-    </message>
-    <message>
-        <source>Mirror</source>
-        <translation>镜像</translation>
-    </message>
-    <message>
-        <source>Extra</source>
-        <translation>扩展</translation>
-    </message>
-    <message>
-        <source>Shown on your monitors</source>
-        <translation>显示在你的显示器上</translation>
-    </message>
-    <message>
-        <source>Shown on its monitors</source>
-        <translation>显示在对方的显示器上</translation>
-    </message>
-    <message>
-        <source>Your keyboard</source>
-        <translation>你的键盘</translation>
-    </message>
-    <message>
-        <source>Its keyboard</source>
-        <translation>对方的键盘</translation>
-    </message>
-    <message>
-        <source>Your mouse</source>
-        <translation>你的鼠标</translation>
-    </message>
-    <message>
-        <source>Its mouse</source>
-        <translation>对方的鼠标</translation>
-    </message>
-</context>
-<context>
     <name>GnomeTarget</name>
     <message>
         <source>GNOME won&apos;t create displays: %1</source>
@@ -128,6 +21,13 @@
     <message>
         <source>GNOME removed the displays.</source>
         <translation>GNOME 已移除显示器。</translation>
+    </message>
+</context>
+<context>
+    <name>HyprDesktop</name>
+    <message>
+        <source>Hyprland could not share the display.</source>
+        <translation>Hyprland 无法共享屏幕。</translation>
     </message>
 </context>
 <context>
@@ -353,8 +253,8 @@
         <translation>未连接到另一台电脑。</translation>
     </message>
     <message>
-        <source>Windows is blocking it: check Settings → Privacy → Camera on the other computer.</source>
-        <translation>Windows 阻止了访问：请检查另一台电脑上的设置 → 隐私 → 相机。</translation>
+        <source>The other computer is blocking it: check the camera permission in its privacy settings.</source>
+        <translation>另一台电脑阻止了访问：请在那台电脑的隐私设置中检查相机权限。</translation>
     </message>
     <message>
         <source>Camera error: %1</source>
@@ -530,14 +430,6 @@
         <translation>立即连接</translation>
     </message>
     <message>
-        <source>How your desk will look</source>
-        <translation>桌面布局效果</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>预览</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>状态</translation>
     </message>
@@ -564,22 +456,6 @@
     <message>
         <source>Disconnect</source>
         <translation>断开连接</translation>
-    </message>
-    <message>
-        <source>Connected to</source>
-        <translation>已连接到</translation>
-    </message>
-    <message>
-        <source>Mode and direction</source>
-        <translation>模式与方向</translation>
-    </message>
-    <message>
-        <source>Active displays</source>
-        <translation>活动显示器</translation>
-    </message>
-    <message>
-        <source>What each monitor shows</source>
-        <translation>每台显示器显示的内容</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -842,6 +718,14 @@
         <translation>新电脑</translation>
     </message>
     <message>
+        <source>Change mode</source>
+        <translation>更改模式</translation>
+    </message>
+    <message>
+        <source>To undo this, select the computer in My computers and choose Ask again.</source>
+        <translation>要撤销授权，请在“我的电脑”中选择这台电脑，然后点击“恢复询问”。</translation>
+    </message>
+    <message>
         <source>The other computer</source>
         <translation>另一台电脑</translation>
     </message>
@@ -972,6 +856,14 @@
     <message>
         <source> You also share your Mac’s audio and clipboard.</source>
         <translation>你还将共享 Mac 的音频和剪贴板。</translation>
+    </message>
+    <message>
+        <source>You also share your camera, sound and clipboard.</source>
+        <translation>你还会共享本机的摄像头、声音和剪贴板。</translation>
+    </message>
+    <message>
+        <source>Its camera, sound and clipboard are shared too.</source>
+        <translation>对方的摄像头、声音和剪贴板也会共享。</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1108,22 +1000,6 @@
     <message>
         <source>Getting the monitors ready…</source>
         <translation>正在准备显示器…</translation>
-    </message>
-    <message>
-        <source>1 mirror</source>
-        <translation>1 个镜像</translation>
-    </message>
-    <message>
-        <source>%1 mirrors</source>
-        <translation>%1 个镜像</translation>
-    </message>
-    <message>
-        <source>1 extra</source>
-        <translation>1 个扩展</translation>
-    </message>
-    <message>
-        <source>%1 extras</source>
-        <translation>%1 个扩展</translation>
     </message>
     <message>
         <source>This computer lends %1.</source>
